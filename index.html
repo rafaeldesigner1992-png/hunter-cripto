@@ -7649,6 +7649,22 @@ function scalpAddHistory(r) {
   const riskPct  = parseFloat(document.getElementById('scalpRisk')?.value)  || 1;
   const reward1  = riskUSD * (r.tp1 / r.sl);  // ganho se TP1 atingido
   const reward2  = riskUSD * (r.tp2 / r.sl);  // ganho se TP2 atingido
+
+  // ── Deduplicação: ignora se o sinal mais recente (ainda ABERTO) é idêntico ──
+  const last = scalpHistList[0];
+  if (last &&
+      last.status   === 'ABERTO' &&
+      last.asset    === scalpCurrentAsset &&
+      last.signal   === r.signal &&
+      last.tf       === scalpTFMode &&
+      Math.abs(last.entrada - r.entrada) < 0.0001 &&
+      Math.abs(last.slPrice - r.slPrice) < 0.0001) {
+    // Mesmo sinal ainda aberto — apenas atualiza o timestamp
+    last.ts = ts;
+    scalpRenderHistory();
+    return;
+  }
+
   const item = {
     id: Date.now(),
     ts, signal: r.signal, confidence: r.confidence,
