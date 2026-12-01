@@ -6951,9 +6951,9 @@ const SCALP_ASSETS = {
   'USD/JPY':    { label:'USD/JPY',    tdSym:'USD/JPY',   pipVal:0.01,   atrMult:0.5,  demoBase:159,  demoRange:1.5, demoStep:0.12,  loteMin:0.01, info:'Lote mín: 0.01 · Pip: ¥0.01 · Volat: Média' },
   'AUD/USD':    { label:'AUD/USD',    tdSym:'AUD/USD',   pipVal:0.0001, atrMult:0.3,  demoBase:0.635,demoRange:0.008,demoStep:0.0005,loteMin:0.01, info:'Lote mín: 0.01 · Pip: $1 (1 lote) · Volat: Baixa' },
   'USD/CAD':    { label:'USD/CAD',    tdSym:'USD/CAD',   pipVal:0.0001, atrMult:0.3,  demoBase:1.389,demoRange:0.012,demoStep:0.001,loteMin:0.01, info:'Lote mín: 0.01 · Pip: $1 (1 lote) · Volat: Baixa' },
-  'US30/USD':   { label:'Dow Jones',  tdSym:'DJI',       pipVal:1,      atrMult:50,   demoBase:49500,demoRange:600, demoStep:60,    loteMin:0.01, info:'Lote mín: 0.01 · Pip: $1 · Volat: Alta' },
-  'SPX500/USD': { label:'S&P 500',    tdSym:'SPX',       pipVal:0.1,    atrMult:10,   demoBase:6900, demoRange:100, demoStep:10,    loteMin:0.01, info:'Lote mín: 0.01 · Pip: $0.1 · Volat: Média-Alta' },
-  'NAS100/USD': { label:'Nasdaq',     tdSym:'NDX',       pipVal:0.1,    atrMult:30,   demoBase:27000,demoRange:400, demoStep:40,    loteMin:0.01, info:'Lote mín: 0.01 · Pip: $0.1 · Volat: Alta' },
+  'US30/USD':   { label:'Dow Jones',  tdSym:'DJI',       yahooSym:'^DJI',  pipVal:1,      atrMult:50,   demoBase:49500,demoRange:600, demoStep:60,    loteMin:0.01, info:'Lote mín: 0.01 · Pip: $1 · Volat: Alta' },
+  'SPX500/USD': { label:'S&P 500',    tdSym:'SPX',       yahooSym:'^GSPC', pipVal:0.1,    atrMult:10,   demoBase:6900, demoRange:100, demoStep:10,    loteMin:0.01, info:'Lote mín: 0.01 · Pip: $0.1 · Volat: Média-Alta' },
+  'NAS100/USD': { label:'Nasdaq',     tdSym:'NDX',       yahooSym:'^IXIC', pipVal:0.1,    atrMult:30,   demoBase:27000,demoRange:400, demoStep:40,    loteMin:0.01, info:'Lote mín: 0.01 · Pip: $0.1 · Volat: Alta' },
 };
 
 let scalpCurrentAsset = 'XAU/USD';
@@ -7100,29 +7100,49 @@ async function scalpFetchAndAnalyze() {
   try {
     const st = document.getElementById('scalpStatus');
     if (st && scalpRunning) st.textContent = `Atualizando ${scalpCurrentAsset}…`;
+    const cfg = SCALP_ASSETS[scalpCurrentAsset] || SCALP_ASSETS['XAU/USD'];
+    // ── Roteamento: Índices → Yahoo Finance · Outros → Twelve Data ──
+    if (cfg.yahooSym) {
+      await scalpFetchYahoo(cfg);
+    } else {
+      await scalpFetchTwelveData(cfg);
+    }
+  } catch(e) {
+    scalpSetDemoMode(true);
+    scalpAnalyzeCandles(scalpGenerateDemo());
+  }
+}
 
-    const cfg  = SCALP_ASSETS[scalpCurrentAsset] || SCALP_ASSETS['XAU/USD'];
-    const tf   = scalpTFMode === 'M1' ? '1min' : '5min';
-    const tdApiKey = localStorage.getItem('twelvedata_api_key') || 'demo';
-    const url  = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(cfg.tdSym)}&interval=${tf}&outputsize=60&apikey=${tdApiKey}`;
-
-    const res  = await fetch(url);
+async function scalpFetchYahoo(cfg) {
+  try {
+    const tf      = scalpTFMode === 'M1' ? '1m' : '5m';
+    const range   = scalpTFMode === 'M1' ? '1d' : '5d';
+    const sym     = encodeURIComponent(cfg.yahooSym);
+    const direct  = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=${tf}&range=${range}`;
+    const proxyA  = `https://api.allorigins.win/raw?url=${encodeURIComponent(direct)}`;
+    const res  = await fetch(proxyA);
     const data = await res.json();
-
-    if (!data.values || data.status === 'error') {
+    const result = data?.chart?.result?.[0];
+    if (!result || !result.timestamp || result.timestamp.length < 10) {
       scalpSetDemoMode(true);
       scalpAnalyzeCandles(scalpGenerateDemo());
       return;
     }
     scalpSetDemoMode(false);
-
-    const candles = data.values.reverse().map(c => ({
-      o: parseFloat(c.open),
-      h: parseFloat(c.high),
-      l: parseFloat(c.low),
-      c: parseFloat(c.close),
-      v: parseFloat(c.volume || 100)
-    }));
+    const { timestamp, indicators } = result;
+    const q = indicators.quote[0];
+    const candles = timestamp.map((t, i) => ({
+      o: q.open[i]  || q.close[i] || 0,
+      h: q.high[i]  || q.close[i] || 0,
+      l: q.low[i]   || q.close[i] || 0,
+      c: q.close[i] || 0,
+      v: q.volume[i] || 100
+    })).filter(c => c.c > 0);
+    if (candles.length < 10) {
+      scalpSetDemoMode(true);
+      scalpAnalyzeCandles(scalpGenerateDemo());
+      return;
+    }
     scalpAnalyzeCandles(candles);
   } catch(e) {
     scalpSetDemoMode(true);
@@ -7130,12 +7150,43 @@ async function scalpFetchAndAnalyze() {
   }
 }
 
+async function scalpFetchTwelveData(cfg) {
+  const tf = scalpTFMode === 'M1' ? '1min' : '5min';
+  const tdApiKey = localStorage.getItem('twelvedata_api_key') || 'demo';
+  const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(cfg.tdSym)}&interval=${tf}&outputsize=60&apikey=${tdApiKey}`;
+  const res  = await fetch(url);
+  const data = await res.json();
+  if (!data.values || data.status === 'error') {
+    scalpSetDemoMode(true);
+    scalpAnalyzeCandles(scalpGenerateDemo());
+    return;
+  }
+  scalpSetDemoMode(false);
+  const candles = data.values.reverse().map(c => ({
+    o: parseFloat(c.open),
+    h: parseFloat(c.high),
+    l: parseFloat(c.low),
+    c: parseFloat(c.close),
+    v: parseFloat(c.volume || 100)
+  }));
+  scalpAnalyzeCandles(candles);
+}
+
 // ── Controle do modo demo ───────────────────────────
 let scalpIsDemoMode = false;
-function scalpSetDemoMode(isDemo) {
+function scalpSetDemoMode(isDemo, msg) {
   scalpIsDemoMode = isDemo;
   const banner = document.getElementById('scalpDemoBanner');
-  if (banner) banner.style.display = isDemo ? 'flex' : 'none';
+  if (banner) {
+    banner.style.display = isDemo ? 'flex' : 'none';
+    if (isDemo && msg) {
+      const txt = banner.querySelector('span') || banner;
+      if (txt) txt.textContent = '⚠️ MODO DEMO — ' + msg;
+    } else if (!isDemo) {
+      const txt = banner.querySelector('span') || banner;
+      if (txt && txt.textContent.includes('MODO DEMO')) txt.textContent = '';
+    }
+  }
 }
 
 // ── Gera candles demo realistas por ativo ───────────
