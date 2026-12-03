@@ -217,6 +217,15 @@ a{color:inherit;text-decoration:none}
 .guide-icon{font-size:1.8rem;margin-bottom:10px}
 .guide-name{font-size:.88rem;font-weight:800;margin-bottom:5px}
 .guide-desc{font-size:.72rem;color:var(--body);line-height:1.5}
+.rr-cell{
+  padding:6px 10px;border-radius:6px;text-align:center;font-weight:700;font-size:.7rem;
+  letter-spacing:.3px;cursor:default;transition:transform .15s;min-width:72px
+}
+.rr-cell:hover{transform:scale(1.06)}
+.rr-loss{background:#c0392b;color:#fff}
+.rr-neutral{background:#444;color:#ccc;border:1px solid #666}
+.rr-profit{background:#27ae60;color:#fff}
+.rr-current{background:var(--accent);color:#000!important;box-shadow:0 0 0 3px rgba(0,200,150,.4);transform:scale(1.08)}
 .guide-tag{font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-top:10px;display:inline-block;background:rgba(0,200,150,.1);color:var(--accent);border:1px solid rgba(0,200,150,.22)}
 
 /* ── HUNTER LINK CARD ── */
@@ -528,6 +537,39 @@ a{color:inherit;text-decoration:none}
           <div class="kpi-label">Maior Loss</div>
           <div class="kpi-val r" id="risk-maxloss">$0</div>
           <div class="kpi-sub">Em uma operação</div>
+        </div>
+      </div>
+
+      <!-- Matriz Risco:Retorno -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🎯 Matriz Risco:Retorno × Taxa de Acerto</div>
+          <div style="font-size:.7rem;color:var(--muted)">Seu resultado atual está destacado</div>
+        </div>
+        <div class="card-body" style="padding:16px;overflow-x:auto">
+          <div id="rr-matrix-wrap">
+            <table id="rr-matrix" style="border-collapse:separate;border-spacing:5px;width:100%;font-size:.75rem">
+              <thead>
+                <tr>
+                  <th style="text-align:left;padding:6px 10px;color:var(--muted);font-size:.65rem;font-weight:600">R:R \ WR</th>
+                  <th style="text-align:center;padding:6px 10px;color:var(--muted);font-size:.65rem;font-weight:600">20%</th>
+                  <th style="text-align:center;padding:6px 10px;color:var(--muted);font-size:.65rem;font-weight:600">30%</th>
+                  <th style="text-align:center;padding:6px 10px;color:var(--muted);font-size:.65rem;font-weight:600">40%</th>
+                  <th style="text-align:center;padding:6px 10px;color:var(--muted);font-size:.65rem;font-weight:600">50%</th>
+                  <th style="text-align:center;padding:6px 10px;color:var(--muted);font-size:.65rem;font-weight:600">60%</th>
+                  <th style="text-align:center;padding:6px 10px;color:var(--muted);font-size:.65rem;font-weight:600">70%</th>
+                </tr>
+              </thead>
+              <tbody id="rr-matrix-body"></tbody>
+            </table>
+          </div>
+          <div id="rr-matrix-status" style="margin-top:14px;padding:12px 16px;border-radius:8px;font-size:.8rem;display:none"></div>
+          <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+            <span style="display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted)"><span style="width:14px;height:14px;border-radius:3px;background:#c0392b;display:inline-block"></span> Prejuízo</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted)"><span style="width:14px;height:14px;border-radius:3px;background:#555;border:1px solid #888;display:inline-block"></span> Neutro (0x0)</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted)"><span style="width:14px;height:14px;border-radius:3px;background:#27ae60;display:inline-block"></span> Lucrativo</span>
+            <span style="display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--muted)"><span style="width:14px;height:14px;border-radius:3px;background:var(--accent);display:inline-block"></span> Sua posição atual</span>
+          </div>
         </div>
       </div>
 
@@ -1056,6 +1098,94 @@ function parseExnessStatementText(text, filename){
   }
   return trades;
 }
+/* ═══════════════════════════════════════════
+   MATRIZ RISCO:RETORNO
+   ═══════════════════════════════════════════ */
+function buildRRMatrix(){
+  const tbody = document.getElementById('rr-matrix-body');
+  if(!tbody) return;
+
+  // Calcular WR e RR reais das trades
+  const trades = S.trades;
+  const wins = trades.filter(t=>t.pnl>0).length;
+  const losses = trades.filter(t=>t.pnl<0).length;
+  const wr = trades.length ? wins/trades.length : 0;
+
+  // Calcular RR médio real (avg ganho / avg perda)
+  const avgWin = wins ? trades.filter(t=>t.pnl>0).reduce((s,t)=>s+t.pnl,0)/wins : 0;
+  const avgLoss = losses ? Math.abs(trades.filter(t=>t.pnl<0).reduce((s,t)=>s+t.pnl,0)/losses) : 1;
+  const realRR = avgLoss>0 ? avgWin/avgLoss : 0;
+
+  const rrRows = [1.5, 2, 3, 4, 5]; // relações R:R
+  const wrCols = [0.20, 0.30, 0.40, 0.50, 0.60, 0.70]; // win rates
+
+  // Fórmula: EV = (WR * RR) - (1 - WR) = lucrativo se > 0
+  // Neutro: entre -0.05 e 0.05
+  tbody.innerHTML = '';
+  rrRows.forEach(rr => {
+    const tr = document.createElement('tr');
+
+    // Label da linha
+    const tdLabel = document.createElement('td');
+    tdLabel.style.cssText = 'padding:5px 10px;color:var(--body);font-weight:700;font-size:.75rem;white-space:nowrap';
+    tdLabel.textContent = rr + ':1';
+    tr.appendChild(tdLabel);
+
+    wrCols.forEach(wr_col => {
+      const ev = (wr_col * rr) - (1 - wr_col);
+      const td = document.createElement('td');
+
+      // Verificar se é a posição atual do trader
+      const isCurrentWR = Math.abs(wr_col - Math.round(wr*10)/10) < 0.051;
+      const isCurrentRR = Math.abs(rr - Math.round(realRR*2)/2) < 0.3 || (rr===2 && realRR>=1.75 && realRR<2.25) || (rr===3 && realRR>=2.5 && realRR<3.5);
+      const isCurrent = isCurrentWR && isCurrentRR && trades.length>0;
+
+      let cls, label;
+      if(ev > 0.05){
+        cls = isCurrent ? 'rr-current' : 'rr-profit';
+        label = 'Lucrativo';
+      } else if(ev < -0.05){
+        cls = isCurrent ? 'rr-current' : 'rr-loss';
+        label = 'Prejuízo';
+      } else {
+        cls = isCurrent ? 'rr-current' : 'rr-neutral';
+        label = '0x0';
+      }
+
+      td.className = 'rr-cell ' + cls;
+      td.textContent = isCurrent ? '📍 ' + label : label;
+      td.title = 'EV = ' + (ev*100).toFixed(1) + '%  |  WR=' + (wr_col*100).toFixed(0) + '%  R:R=' + rr + ':1';
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  // Status da posição atual
+  const statusEl = document.getElementById('rr-matrix-status');
+  if(trades.length > 2){
+    const ev = (wr * realRR) - (1 - wr);
+    const evPct = (ev * 100).toFixed(1);
+    let statusColor, statusMsg;
+    if(ev > 0.1){
+      statusColor = 'rgba(39,174,96,.12)';
+      statusMsg = '✅ Sua estratégia atual tem expectativa positiva de <strong>' + evPct + '%</strong> por operação.';
+    } else if(ev > 0){
+      statusColor = 'rgba(39,174,96,.07)';
+      statusMsg = '⚠️ Expectativa levemente positiva (<strong>' + evPct + '%</strong>). Melhore o RR ou a taxa de acerto.';
+    } else {
+      statusColor = 'rgba(192,57,43,.1)';
+      statusMsg = '🔴 Expectativa negativa (<strong>' + evPct + '%</strong>). Revise sua gestão de risco.';
+    }
+    statusEl.style.display = 'block';
+    statusEl.style.background = statusColor;
+    statusEl.style.border = '1px solid ' + (ev>0?'rgba(39,174,96,.25)':'rgba(192,57,43,.25)');
+    statusEl.innerHTML = statusMsg + ' &nbsp;|&nbsp; WR real: <strong>' + (wr*100).toFixed(0) + '%</strong> &nbsp;|&nbsp; RR médio real: <strong>' + realRR.toFixed(1) + ':1</strong>';
+  } else {
+    statusEl.style.display = 'none';
+  }
+}
+
 function parseCSVFile(file){
   if(!file) return;
   const reader=new FileReader();
@@ -1181,6 +1311,8 @@ function renderRisk(){
 
   // Risk per month chart
   buildRiskChart();
+  // Matriz RR
+  buildRRMatrix();
 }
 
 function buildRiskChart(){
