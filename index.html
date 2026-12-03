@@ -150,6 +150,12 @@ a{color:inherit;text-decoration:none}
 .badge{display:inline-block;padding:3px 8px;border-radius:5px;font-size:.62rem;font-weight:800;letter-spacing:.3px}
 .badge-g{background:rgba(0,200,150,.12);color:var(--accent);border:1px solid rgba(0,200,150,.25)}
 .badge-r{background:rgba(255,71,87,.1);color:var(--red);border:1px solid rgba(255,71,87,.25)}
+.badge-pending{background:rgba(255,165,2,.1);color:var(--yellow);border:1px solid rgba(255,165,2,.3)}
+tr.pending-row{opacity:.75;background:rgba(255,165,2,.03)}
+tr.pending-row td{font-style:italic}
+.pending-banner{background:rgba(255,165,2,.08);border:1px solid rgba(255,165,2,.25);border-radius:9px;padding:10px 14px;margin-bottom:10px;font-size:.75rem;color:var(--yellow);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pending-banner button{background:rgba(255,165,2,.15);border:1px solid rgba(255,165,2,.4);color:var(--yellow);border-radius:6px;padding:5px 12px;font-size:.7rem;font-weight:700;cursor:pointer}
+.pending-banner button:hover{background:rgba(255,165,2,.25)}
 .badge-b{background:rgba(0,133,255,.1);color:var(--accent2);border:1px solid rgba(0,133,255,.25)}
 .badge-p{background:rgba(124,92,255,.1);color:var(--accent3);border:1px solid rgba(124,92,255,.25)}
 .badge-y{background:rgba(255,165,2,.1);color:var(--yellow);border:1px solid rgba(255,165,2,.25)}
@@ -646,6 +652,10 @@ a{color:inherit;text-decoration:none}
           </div>
         </div>
         <div id="pdf-import-log" style="display:none;margin:0 16px 12px;padding:10px 14px;background:rgba(0,200,150,.07);border:1px solid rgba(0,200,150,.2);border-radius:8px;font-size:.72rem;color:var(--accent)"></div>
+        <div id="pending-banner" class="pending-banner" style="display:none;margin:0 16px 10px">
+          <span id="pending-banner-text">⏳ Parciais do dia pendentes — confirme ao subir o PDF amanhã</span>
+          <button onclick="confirmPendingTrades()">✅ Confirmar todos</button>
+        </div>
         <div style="overflow-x:auto">
           <table class="tbl" id="trades-table">
             <thead><tr>
@@ -1678,27 +1688,47 @@ function closeDayModal(){ document.getElementById('day-modal-overlay').classList
    ═══════════════════════════════════════════ */
 function renderTrades(){
   const tbody=document.getElementById('trades-body');
+  const banner=document.getElementById('pending-banner');
+  const bannerText=document.getElementById('pending-banner-text');
+
   if(!S.trades.length){
     tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">Nenhum dado carregado — importe o PDF ou CSV da Exness</td></tr>';
+    if(banner) banner.style.display='none';
     return;
   }
   document.getElementById('upload-zone').style.display='none';
+
+  // Banner de pendentes
+  const pendingTrades=S.trades.filter(t=>t.status==='pending');
+  if(banner){
+    if(pendingTrades.length){
+      const dates=[...new Set(pendingTrades.map(t=>(t.date||'').slice(0,10)))].join(', ');
+      bannerText.innerHTML=`⏳ <strong>${pendingTrades.length} trade${pendingTrades.length>1?'s':''} parcial${pendingTrades.length>1?'is':''}</strong> pendente${pendingTrades.length>1?'s':''} — confirme ao subir o PDF do dia <span style="font-family:var(--mono)">${dates}</span>`;
+      banner.style.display='flex';
+    } else {
+      banner.style.display='none';
+    }
+  }
+
   const sorted=S.trades.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,200);
   tbody.innerHTML=sorted.map(t=>{
+    const isPending=t.status==='pending';
     const d=new Date(t.date);
     const dateStr=d.toLocaleDateString('pt-BR');
     const timeStr=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     const priceDecimals=t.symbol&&(t.symbol.includes('JPY')||t.symbol.includes('225')||t.symbol.includes('US30'))?2:5;
-    return `<tr>
-    <td style="font-family:var(--mono);font-size:.65rem;color:var(--muted)">${t.posId||'—'}</td>
-    <td style="font-size:.7rem"><div>${dateStr}</div><div style="color:var(--muted);font-size:.65rem">${timeStr}</div></td>
+    const statusBadge=isPending?`<span class="badge badge-pending" style="margin-left:4px;font-size:.55rem">⏳ PARCIAL</span>`:'';
+    const partialInfo=isPending&&t.partials>1?`<div style="color:var(--yellow);font-size:.6rem;margin-top:2px">${t.partials} parciais</div>`:'';
+    return `<tr class="${isPending?'pending-row':''}">
+    <td style="font-family:var(--mono);font-size:.65rem;color:var(--muted)">${t.posId||'—'}${statusBadge}</td>
+    <td style="font-size:.7rem"><div>${dateStr}</div><div style="color:var(--muted);font-size:.65rem">${timeStr}</div>${partialInfo}</td>
     <td><strong>${t.symbol}</strong></td>
     <td><span class="badge ${t.type==='BUY'?'badge-g':'badge-r'}">${t.type}</span></td>
     <td style="font-family:var(--mono)">${typeof t.volume==='number'?t.volume.toFixed(2):'—'}</td>
     <td style="font-family:var(--mono);font-size:.72rem">${typeof t.openPrice==='number'?t.openPrice.toFixed(priceDecimals):'—'}</td>
     <td style="font-family:var(--mono);font-size:.72rem">${typeof t.closePrice==='number'?t.closePrice.toFixed(priceDecimals):'—'}</td>
-    <td class="${t.pnl>=0?'g':'r'}" style="font-weight:800;font-family:var(--mono)">${fmt(t.pnl)}</td>
-    <td class="${t.pnl>=0?'g':'r'}" style="font-size:.7rem">${(t.pnl/S.initialBalance*100).toFixed(2)}%</td>
+    <td class="${t.pnl>=0?'g':'r'}" style="font-weight:800;font-family:var(--mono)">${fmt(t.pnl)}${isPending?'<span style="color:var(--yellow);font-size:.6rem;display:block;font-weight:400">parcial</span>':''}</td>
+    <td class="${isPending?'':''}${t.pnl>=0?'g':'r'}" style="font-size:.7rem">${isPending?'<span style="color:var(--yellow)">—</span>':(t.pnl/S.initialBalance*100).toFixed(2)+'%'}</td>
   </tr>`;
   }).join('');
 }
@@ -1743,15 +1773,23 @@ async function parseExnessPDF(file){
     const trades = parseExnessStatementText(fullText, file.name);
     if(!trades.length){ log.textContent='⚠️ Nenhuma operação encontrada. Verifique se é um Statement da Exness.'; return; }
 
+    // Detecta datas do PDF para remover parciais pendentes desses dias
+    const pdfDates = new Set(trades.map(t=>(t.date instanceof Date ? t.date.toISOString() : String(t.date)).slice(0,10)));
+    const pendentesRemovidos = S.trades.filter(t=>t.status==='pending' && pdfDates.has((t.date||'').slice(0,10))).length;
+    // Remove parciais pendentes dos dias cobertos pelo PDF
+    S.trades = S.trades.filter(t=>!(t.status==='pending' && pdfDates.has((t.date||'').slice(0,10))));
+
     // Mesclar com trades existentes (evitar duplicatas por Position ID)
     const existingIds = new Set(S.trades.map(t=>t.posId).filter(Boolean));
     const novos = trades.filter(t=>!existingIds.has(t.posId));
-    S.trades = [...S.trades, ...novos].sort((a,b)=>a.date-b.date);
+    S.trades = [...S.trades, ...novos].sort((a,b)=>new Date(a.date)-new Date(b.date));
     S.balance = S.initialBalance + S.trades.reduce((s,t)=>s+t.pnl,0);
     persist();
     refreshDashboard();
     renderTrades();
-        log.innerHTML = '✅ <strong>' + novos.length + ' novas operações</strong> importadas do PDF · Total acumulado: ' + S.trades.length + ' · P&L do arquivo: <span style="color:' + (trades.reduce((s,t)=>s+t.pnl,0)>=0?'var(--accent)':'var(--red)') + '">' + fmt(trades.reduce((s,t)=>s+t.pnl,0)) + '</span>'
+        const pdfPnl=trades.reduce((s,t)=>s+t.pnl,0);
+        const removidosTxt=pendentesRemovidos>0?` · <span style="color:var(--yellow)">🔄 ${pendentesRemovidos} parcial${pendentesRemovidos>1?'is':''} substituída${pendentesRemovidos>1?'s':''}</span>`:'';
+        log.innerHTML = '✅ <strong>' + novos.length + ' novas operações</strong> confirmadas do PDF' + removidosTxt + ' · P&L: <span style="color:' + (pdfPnl>=0?'var(--accent)':'var(--red)') + '">' + fmt(pdfPnl) + '</span>'
   } catch(e){
     log.textContent='❌ Erro ao ler PDF: '+e.message;
     console.error(e);
@@ -1879,41 +1917,84 @@ function parseCSVFile(file){
     const lines=e.target.result.split('\n').filter(l=>l.trim());
     const header=lines[0].toLowerCase().split(/[,;]/);
     const idx={
-      date:findCol(header,['date','data','open time']),
-      symbol:findCol(header,['symbol','ativo','pair']),
-      type:findCol(header,['type','tipo','direction']),
-      volume:findCol(header,['volume','lots','lot']),
-      openPrice:findCol(header,['open price','abertura','entry']),
-      closePrice:findCol(header,['close price','fechamento','exit']),
-      pnl:findCol(header,['profit','p&l','pnl','result','resultado'])
+      ticket:   findCol(header,['ticket','id','position']),
+      openTime: findCol(header,['opening_time','open time','opening time','abertura']),
+      closeTime:findCol(header,['closing_time','close time','closing time','fechamento']),
+      symbol:   findCol(header,['symbol','ativo','pair']),
+      type:     findCol(header,['type','tipo','direction']),
+      lots:     findCol(header,['lots','volume','lot']),
+      openPrice:findCol(header,['opening_price','open price','abertura','entry']),
+      closePrice:findCol(header,['closing_price','close price','fechamento','exit']),
+      pnl:      findCol(header,['profit','p&l','pnl','result','resultado'])
     };
-    const trades=[];
+
+    // Agrupar parciais pelo mesmo ticket — soma os profits
+    const ticketMap={};
     for(let i=1;i<lines.length;i++){
       const cols=lines[i].split(/[,;]/);
-      if(cols.length<3) continue;
+      if(cols.length<4) continue;
       const pnlRaw=parseFloat((cols[idx.pnl]||'0').replace(',','.'));
       if(isNaN(pnlRaw)) continue;
-      trades.push({
-        date:new Date(cols[idx.date]||Date.now()),
-        symbol:(cols[idx.symbol]||'UNK').trim().toUpperCase(),
-        type:(cols[idx.type]||'BUY').trim().toUpperCase().includes('BUY')?'BUY':'SELL',
-        volume:parseFloat((cols[idx.volume]||'0.1').replace(',','.'))||0.1,
-        openPrice:parseFloat((cols[idx.openPrice]||'0').replace(',','.') )||0,
-        closePrice:parseFloat((cols[idx.closePrice]||'0').replace(',','.'))||0,
-        pnl:pnlRaw
-      });
+      const ticket=(cols[idx.ticket]||'').trim();
+      if(!ticket) continue;
+      if(!ticketMap[ticket]){
+        ticketMap[ticket]={
+          posId: ticket,
+          date: cols[idx.openTime]||cols[idx.closeTime]||new Date().toISOString(),
+          closeTime: cols[idx.closeTime]||'',
+          symbol: (cols[idx.symbol]||'UNK').trim().toUpperCase(),
+          type: (cols[idx.type]||'BUY').trim().toUpperCase().includes('BUY')?'BUY':'SELL',
+          volume: parseFloat((cols[idx.lots]||'0.1').replace(',','.'))||0.1,
+          openPrice: parseFloat((cols[idx.openPrice]||'0').replace(',','.'))||0,
+          closePrice: parseFloat((cols[idx.closePrice]||'0').replace(',','.'))||0,
+          pnl: 0,
+          partials: 0,
+          status: 'pending'  // ← PARCIAL: aguardando confirmação pelo PDF
+        };
+      }
+      ticketMap[ticket].pnl += pnlRaw;
+      ticketMap[ticket].partials++;
+      // Usa o closePrice da última parcial
+      ticketMap[ticket].closePrice = parseFloat((cols[idx.closePrice]||'0').replace(',','.'))||ticketMap[ticket].closePrice;
     }
-    if(!trades.length){ alert('Nenhuma operação encontrada no CSV. Verifique as colunas.'); return; }
-    S.trades=trades;
-    S.balance=S.initialBalance+trades.reduce((s,t)=>s+t.pnl,0);
+
+    const newTrades = Object.values(ticketMap);
+    if(!newTrades.length){ alert('Nenhuma operação encontrada no CSV. Verifique as colunas.'); return; }
+
+    // Data do CSV (dia das parciais)
+    const csvDate = newTrades[0].date ? newTrades[0].date.slice(0,10) : new Date().toISOString().slice(0,10);
+
+    // Remove parciais pendentes do mesmo dia (substitui ao reimportar)
+    S.trades = S.trades.filter(t => !(t.status==='pending' && (t.date||'').slice(0,10)===csvDate));
+
+    // Adiciona novas parciais
+    S.trades = S.trades.concat(newTrades);
+    // Recalcula saldo só com trades confirmados
+    const confirmedPnl = S.trades.filter(t=>t.status!=='pending').reduce((s,t)=>s+t.pnl,0);
+    S.balance = S.initialBalance + confirmedPnl;
     persist();
     refreshDashboard();
     renderTrades();
-    alert('✅ '+trades.length+' operações importadas!');
+    const msg = newTrades.length===1
+      ? `✅ 1 operação importada como parcial (${newTrades[0].partials} parciais agrupadas)`
+      : `✅ ${newTrades.length} operações importadas como parciais do dia`;
+    showToast(msg,'#ffa502');
   };
   reader.readAsText(file);
 }
-function findCol(header,names){ for(const n of names){ const i=header.findIndex(h=>h.includes(n)); if(i>=0) return i; } return 0; }
+
+function confirmPendingTrades(){
+  const pending = S.trades.filter(t=>t.status==='pending');
+  if(!pending.length) return;
+  pending.forEach(t=>{ t.status='confirmed'; });
+  S.balance = S.initialBalance + S.trades.reduce((s,t)=>s+t.pnl,0);
+  persist();
+  refreshDashboard();
+  renderTrades();
+  showToast('✅ '+pending.length+' trades confirmados!','#00c896');
+}
+
+function findCol(header,names){ for(const n of names){ const i=header.findIndex(h=>h.includes(n)); if(i>=0) return i; } return -1; }
 
 /* ═══════════════════════════════════════════
    ASSETS
