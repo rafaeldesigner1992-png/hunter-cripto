@@ -1009,8 +1009,7 @@ async function parseExnessPDF(file){
       const tc = await page.getTextContent();
       // Juntar itens em ordem, preservando espaços
       const items = tc.items.map(i=>i.str);
-      fullText += items.join(' ') + '
-';
+      fullText += items.join(' ') + '\n';
     }
     log.textContent='⏳ Interpretando operações…';
     const trades = parseExnessStatementText(fullText, file.name);
@@ -1024,7 +1023,7 @@ async function parseExnessPDF(file){
     persist();
     refreshDashboard();
     renderTrades();
-    log.innerHTML = \`✅ <strong>\${novos.length} novas operações</strong> importadas do PDF · Total acumulado: \${S.trades.length} · P&L do arquivo: <span style="color:\${trades.reduce((s,t)=>s+t.pnl,0)>=0?'var(--accent)':'var(--red)'">\${fmt(trades.reduce((s,t)=>s+t.pnl,0))}</span>\`;
+        log.innerHTML = '✅ <strong>' + novos.length + ' novas operações</strong> importadas do PDF · Total acumulado: ' + S.trades.length + ' · P&L do arquivo: <span style="color:' + (trades.reduce((s,t)=>s+t.pnl,0)>=0?'var(--accent)':'var(--red)') + '">' + fmt(trades.reduce((s,t)=>s+t.pnl,0)) + '</span>'
   } catch(e){
     log.textContent='❌ Erro ao ler PDF: '+e.message;
     console.error(e);
