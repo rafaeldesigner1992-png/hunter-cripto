@@ -6,6 +6,7 @@
 <title>Rafael · Gestão FOREX & Cripto</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ══════════════════════════════════════════════
    DESIGN SYSTEM — VARIÁVEIS
@@ -378,9 +379,54 @@ a{color:inherit;text-decoration:none}
   .cm-sim-row{grid-template-columns:1fr 1fr}
   .cm-proj-row{grid-template-columns:1fr 1fr}
 }
+/* ══ AUTH SCREEN ══ */
+#auth-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:0}
+#auth-screen.hidden{display:none}
+.auth-box{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:36px 32px;width:100%;max-width:360px;text-align:center}
+.auth-logo{font-size:2.5rem;margin-bottom:8px}
+.auth-title{font-size:1.3rem;font-weight:800;color:var(--text);margin-bottom:4px}
+.auth-sub{font-size:.75rem;color:var(--muted);margin-bottom:28px}
+.auth-tabs{display:flex;gap:0;background:rgba(0,0,0,.3);border-radius:8px;padding:3px;margin-bottom:22px}
+.auth-tab{flex:1;padding:7px;border-radius:6px;border:none;background:transparent;color:var(--muted);font-size:.78rem;font-weight:600;cursor:pointer;transition:.2s}
+.auth-tab.active{background:var(--accent);color:#000}
+.auth-input{width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:11px 14px;color:var(--text);font-size:.85rem;margin-bottom:10px;box-sizing:border-box;outline:none}
+.auth-input:focus{border-color:var(--accent)}
+.auth-btn{width:100%;padding:12px;border-radius:8px;border:none;background:var(--accent);color:#000;font-weight:800;font-size:.9rem;cursor:pointer;margin-top:4px;transition:.2s}
+.auth-btn:hover{opacity:.85}
+.auth-btn:disabled{opacity:.5;cursor:default}
+.auth-err{font-size:.72rem;color:var(--red);margin-top:8px;min-height:16px}
+.auth-sync-badge{display:flex;align-items:center;gap:8px;background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.2);border-radius:8px;padding:8px 12px;margin-top:14px;font-size:.7rem;color:var(--accent)}
+/* sync indicator */
+#sync-indicator{position:fixed;bottom:70px;right:14px;background:rgba(0,200,150,.12);border:1px solid rgba(0,200,150,.25);border-radius:20px;padding:5px 11px;font-size:.65rem;color:var(--accent);display:none;z-index:999;align-items:center;gap:5px}
+#sync-indicator.show{display:flex}
+#sync-indicator.error{background:rgba(255,71,87,.12);border-color:rgba(255,71,87,.3);color:var(--red)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 </style>
 </head>
 <body>
+
+<!-- ══════════════════ AUTH SCREEN ══════════════════ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">📊</div>
+    <div class="auth-title">Gestão FOREX</div>
+    <div class="auth-sub">Rafael · Dashboard sincronizado na nuvem</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="authSwitchTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="authSwitchTab('signup')">Criar conta</button>
+    </div>
+    <input class="auth-input" type="email" id="auth-email" placeholder="Seu e-mail" autocomplete="email">
+    <input class="auth-input" type="password" id="auth-pass" placeholder="Senha" autocomplete="current-password">
+    <input class="auth-input" type="password" id="auth-pass2" placeholder="Confirmar senha" autocomplete="new-password" style="display:none">
+    <button class="auth-btn" id="auth-submit-btn" onclick="authSubmit()">Entrar</button>
+    <div class="auth-err" id="auth-err"></div>
+    <div class="auth-sync-badge">☁️ Dados salvos automaticamente em qualquer dispositivo</div>
+  </div>
+</div>
+
+<!-- sync indicator -->
+<div id="sync-indicator"><span class="sync-dot"></span><span id="sync-text">Salvando...</span></div>
 
 <!-- ══════════════════ TOP BAR ══════════════════ -->
 <div class="top-bar">
@@ -405,6 +451,7 @@ a{color:inherit;text-decoration:none}
   </nav>
   <div class="top-actions">
     <button class="btn-sm" onclick="openSettings()">⚙️ Config</button>
+    <button class="btn-sm" id="logout-btn" onclick="authLogout()" style="border-color:rgba(255,71,87,.4);color:var(--red);display:none" title="Sair da conta">⏻</button>
   </div>
 </div>
 
@@ -1201,16 +1248,144 @@ let S = {
 
 let equityChartInst = null, pnlChartInst = null, riskChartInst = null;
 
-/* ─── LOAD / PERSIST ─── */
+/* ══════════════════════════════════════════════
+   SUPABASE — sync automático na nuvem
+   ══════════════════════════════════════════════ */
+const SUPA_URL = 'https://zzjcyxqysjirihkfiolm.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6amN5eHF5c2ppcmloa2Zpb2xtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjYxODMsImV4cCI6MjExMTkwMjE4M30.AIGm2jvppWe3uYX66PsEFusa-ShuDSQfs5T1zQDpwho';
+const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+let _currentUser = null;
+let _syncTimer = null;
+
+/* ─── AUTH ─── */
+function authSwitchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+  document.getElementById('auth-pass2').style.display = tab==='signup' ? '' : 'none';
+  document.getElementById('auth-submit-btn').textContent = tab==='login' ? 'Entrar' : 'Criar conta';
+  document.getElementById('auth-err').textContent = '';
+  document.getElementById('auth-submit-btn').dataset.tab = tab;
+}
+
+async function authSubmit(){
+  const btn = document.getElementById('auth-submit-btn');
+  const tab = btn.dataset.tab || 'login';
+  const email = document.getElementById('auth-email').value.trim();
+  const pass = document.getElementById('auth-pass').value;
+  const pass2 = document.getElementById('auth-pass2').value;
+  const errEl = document.getElementById('auth-err');
+  errEl.textContent = '';
+  if(!email || !pass){ errEl.textContent = 'Preencha e-mail e senha.'; return; }
+  if(tab==='signup' && pass !== pass2){ errEl.textContent = 'As senhas não coincidem.'; return; }
+  if(pass.length < 6){ errEl.textContent = 'Senha mínima: 6 caracteres.'; return; }
+  btn.disabled = true;
+  btn.textContent = tab==='login' ? 'Entrando...' : 'Criando...';
+  try{
+    let res;
+    if(tab==='login'){
+      res = await supa.auth.signInWithPassword({email, password: pass});
+    } else {
+      res = await supa.auth.signUp({email, password: pass});
+    }
+    if(res.error) throw res.error;
+    // onAuthStateChange vai lidar com o resto
+  } catch(e){
+    errEl.textContent = e.message || 'Erro de autenticação.';
+    btn.disabled = false;
+    btn.textContent = tab==='login' ? 'Entrar' : 'Criar conta';
+  }
+}
+
+async function authLogout(){
+  await supa.auth.signOut();
+  _currentUser = null;
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('auth-screen').classList.remove('hidden');
+}
+
+/* ─── LOAD / PERSIST (localStorage como cache + Supabase como fonte) ─── */
 function loadState(){
   try{
     const saved = localStorage.getItem('exness_v2');
     if(saved){ const p=JSON.parse(saved); Object.assign(S,p); }
   }catch(e){}
 }
+
 function persist(){
   localStorage.setItem('exness_v2', JSON.stringify(S));
+  // Debounce sync para não sobrecarregar
+  if(_currentUser){
+    clearTimeout(_syncTimer);
+    _syncTimer = setTimeout(syncToCloud, 800);
+  }
 }
+
+/* ─── CLOUD SYNC ─── */
+async function syncToCloud(){
+  if(!_currentUser) return;
+  showSyncIndicator('Salvando...');
+  try{
+    const { error } = await supa
+      .from('user_data')
+      .upsert({ user_id: _currentUser.id, data: S, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    if(error) throw error;
+    showSyncIndicator('Salvo ✓', true);
+  } catch(e){
+    showSyncIndicator('Erro ao salvar', false, true);
+    console.error('Sync error:', e);
+  }
+}
+
+async function loadFromCloud(){
+  if(!_currentUser) return false;
+  try{
+    const { data, error } = await supa
+      .from('user_data')
+      .select('data')
+      .eq('user_id', _currentUser.id)
+      .single();
+    if(error && error.code !== 'PGRST116') throw error; // PGRST116 = no rows
+    if(data?.data){
+      Object.assign(S, data.data);
+      localStorage.setItem('exness_v2', JSON.stringify(S));
+      return true;
+    }
+    return false;
+  } catch(e){
+    console.error('Load error:', e);
+    return false;
+  }
+}
+
+function showSyncIndicator(msg, autoHide=false, isError=false){
+  const el = document.getElementById('sync-indicator');
+  const txt = document.getElementById('sync-text');
+  if(!el) return;
+  el.classList.toggle('error', isError);
+  el.classList.add('show');
+  txt.textContent = msg;
+  if(autoHide) setTimeout(()=>el.classList.remove('show'), 2000);
+}
+
+/* ─── AUTH STATE LISTENER ─── */
+supa.auth.onAuthStateChange(async (event, session) => {
+  if(session?.user){
+    _currentUser = session.user;
+    // Carregar dados da nuvem
+    showSyncIndicator('Carregando dados...');
+    await loadFromCloud();
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('logout-btn').style.display = '';
+    document.getElementById('sync-indicator').classList.remove('show');
+    refreshDashboard();
+    buildCalendar();
+    renderModels();
+  } else {
+    _currentUser = null;
+    document.getElementById('logout-btn').style.display = 'none';
+    document.getElementById('auth-screen').classList.remove('hidden');
+  }
+});
 
 /* ─── NAVIGATE ─── */
 function goTo(id, el){
@@ -2507,13 +2682,12 @@ document.addEventListener('click', e=>{
 });
 
 /* ─── INIT ─── */
-loadState();
+loadState(); // carrega cache local imediatamente (sem esperar auth)
 // Setar data padrão nas retiradas
 (function(){ const el=document.getElementById('wd-date'); if(el) el.value=new Date().toISOString().slice(0,10); })();
-refreshDashboard();
 renderGuide();
-buildCalendar();
-renderModels();
+// refreshDashboard, buildCalendar e renderModels serão chamados pelo onAuthStateChange
+// Se já tiver sessão ativa, o listener dispara automaticamente
 </script>
 </body>
 </html>
