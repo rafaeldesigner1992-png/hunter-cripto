@@ -1717,10 +1717,12 @@ function renderTrades(){
     const dateStr=d.toLocaleDateString('pt-BR');
     const timeStr=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     const priceDecimals=t.symbol&&(t.symbol.includes('JPY')||t.symbol.includes('225')||t.symbol.includes('US30'))?2:5;
+    const posIdSafe=(t.posId||'').replace(/'/g,"\\'");
     const statusBadge=isPending?`<span class="badge badge-pending" style="margin-left:4px;font-size:.55rem">⏳ PARCIAL</span>`:'';
     const partialInfo=isPending&&t.partials>1?`<div style="color:var(--yellow);font-size:.6rem;margin-top:2px">${t.partials} parciais</div>`:'';
+    const deleteBtn=isPending?`<button onclick="deletePendingTrade('${posIdSafe}')" title="Excluir parcial" style="background:none;border:1px solid rgba(255,71,87,.3);color:var(--red);border-radius:4px;padding:2px 6px;font-size:.65rem;cursor:pointer;margin-left:6px;opacity:.7" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.7">✕</button>`:'';
     return `<tr class="${isPending?'pending-row':''}">
-    <td style="font-family:var(--mono);font-size:.65rem;color:var(--muted)">${t.posId||'—'}${statusBadge}</td>
+    <td style="font-family:var(--mono);font-size:.65rem;color:var(--muted)">${t.posId||'—'}${statusBadge}${deleteBtn}</td>
     <td style="font-size:.7rem"><div>${dateStr}</div><div style="color:var(--muted);font-size:.65rem">${timeStr}</div>${partialInfo}</td>
     <td><strong>${t.symbol}</strong></td>
     <td><span class="badge ${t.type==='BUY'?'badge-g':'badge-r'}">${t.type}</span></td>
@@ -1995,6 +1997,17 @@ function confirmPendingTrades(){
   refreshDashboard();
   renderTrades();
   showToast('✅ '+pending.length+' trades confirmados!','#00c896');
+}
+
+function deletePendingTrade(posId){
+  const idx = S.trades.findIndex(t=>t.posId===posId && t.status==='pending');
+  if(idx===-1) return;
+  const t = S.trades[idx];
+  S.trades.splice(idx,1);
+  S.balance = S.initialBalance + S.trades.filter(x=>x.status!=='pending').reduce((s,x)=>s+x.pnl,0);
+  persist();
+  renderTrades();
+  showToast(`🗑️ Parcial ${posId} (${t.symbol}) excluída`,'#ffa502');
 }
 
 function findCol(header,names){ for(const n of names){ const i=header.findIndex(h=>h.trim()===n||h.trim().includes(n)); if(i>=0) return i; } return -1; }
