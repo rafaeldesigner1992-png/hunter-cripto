@@ -252,11 +252,80 @@ a{color:inherit;text-decoration:none}
 /* ── RESPONSIVE ── */
 @media(max-width:760px){
   .sidebar{display:none}
-  .main{padding:14px}
+  .main{padding:12px 10px 80px}
   .kpi-row{grid-template-columns:1fr 1fr}
   .form-row{grid-template-columns:1fr}
   .top-nav{display:none}
   .guide-grid{grid-template-columns:1fr}
+  .top-bar{padding:0 12px;height:52px}
+  .card{border-radius:12px}
+  .tbl th,.tbl td{font-size:.68rem;padding:7px 6px}
+  .kpi{padding:12px 10px}
+  .kpi-val{font-size:1.2rem}
+}
+
+/* ══ BOTTOM NAV MOBILE ══ */
+.mob-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;
+  height:62px;
+  background:var(--card);
+  border-top:1px solid rgba(255,255,255,.07);
+  z-index:999;
+  padding:0 4px;
+  align-items:stretch;
+  justify-content:space-around;
+  box-shadow:0 -4px 20px rgba(0,0,0,.4);
+}
+.mob-nav-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:4px 6px;
+  border:none;background:none;cursor:pointer;
+  color:var(--muted);font-size:.6rem;font-weight:600;letter-spacing:.3px;
+  flex:1;border-radius:8px;transition:color .2s,background .2s;
+  text-transform:uppercase;
+}
+.mob-nav-item .mob-icon{font-size:1.3rem;line-height:1;transition:transform .15s}
+.mob-nav-item.active{color:var(--accent)}
+.mob-nav-item.active .mob-icon{transform:scale(1.15)}
+.mob-nav-item:active{background:rgba(255,255,255,.05)}
+@media(max-width:760px){
+  .mob-nav{display:flex}
+}
+
+/* ══ RETIRADAS LAYOUT ══ */
+.wd-ir-hero{
+  background:linear-gradient(135deg,rgba(255,165,2,.12) 0%,rgba(255,100,0,.06) 100%);
+  border:1px solid rgba(255,165,2,.3);
+  border-radius:14px;padding:20px 22px;
+  display:flex;align-items:center;gap:18px;
+  margin-bottom:16px;
+}
+.wd-ir-hero .hero-lock{font-size:2.4rem;line-height:1;flex-shrink:0}
+.wd-ir-hero .hero-body{flex:1}
+.wd-ir-hero .hero-label{font-size:.68rem;color:rgba(255,165,2,.7);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.wd-ir-hero .hero-val{font-size:2rem;font-weight:800;color:#ffa502;line-height:1}
+.wd-ir-hero .hero-sub{font-size:.7rem;color:var(--muted);margin-top:4px}
+.wd-ir-hero .hero-pct{font-size:.75rem;font-weight:700;background:rgba(255,165,2,.15);border:1px solid rgba(255,165,2,.3);color:#ffa502;border-radius:20px;padding:4px 10px;flex-shrink:0}
+.wd-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.wd-kpi-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px}
+.wd-kpi-card .wk-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.wd-kpi-card .wk-val{font-size:1.25rem;font-weight:800;line-height:1}
+.wd-kpi-card .wk-sub{font-size:.62rem;color:var(--muted);margin-top:3px}
+.wd-form-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.wd-preview-enhanced{background:rgba(255,165,2,.06);border:1px solid rgba(255,165,2,.25);border-radius:10px;padding:14px 16px}
+.wd-preview-enhanced .wpe-title{font-size:.68rem;font-weight:700;color:rgba(255,165,2,.9);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.wd-preview-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wd-preview-col{background:rgba(0,0,0,.2);border-radius:8px;padding:10px}
+.wd-preview-col .pc-val{font-size:.95rem;font-weight:800;line-height:1;margin-bottom:3px}
+.wd-preview-col .pc-lbl{font-size:.6rem;color:var(--muted);line-height:1.3}
+.wd-ir-badge{background:rgba(255,165,2,.12);border:1px dashed rgba(255,165,2,.4);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:.68rem;color:rgba(255,165,2,.85);text-align:center;font-weight:600}
+@media(max-width:760px){
+  .wd-kpi-grid{grid-template-columns:1fr 1fr}
+  .wd-form-layout{grid-template-columns:1fr}
+  .wd-ir-hero{padding:14px;gap:12px}
+  .wd-ir-hero .hero-val{font-size:1.5rem}
+  .wd-preview-cols{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -686,59 +755,73 @@ a{color:inherit;text-decoration:none}
 
     <!-- ═══════════════ RETIRADAS ═══════════════ -->
     <section id="view-withdrawals" class="view">
-      <!-- KPI row topo -->
-      <div class="kpi-row" id="wd-kpi-row" style="margin-bottom:16px">
-        <div class="kpi green">
-          <div class="kpi-label">Total Retirado</div>
-          <div class="kpi-val g" id="wd-total-usd">$0</div>
-          <div class="kpi-sub" id="wd-total-brl">R$ 0</div>
+
+      <!-- HERO: IR a Reservar (destaque principal) -->
+      <div class="wd-ir-hero">
+        <div class="hero-lock">🔒</div>
+        <div class="hero-body">
+          <div class="hero-label">IR total a reservar (Lei 14.754/2023)</div>
+          <div class="hero-val" id="wd-ir-total">R$ 0,00</div>
+          <div class="hero-sub" id="wd-ir-sub">Nenhuma retirada registrada ainda</div>
         </div>
-        <div class="kpi" style="border-color:rgba(255,165,2,.3)">
-          <div class="kpi-label" style="color:rgba(255,165,2,.8)">⚖️ IR a Reservar</div>
-          <div class="kpi-val" id="wd-ir-total" style="color:#ffa502;font-size:1.2rem">R$ 0</div>
-          <div class="kpi-sub" id="wd-ir-sub">15% sobre retiradas tributáveis</div>
+        <div class="hero-pct">15% IR</div>
+      </div>
+
+      <!-- KPIs secundários -->
+      <div class="wd-kpi-grid">
+        <div class="wd-kpi-card">
+          <div class="wk-label">💵 Total Retirado</div>
+          <div class="wk-val" id="wd-total-usd" style="color:var(--accent)">$0</div>
+          <div class="wk-sub" id="wd-total-brl">R$ 0,00</div>
         </div>
-        <div class="kpi purple">
-          <div class="kpi-label">Líquido após IR</div>
-          <div class="kpi-val p" id="wd-liquid">R$ 0</div>
-          <div class="kpi-sub">Retirado − Reserva IR</div>
+        <div class="wd-kpi-card">
+          <div class="wk-label">✅ Líquido após IR</div>
+          <div class="wk-val" id="wd-liquid" style="color:#a78bfa">R$ 0,00</div>
+          <div class="wk-sub">Retirado − Reserva IR</div>
         </div>
-        <div class="kpi" style="border-color:rgba(0,133,255,.3)">
-          <div class="kpi-label" style="color:rgba(0,133,255,.8)">Nº de Retiradas</div>
-          <div class="kpi-val" id="wd-count" style="color:var(--accent2)">0</div>
-          <div class="kpi-sub" id="wd-avg">Média —</div>
+        <div class="wd-kpi-card">
+          <div class="wk-label">📊 Retiradas</div>
+          <div class="wk-val" id="wd-count" style="color:var(--accent2)">0</div>
+          <div class="wk-sub" id="wd-avg">Média —</div>
         </div>
       </div>
 
-      <!-- Formulário nova retirada -->
+      <!-- Formulário + Prévia lado a lado -->
       <div class="card" style="margin-bottom:16px">
         <div class="card-hdr">
           <div class="card-title">💸 Registrar Retirada</div>
         </div>
         <div style="padding:16px">
-          <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
-            <div class="form-group">
-              <label class="form-label">Data da Retirada</label>
-              <input class="form-input" id="wd-date" type="date">
+          <div class="wd-form-layout">
+            <!-- Coluna esquerda: campos -->
+            <div>
+              <div class="form-group" style="margin-bottom:12px">
+                <label class="form-label">Data da Retirada</label>
+                <input class="form-input" id="wd-date" type="date">
+              </div>
+              <div class="form-group" style="margin-bottom:12px">
+                <label class="form-label">Valor Retirado (USD)</label>
+                <input class="form-input" id="wd-amount" type="number" step="0.01" placeholder="Ex: 500.00" oninput="updateWdPreview()" style="font-size:1.1rem;font-weight:700">
+              </div>
+              <div class="form-group" style="margin-bottom:16px">
+                <label class="form-label">Finalidade</label>
+                <select class="form-input" id="wd-purpose">
+                  <option value="pessoal">🏠 Uso pessoal / custeio de vida</option>
+                  <option value="reinvestimento">📈 Reinvestimento / capital</option>
+                  <option value="reserva">🛡️ Reserva de emergência</option>
+                  <option value="outros">📦 Outros</option>
+                </select>
+              </div>
+              <button class="btn-primary" onclick="addWithdrawal()" style="width:100%;padding:12px;font-size:.85rem">💾 Registrar Retirada</button>
             </div>
-            <div class="form-group">
-              <label class="form-label">Valor Retirado (USD)</label>
-              <input class="form-input" id="wd-amount" type="number" step="0.01" placeholder="Ex: 500.00" oninput="updateWdPreview()">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Finalidade</label>
-              <select class="form-input" id="wd-purpose">
-                <option value="pessoal">Uso pessoal / custeio de vida</option>
-                <option value="reinvestimento">Reinvestimento / capital</option>
-                <option value="reserva">Reserva de emergência</option>
-                <option value="outros">Outros</option>
-              </select>
+            <!-- Coluna direita: prévia IR -->
+            <div>
+              <div class="wd-preview-enhanced" id="wd-preview-box">
+                <div class="wpe-title">⚖️ Prévia do IR</div>
+                <div style="font-size:.72rem;color:var(--muted)">Preencha o valor ao lado para ver o cálculo em tempo real.</div>
+              </div>
             </div>
           </div>
-          <div style="background:rgba(255,165,2,.07);border:1px solid rgba(255,165,2,.2);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:.72rem;color:var(--muted);line-height:1.6" id="wd-preview-box">
-            <span style="color:rgba(255,165,2,.9);font-weight:700">⚖️ Prévia do IR</span> — Preencha o valor acima para ver o cálculo.
-          </div>
-          <button class="btn-primary" onclick="addWithdrawal()" style="padding:10px 28px">💾 Registrar Retirada</button>
         </div>
       </div>
 
@@ -746,23 +829,23 @@ a{color:inherit;text-decoration:none}
       <div class="card">
         <div class="card-hdr">
           <div class="card-title">📋 Histórico de Retiradas</div>
-          <button class="btn-sm" onclick="exportWithdrawalsCSV()" id="btn-wd-export" style="display:none">📥 Exportar CSV</button>
+          <button class="btn-sm" onclick="exportWithdrawalsCSV()" id="btn-wd-export" style="display:none">📥 CSV</button>
         </div>
         <div style="overflow-x:auto">
           <table class="tbl" id="withdrawals-table">
             <thead><tr>
               <th>#</th>
               <th>Data</th>
-              <th>Valor USD</th>
-              <th>Cotação</th>
-              <th>Valor BRL</th>
-              <th>IR (15%)</th>
-              <th>Líquido BRL</th>
-              <th>Finalidade</th>
-              <th>Ação</th>
+              <th>USD</th>
+              <th class="col-cotacao">Cotação</th>
+              <th>BRL</th>
+              <th style="color:#ffa502">🔒 IR (15%)</th>
+              <th style="color:var(--accent)">Líquido</th>
+              <th class="col-finalidade">Finalidade</th>
+              <th>Del</th>
             </tr></thead>
             <tbody id="withdrawals-body">
-              <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">Nenhuma retirada registrada</td></tr>
+              <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:40px">Nenhuma retirada registrada</td></tr>
             </tbody>
           </table>
         </div>
@@ -771,6 +854,39 @@ a{color:inherit;text-decoration:none}
 
   </main><!-- /main -->
 </div><!-- /layout -->
+
+<!-- ══════════════════ BOTTOM NAV MOBILE ══════════════════ -->
+<nav class="mob-nav" id="mob-nav">
+  <button class="mob-nav-item active" id="mn-dashboard" onclick="goTo('dashboard',this);syncMobNav('dashboard')">
+    <span class="mob-icon">📊</span>Início
+  </button>
+  <button class="mob-nav-item" id="mn-trades" onclick="goTo('trades',this);syncMobNav('trades')">
+    <span class="mob-icon">📈</span>Trades
+  </button>
+  <button class="mob-nav-item" id="mn-withdrawals" onclick="goTo('withdrawals',this);syncMobNav('withdrawals')">
+    <span class="mob-icon">💸</span>Retiradas
+  </button>
+  <button class="mob-nav-item" id="mn-calendar" onclick="goTo('calendar',this);syncMobNav('calendar')">
+    <span class="mob-icon">📅</span>Calendário
+  </button>
+  <button class="mob-nav-item" id="mn-more" onclick="toggleMobMore()">
+    <span class="mob-icon">☰</span>Mais
+  </button>
+</nav>
+
+<!-- Mini-menu "Mais" mobile -->
+<div id="mob-more-menu" style="display:none;position:fixed;bottom:66px;right:0;left:0;z-index:998;padding:0 12px 8px">
+  <div style="background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;box-shadow:0 -4px 30px rgba(0,0,0,.5)">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:rgba(255,255,255,.05)">
+      <button onclick="goTo('assets',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">💎</span>Ativos</button>
+      <button onclick="goTo('risk',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">⚖️</span>Risco</button>
+      <button onclick="goTo('models',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">🗂️</span>Modelos</button>
+      <button onclick="goTo('guide',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">📖</span>Guia</button>
+      <button onclick="openSettings();closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">⚙️</span>Config</button>
+      <button onclick="closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--muted);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">✕</span>Fechar</button>
+    </div>
+  </div>
+</div>
 
 <!-- ══════════════════ MODAL SETTINGS ══════════════════ -->
 <div class="modal-overlay" id="settings-overlay">
@@ -903,6 +1019,10 @@ function goTo(id, el){
   document.querySelectorAll('.nav-item, .top-nav a').forEach(n=>n.classList.remove('active'));
   if(el) el.classList.add('active');
   refresh(id);
+  // sincroniza bottom nav mobile
+  if(typeof syncMobNav==='function') syncMobNav(id);
+  // fecha menu "Mais" se aberto
+  if(typeof closeMobMore==='function') closeMobMore();
 }
 
 /* ─── REFRESH BY VIEW ─── */
@@ -1717,21 +1837,31 @@ function updateWdPreview(){
   const box = document.getElementById('wd-preview-box');
   if(!box) return;
   if(val <= 0){
-    box.innerHTML = '<span style="color:rgba(255,165,2,.9);font-weight:700">⚖️ Prévia do IR</span> — Preencha o valor acima para ver o cálculo.';
+    box.innerHTML = '<div class="wpe-title">⚖️ Prévia do IR</div><div style="font-size:.72rem;color:var(--muted)">Preencha o valor ao lado para ver o cálculo em tempo real.</div>';
     return;
   }
   const cotacao = S.usdBrl || 5.80;
   const brl = val * cotacao;
   const ir = brl * 0.15;
   const liquido = brl - ir;
+  const fmt = v => v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   box.innerHTML = `
-    <span style="color:rgba(255,165,2,.9);font-weight:700">⚖️ Prévia do IR (Lei 14.754/2023)</span><br>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px">
-      <div><div style="color:var(--text);font-weight:700;font-size:.88rem">R$ ${brl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div style="font-size:.62rem">Valor em BRL (USD ${cotacao.toFixed(2)})</div></div>
-      <div><div style="color:#ffa502;font-weight:700;font-size:.88rem">R$ ${ir.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div style="font-size:.62rem">🔒 Reservar para IR (15%)</div></div>
-      <div><div style="color:var(--accent);font-weight:700;font-size:.88rem">R$ ${liquido.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div style="font-size:.62rem">✅ Líquido disponível</div></div>
+    <div class="wpe-title">⚖️ Prévia — Lei 14.754/2023</div>
+    <div class="wd-preview-cols">
+      <div class="wd-preview-col">
+        <div class="pc-val" style="color:var(--text)">R$ ${fmt(brl)}</div>
+        <div class="pc-lbl">Valor em BRL<br>Cotação: $${cotacao.toFixed(2)}</div>
+      </div>
+      <div class="wd-preview-col">
+        <div class="pc-val" style="color:#ffa502">R$ ${fmt(ir)}</div>
+        <div class="pc-lbl">🔒 Reservar para IR<br>15% do valor</div>
+      </div>
+      <div class="wd-preview-col">
+        <div class="pc-val" style="color:var(--accent)">R$ ${fmt(liquido)}</div>
+        <div class="pc-lbl">✅ Líquido disponível<br>após reservar IR</div>
+      </div>
     </div>
-    <div style="margin-top:8px;font-size:.62rem;color:rgba(255,165,2,.7)">💡 Separe R$ ${ir.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} antes de usar o restante.</div>`;
+    <div class="wd-ir-badge">💡 Separe R$ ${fmt(ir)} antes de usar o restante</div>`;
 }
 
 function addWithdrawal(){
@@ -1829,7 +1959,9 @@ function renderWithdrawals(){
   set('wd-liquid',    brl2(totalLiq));
   set('wd-count',     ws.length);
   set('wd-avg', ws.length > 0 ? 'Média $'+( totalUsd/ws.length ).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Média —');
-  set('wd-ir-sub', ws.length > 0 ? '15% s/ R$ '+totalBrl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' retirado' : '15% sobre retiradas tributáveis');
+  set('wd-ir-sub', ws.length > 0
+    ? ws.length+' retirada'+(ws.length>1?'s':'')+' · 15% s/ R$ '+totalBrl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
+    : 'Nenhuma retirada registrada ainda');
 
   const expBtn = document.getElementById('btn-wd-export');
   if(expBtn) expBtn.style.display = ws.length > 0 ? '' : 'none';
@@ -1858,6 +1990,39 @@ function exportWithdrawalsCSV(){
   a.download = 'retiradas_'+new Date().toISOString().slice(0,10)+'.csv';
   a.click();
 }
+
+/* ─── MOBILE NAV ─── */
+const MOB_NAV_IDS = ['dashboard','trades','withdrawals','calendar'];
+
+function syncMobNav(activeId){
+  MOB_NAV_IDS.forEach(id=>{
+    const btn = document.getElementById('mn-'+id);
+    if(btn) btn.classList.toggle('active', id===activeId);
+  });
+  // "Mais" fica ativo se a view não está no nav principal
+  const moreBtn = document.getElementById('mn-more');
+  if(moreBtn) moreBtn.classList.toggle('active', !MOB_NAV_IDS.includes(activeId));
+}
+
+function toggleMobMore(){
+  const m = document.getElementById('mob-more-menu');
+  if(!m) return;
+  m.style.display = m.style.display==='none' ? 'block' : 'none';
+}
+
+function closeMobMore(){
+  const m = document.getElementById('mob-more-menu');
+  if(m) m.style.display='none';
+}
+
+// Fechar menu "Mais" ao clicar fora
+document.addEventListener('click', e=>{
+  const menu = document.getElementById('mob-more-menu');
+  const btn = document.getElementById('mn-more');
+  if(menu && btn && !menu.contains(e.target) && !btn.contains(e.target)){
+    menu.style.display='none';
+  }
+});
 
 /* ─── INIT ─── */
 loadState();
