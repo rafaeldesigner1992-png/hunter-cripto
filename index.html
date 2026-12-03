@@ -353,6 +353,11 @@ a{color:inherit;text-decoration:none}
           <div class="kpi-val r" id="kpi-dd">0%</div>
           <div class="kpi-sub">Pior sequência</div>
         </div>
+        <div class="kpi" style="border-color:rgba(255,165,2,.3)">
+          <div class="kpi-label" style="color:rgba(255,165,2,.8)">⚖️ Imposto Est. IR</div>
+          <div class="kpi-val" id="kpi-ir" style="color:#ffa502;font-size:1.2rem">R$ 0</div>
+          <div class="kpi-sub" id="kpi-ir-sub">15% s/ lucro anual (Lei 14.754)</div>
+        </div>
       </div>
 
       <!-- METAS + EQUITY -->
@@ -732,6 +737,23 @@ a{color:inherit;text-decoration:none}
         </div>
       </div>
 
+      <div class="settings-section">
+        <div class="settings-title">Imposto de Renda</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Cotação USD/BRL</label>
+            <input class="form-input" id="cfg-usd-brl" type="number" step="0.01" placeholder="Ex: 5.80">
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="color:var(--muted);font-size:.6rem">Alíquota IR</label>
+            <div class="form-input" style="display:flex;align-items:center;color:var(--accent);font-weight:800;cursor:default">15% — Lei 14.754/2023</div>
+          </div>
+        </div>
+        <div style="padding:9px 11px;background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.15);border-radius:7px;font-size:.68rem;color:var(--muted);line-height:1.5">
+          📋 Aplica 15% flat sobre lucro anual em aplicações financeiras no exterior (vigente desde 1/1/2024). Informe a cotação do dólar para conversão em BRL.
+        </div>
+      </div>
+
       <button class="btn-primary" onclick="saveSettings()">💾 Salvar Configurações</button>
     </div>
   </div>
@@ -764,7 +786,8 @@ let S = {
   ],
   favorites: ['EURUSD','XAUUSD','GBPUSD'],
   calYear: new Date().getFullYear(),
-  calMonth: new Date().getMonth()
+  calMonth: new Date().getMonth(),
+  usdBrl: 5.80
 };
 
 let equityChartInst = null, pnlChartInst = null, riskChartInst = null;
@@ -830,6 +853,34 @@ function refreshDashboard(){
   set('kpi-ops', trades.length);
   set('kpi-wr','Win rate '+wr+'%');
   set('kpi-dd', maxDD.toFixed(1)+'%');
+
+  // IR — Lei 14.754/2023: 15% flat sobre lucro anual no exterior
+  (function(){
+    const anoAtual = new Date().getFullYear();
+    const lucroAnual = trades
+      .filter(t=>{ const d=new Date(t.date); return d.getFullYear()===anoAtual && t.pnl>0; })
+      .reduce((s,t)=>s+t.pnl,0)
+    - trades
+      .filter(t=>{ const d=new Date(t.date); return d.getFullYear()===anoAtual && t.pnl<0; })
+      .reduce((s,t)=>s+Math.abs(t.pnl),0);
+    const irUsd = lucroAnual>0 ? lucroAnual*0.15 : 0;
+    const cotacao = S.usdBrl||5.80;
+    const irBrl = irUsd*cotacao;
+    const kpiIr = document.getElementById('kpi-ir');
+    const kpiIrSub = document.getElementById('kpi-ir-sub');
+    if(kpiIr){
+      kpiIr.textContent = 'R$ '+irBrl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+      kpiIr.style.color = irBrl>0?'#ffa502':'var(--muted)';
+    }
+    if(kpiIrSub){
+      const pnlBrl = lucroAnual*cotacao;
+      if(lucroAnual<=0){
+        kpiIrSub.textContent = 'Sem lucro tributável em '+anoAtual;
+      } else {
+        kpiIrSub.innerHTML = 'Lucro ' + anoAtual + ': R$ ' + pnlBrl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' &middot; 15% flat &middot; USD '+cotacao.toFixed(2);
+      }
+    }
+  })();
 
   // Goals
   const pnlTotal = S.balance - S.initialBalance;
@@ -1423,6 +1474,7 @@ function openSettings(){
   document.getElementById('cfg-goal-withdraw').value=S.goals.withdraw||'';
   document.getElementById('cfg-goal-bank').value=S.goals.bank||'';
   document.getElementById('cfg-initial-balance').value=S.initialBalance||'';
+  document.getElementById('cfg-usd-brl').value=S.usdBrl||5.80;
   document.getElementById('settings-overlay').classList.add('open');
 }
 function closeSettings(){ document.getElementById('settings-overlay').classList.remove('open'); }
@@ -1435,6 +1487,8 @@ function saveSettings(){
   S.goals.bank=parseFloat(document.getElementById('cfg-goal-bank').value)||0;
   const ib=parseFloat(document.getElementById('cfg-initial-balance').value)||0;
   if(ib>0){ S.initialBalance=ib; S.balance=ib+S.trades.reduce((s,t)=>s+t.pnl,0); }
+  const ubrl=parseFloat(document.getElementById('cfg-usd-brl').value)||0;
+  if(ubrl>0) S.usdBrl=ubrl;
   persist(); closeSettings(); refreshDashboard();
 }
 
