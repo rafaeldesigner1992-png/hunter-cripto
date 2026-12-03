@@ -333,16 +333,13 @@ a{color:inherit;text-decoration:none}
     <section id="view-dashboard" class="view active">
       <!-- KPIs -->
       <div class="kpi-row">
-        <div class="kpi green">
+        <div class="kpi green" style="position:relative">
           <div class="kpi-label">Banca Atual</div>
           <div class="kpi-val g" id="kpi-balance">$0</div>
-          <div class="kpi-sub">Capital disponível</div>
+          <div class="kpi-sub" id="kpi-balance-brl" style="font-size:.68rem;margin-top:4px;color:var(--muted)">— BRL</div>
+          <button onclick="fetchCotacao()" title="Atualizar cotação do dólar" id="btn-refresh-cotacao" style="position:absolute;top:10px;right:10px;background:transparent;border:1px solid rgba(0,200,150,.3);border-radius:6px;padding:3px 7px;color:var(--accent);font-size:.65rem;cursor:pointer;line-height:1.2" >🔄</button>
         </div>
-        <div class="kpi blue">
-          <div class="kpi-label">Resultado Hoje</div>
-          <div class="kpi-val" id="kpi-today">$0</div>
-          <div class="kpi-sub" id="kpi-today-pct">0% da banca</div>
-        </div>
+
         <div class="kpi purple">
           <div class="kpi-label">Operações</div>
           <div class="kpi-val p" id="kpi-ops">0</div>
@@ -830,6 +827,55 @@ function refresh(id){
 }
 
 /* ═══════════════════════════════════════════
+   COTAÇÃO USD/BRL
+   ═══════════════════════════════════════════ */
+function updateBalanceBrl(){
+  const el = document.getElementById('kpi-balance-brl');
+  if(!el) return;
+  const cotacao = S.usdBrl || 5.80;
+  const brl = S.balance * cotacao;
+  el.textContent = 'R$ ' + brl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' · USD ' + cotacao.toFixed(2);
+}
+
+function fetchCotacao(){
+  const btn = document.getElementById('btn-refresh-cotacao');
+  if(btn){ btn.textContent='⏳'; btn.disabled=true; }
+
+  // Tenta API pública de câmbio (sem autenticação)
+  fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL')
+    .then(r=>r.json())
+    .then(data=>{
+      const rate = parseFloat(data.USDBRL.bid);
+      if(rate > 0){
+        S.usdBrl = parseFloat(rate.toFixed(4));
+        persist();
+        // Atualiza campo nas configs se aberto
+        const cfgEl = document.getElementById('cfg-usd-brl');
+        if(cfgEl) cfgEl.value = S.usdBrl;
+        updateBalanceBrl();
+        // Recalcula IR também
+        refreshDashboard();
+        showToast('💱 Cotação atualizada: R$ ' + rate.toFixed(2) + ' · ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), '#27ae60');
+      }
+    })
+    .catch(()=>{
+      showToast('⚠️ Não foi possível buscar cotação. Verifique a conexão.', '#e67e22');
+    })
+    .finally(()=>{
+      if(btn){ btn.textContent='🔄'; btn.disabled=false; }
+    });
+}
+
+function showToast(msg, color){
+  color = color || '#27ae60';
+  const t = document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:'+color+';color:#fff;padding:11px 22px;border-radius:10px;font-weight:700;font-size:.82rem;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);white-space:nowrap';
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+/* ═══════════════════════════════════════════
    DASHBOARD
    ═══════════════════════════════════════════ */
 function refreshDashboard(){
@@ -852,10 +898,8 @@ function refreshDashboard(){
 
   // KPIs
   set('kpi-balance','$'+S.balance.toLocaleString('pt-BR',{minimumFractionDigits:2}));
-  const tEl=document.getElementById('kpi-today');
-  tEl.textContent = (todayPnl>=0?'+':'')+fmt(todayPnl);
-  tEl.className='kpi-val '+(todayPnl>=0?'g':'r');
-  set('kpi-today-pct', (Math.abs(todayPnl/S.balance*100)).toFixed(2)+'% da banca');
+  updateBalanceBrl();
+  // kpi-today removido do dashboard
   set('kpi-ops', trades.length);
   set('kpi-wr','Win rate '+wr+'%');
   set('kpi-dd', maxDD.toFixed(1)+'%');
@@ -1526,12 +1570,7 @@ function clearAllData(){
   renderAssets();
   renderRisk();
   buildCalendar();
-  // Feedback
-  const toast = document.createElement('div');
-  toast.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#27ae60;color:#fff;padding:12px 24px;border-radius:10px;font-weight:700;font-size:.85rem;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4)';
-  toast.textContent='✅ Dados apagados. Ferramenta reiniciada.';
-  document.body.appendChild(toast);
-  setTimeout(()=>toast.remove(),3500);
+  showToast('✅ Dados apagados. Ferramenta reiniciada.', '#27ae60');
 }
 
 /* ═══════════════════════════════════════════
