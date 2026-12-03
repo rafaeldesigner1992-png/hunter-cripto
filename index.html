@@ -327,6 +327,57 @@ a{color:inherit;text-decoration:none}
   .wd-ir-hero .hero-val{font-size:1.5rem}
   .wd-preview-cols{grid-template-columns:1fr}
 }
+
+/* ══ GESTÃO DE CAIXA ══ */
+.cm-card{background:linear-gradient(135deg,rgba(0,200,150,.04) 0%,rgba(0,133,255,.03) 100%)}
+.cm-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.cm-kpi-box{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px}
+.cm-kpi-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.cm-kpi-val{font-size:1.2rem;font-weight:800;line-height:1;margin-bottom:3px}
+.cm-kpi-sub{font-size:.6rem;color:var(--muted);line-height:1.3}
+.cm-alert{padding:10px 14px;border-radius:8px;font-size:.75rem;font-weight:600;margin-bottom:14px}
+.cm-alert.alert-green{background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.3);color:var(--accent)}
+.cm-alert.alert-yellow{background:rgba(255,165,2,.1);border:1px solid rgba(255,165,2,.3);color:var(--yellow)}
+.cm-alert.alert-red{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.3);color:var(--red)}
+.cm-calc-wrap{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px}
+.cm-calc-title{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.cm-calc-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.cm-sim-result{background:rgba(0,200,150,.05);border:1px solid rgba(0,200,150,.15);border-radius:8px;padding:12px}
+.cm-sim-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.cm-sim-col{text-align:center}
+.cm-sim-label{font-size:.6rem;color:var(--muted);margin-bottom:4px}
+.cm-sim-val{font-size:1rem;font-weight:800}
+.cm-proj-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px}
+.cm-proj-item{background:rgba(0,0,0,.2);border-radius:8px;padding:10px;text-align:center}
+.cm-proj-label{font-size:.62rem;color:var(--muted);margin-bottom:4px}
+.cm-proj-val{font-size:.95rem;font-weight:800;color:var(--accent)}
+
+/* ══ AI ANALYSIS ══ */
+.ai-card{background:linear-gradient(135deg,rgba(167,139,250,.04) 0%,rgba(0,133,255,.02) 100%)}
+.ai-status-box{background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.2);border-radius:10px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.ai-status-icon{font-size:2rem;line-height:1;flex-shrink:0}
+.ai-status-text{font-size:.78rem;color:var(--body);line-height:1.6}
+.ai-loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px}
+.ai-spinner{width:36px;height:36px;border:3px solid rgba(167,139,250,.2);border-top-color:#a78bfa;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-result-box{background:rgba(0,0,0,.2);border:1px solid rgba(167,139,250,.2);border-radius:10px;padding:16px;font-size:.8rem;line-height:1.75;color:var(--body)}
+.ai-result-box h3{color:#a78bfa;font-size:.85rem;margin:14px 0 6px;font-weight:700}
+.ai-result-box h3:first-child{margin-top:0}
+.ai-result-box ul{padding-left:18px;margin:4px 0}
+.ai-result-box li{margin-bottom:4px}
+.ai-result-box strong{color:var(--text)}
+.ai-result-box .ai-score{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.7rem;font-weight:700;margin-left:6px}
+.ai-result-box .score-green{background:rgba(0,200,150,.15);color:var(--accent)}
+.ai-result-box .score-yellow{background:rgba(255,165,2,.15);color:var(--yellow)}
+.ai-result-box .score-red{background:rgba(255,71,87,.15);color:var(--red)}
+.ai-nokey{background:rgba(255,165,2,.08);border:1px solid rgba(255,165,2,.25);border-radius:8px;padding:12px;font-size:.75rem;color:var(--yellow)}
+
+@media(max-width:760px){
+  .cm-kpi-row{grid-template-columns:1fr 1fr}
+  .cm-calc-row{grid-template-columns:1fr 1fr}
+  .cm-sim-row{grid-template-columns:1fr 1fr}
+  .cm-proj-row{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -683,6 +734,134 @@ a{color:inherit;text-decoration:none}
         <div class="card-hdr"><div class="card-title">📊 Risco por Período</div></div>
         <div class="card-body" style="padding:12px 14px">
           <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ══ GESTÃO DE CAIXA ══ -->
+      <div class="card cm-card">
+        <div class="card-hdr">
+          <div class="card-title">💰 Gestão de Caixa — Dimensionamento Ótimo</div>
+          <div style="font-size:.7rem;color:var(--muted)">Kelly Criterion + Fração Fixa</div>
+        </div>
+        <div class="card-body" style="padding:16px">
+          <!-- KPIs Kelly -->
+          <div class="cm-kpi-row">
+            <div class="cm-kpi-box">
+              <div class="cm-kpi-label">Kelly Completo</div>
+              <div class="cm-kpi-val" id="cm-kelly-full" style="color:var(--accent)">—</div>
+              <div class="cm-kpi-sub">% ideal do caixa por trade</div>
+            </div>
+            <div class="cm-kpi-box">
+              <div class="cm-kpi-label">Kelly ½ (recomendado)</div>
+              <div class="cm-kpi-val" id="cm-kelly-half" style="color:#a78bfa">—</div>
+              <div class="cm-kpi-sub">Mais conservador e seguro</div>
+            </div>
+            <div class="cm-kpi-box">
+              <div class="cm-kpi-label">Expectância / Trade</div>
+              <div class="cm-kpi-val" id="cm-expectancy" style="color:var(--accent2)">—</div>
+              <div class="cm-kpi-sub">Retorno esperado em USD</div>
+            </div>
+            <div class="cm-kpi-box">
+              <div class="cm-kpi-label">R:R Mínimo (Break-even)</div>
+              <div class="cm-kpi-val" id="cm-rr-min" style="color:var(--yellow)">—</div>
+              <div class="cm-kpi-sub">Para WR atual ser lucrativa</div>
+            </div>
+          </div>
+
+          <!-- Alerta Kelly -->
+          <div id="cm-kelly-alert" class="cm-alert" style="display:none"></div>
+
+          <!-- Calculadora interativa -->
+          <div class="cm-calc-wrap">
+            <div class="cm-calc-title">🧮 Simulador de Dimensionamento</div>
+            <div class="cm-calc-row">
+              <div class="form-group">
+                <label class="form-label">Banca atual ($)</label>
+                <input class="form-input" id="cm-bal" placeholder="Preenche auto">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Risco % por trade</label>
+                <input class="form-input" id="cm-risk-pct" placeholder="Ex: 2" oninput="cmCalc()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">R:R alvo</label>
+                <input class="form-input" id="cm-target-rr" placeholder="Ex: 2" oninput="cmCalc()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nº de trades/mês</label>
+                <input class="form-input" id="cm-trades-month" placeholder="Ex: 20" oninput="cmCalc()">
+              </div>
+            </div>
+            <div id="cm-sim-result" class="cm-sim-result" style="display:none">
+              <div class="cm-sim-row">
+                <div class="cm-sim-col">
+                  <div class="cm-sim-label">Valor em risco / trade</div>
+                  <div class="cm-sim-val" id="cm-sim-risk-usd" style="color:var(--red)">—</div>
+                </div>
+                <div class="cm-sim-col">
+                  <div class="cm-sim-label">Ganho esperado / trade</div>
+                  <div class="cm-sim-val" id="cm-sim-gain-usd" style="color:var(--accent)">—</div>
+                </div>
+                <div class="cm-sim-col">
+                  <div class="cm-sim-label">Resultado esperado/mês</div>
+                  <div class="cm-sim-val" id="cm-sim-month" style="color:#a78bfa">—</div>
+                </div>
+                <div class="cm-sim-col">
+                  <div class="cm-sim-label">Crescimento mensal estimado</div>
+                  <div class="cm-sim-val" id="cm-sim-pct" style="color:var(--accent2)">—</div>
+                </div>
+              </div>
+              <!-- Projeção 3 meses -->
+              <div class="cm-proj-row" id="cm-proj-row">
+                <div class="cm-proj-item">
+                  <div class="cm-proj-label">📅 1 mês</div>
+                  <div class="cm-proj-val" id="cm-proj-1">—</div>
+                </div>
+                <div class="cm-proj-item">
+                  <div class="cm-proj-label">📅 3 meses</div>
+                  <div class="cm-proj-val" id="cm-proj-3">—</div>
+                </div>
+                <div class="cm-proj-item">
+                  <div class="cm-proj-label">📅 6 meses</div>
+                  <div class="cm-proj-val" id="cm-proj-6">—</div>
+                </div>
+                <div class="cm-proj-item">
+                  <div class="cm-proj-label">📅 12 meses</div>
+                  <div class="cm-proj-val" id="cm-proj-12">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ANÁLISE DE IA ══ -->
+      <div class="card ai-card">
+        <div class="card-hdr">
+          <div class="card-title">🤖 Análise de IA — Consultor de Performance</div>
+          <div style="font-size:.7rem;color:var(--muted)">Powered by Claude AI</div>
+        </div>
+        <div class="card-body" style="padding:16px">
+          <div id="ai-panel-status" class="ai-status-box">
+            <div class="ai-status-icon">🤖</div>
+            <div class="ai-status-text">Clique em <strong>"Analisar Performance"</strong> para receber uma análise profissional das suas operações com recomendações de R:R, gestão de caixa e estratégia de crescimento.</div>
+          </div>
+          <div id="ai-panel-loading" class="ai-loading" style="display:none">
+            <div class="ai-spinner"></div>
+            <div style="font-size:.8rem;color:var(--muted)">Analisando suas operações com IA…</div>
+          </div>
+          <div id="ai-panel-result" class="ai-result-box" style="display:none"></div>
+          <div id="ai-panel-nokey" class="ai-nokey" style="display:none">
+            <span>⚠️ Configure sua chave API Anthropic em <strong>Configurações → API Anthropic</strong> para usar a análise de IA.</span>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn-primary" onclick="runAiAnalysis()" style="display:flex;align-items:center;gap:7px">
+              <span>🤖</span> Analisar Performance
+            </button>
+            <button class="btn-secondary" onclick="clearAiResult()" id="ai-clear-btn" style="display:none">
+              🗑️ Limpar
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -1624,6 +1803,223 @@ function renderRisk(){
   buildRiskChart();
   // Matriz RR
   buildRRMatrix();
+  // Cash Management
+  renderCashMgmt();
+}
+
+/* ══════════════════════════════════════════
+   GESTÃO DE CAIXA — KELLY CRITERION
+   ══════════════════════════════════════════ */
+function renderCashMgmt(){
+  const trades = S.trades;
+  if(!trades.length){ return; }
+
+  const pnlVals = trades.map(t => t.pnl);
+  const wins = pnlVals.filter(p => p > 0);
+  const losses = pnlVals.filter(p => p < 0);
+  const wr = wins.length / pnlVals.length;             // taxa de acerto decimal
+  const avgWin = wins.length ? wins.reduce((s,v)=>s+v,0)/wins.length : 0;
+  const avgLoss = losses.length ? Math.abs(losses.reduce((s,v)=>s+v,0)/losses.length) : 1;
+  const rr = avgWin / avgLoss;                          // R:R real
+
+  // Kelly = WR - (1-WR)/RR
+  const kelly = wr - (1 - wr) / rr;
+  const kellyPct = Math.max(0, kelly * 100);
+  const kellyHalf = kellyPct / 2;
+
+  // Expectância por trade = (WR * avgWin) - ((1-WR) * avgLoss)
+  const expectancy = (wr * avgWin) - ((1 - wr) * avgLoss);
+
+  // R:R mínimo para break-even com WR atual: RR_min = (1-WR)/WR
+  const rrMin = wr > 0 ? ((1 - wr) / wr).toFixed(2) : '∞';
+
+  // Atualiza KPIs
+  set('cm-kelly-full', kellyPct.toFixed(1) + '%');
+  set('cm-kelly-half', kellyHalf.toFixed(1) + '%');
+  set('cm-expectancy', (expectancy >= 0 ? '+' : '') + '$' + expectancy.toFixed(2));
+  set('cm-rr-min', '1:' + rrMin);
+
+  // Alerta Kelly
+  const alertEl = document.getElementById('cm-kelly-alert');
+  if(alertEl){
+    alertEl.style.display = 'block';
+    if(kelly <= 0){
+      alertEl.className = 'cm-alert alert-red';
+      alertEl.innerHTML = '🚨 <strong>Atenção:</strong> Kelly negativo ('+kellyPct.toFixed(1)+'%). Sua estratégia atual tem expectância negativa — ajuste o R:R ou melhore a taxa de acerto antes de aumentar exposição.';
+    } else if(kellyPct < 5){
+      alertEl.className = 'cm-alert alert-yellow';
+      alertEl.innerHTML = '⚠️ <strong>Kelly baixo ('+kellyPct.toFixed(1)+'%):</strong> A banca suporta apostas pequenas. Use ½ Kelly ('+kellyHalf.toFixed(1)+'%) para reduzir volatilidade do caixa.';
+    } else {
+      alertEl.className = 'cm-alert alert-green';
+      alertEl.innerHTML = '✅ <strong>Setup favorável:</strong> Kelly em '+kellyPct.toFixed(1)+'% — use ½ Kelly ('+kellyHalf.toFixed(1)+'%) por operação para crescimento sustentável com menor drawdown.';
+    }
+  }
+
+  // Preenche campos da calculadora com dados reais
+  const balInput = document.getElementById('cm-bal');
+  if(balInput && !balInput.value) balInput.value = S.balance ? S.balance.toFixed(2) : '';
+  const rrInput = document.getElementById('cm-target-rr');
+  if(rrInput && !rrInput.value) rrInput.value = rr.toFixed(1);
+  const riskInput = document.getElementById('cm-risk-pct');
+  if(riskInput && !riskInput.value) riskInput.value = kellyHalf > 0 ? kellyHalf.toFixed(1) : '1';
+  const tradesInput = document.getElementById('cm-trades-month');
+  if(tradesInput && !tradesInput.value) tradesInput.value = '20';
+  cmCalc();
+}
+
+function cmCalc(){
+  const bal = parseFloat(document.getElementById('cm-bal')?.value) || S.balance || 0;
+  const riskPct = parseFloat(document.getElementById('cm-risk-pct')?.value) || 0;
+  const targetRR = parseFloat(document.getElementById('cm-target-rr')?.value) || 0;
+  const tradesMonth = parseInt(document.getElementById('cm-trades-month')?.value) || 0;
+  const result = document.getElementById('cm-sim-result');
+  if(!result || !bal || !riskPct || !targetRR || !tradesMonth){ if(result) result.style.display='none'; return; }
+
+  const trades = S.trades;
+  const wr = trades.length ? trades.filter(t=>t.pnl>0).length / trades.length : 0.5;
+
+  const riskUSD = bal * (riskPct / 100);
+  const gainUSD = riskUSD * targetRR;
+  // Resultado esperado por mês: (WR * gain) - ((1-WR) * risk) * trades
+  const monthResult = ((wr * gainUSD) - ((1 - wr) * riskUSD)) * tradesMonth;
+  const monthPct = (monthResult / bal * 100);
+
+  set('cm-sim-risk-usd', '-$' + riskUSD.toFixed(2));
+  set('cm-sim-gain-usd', '+$' + gainUSD.toFixed(2));
+  set('cm-sim-month', (monthResult >= 0 ? '+' : '') + '$' + monthResult.toFixed(2));
+  set('cm-sim-pct', (monthPct >= 0 ? '+' : '') + monthPct.toFixed(1) + '%');
+
+  // Projeção composta
+  const monthRate = monthResult / bal;
+  const proj = (m) => (bal * Math.pow(1 + monthRate, m)).toFixed(2);
+  set('cm-proj-1', '$' + proj(1));
+  set('cm-proj-3', '$' + proj(3));
+  set('cm-proj-6', '$' + proj(6));
+  set('cm-proj-12', '$' + proj(12));
+
+  result.style.display = 'block';
+}
+
+/* ══════════════════════════════════════════
+   ANÁLISE DE IA — ANTHROPIC API
+   ══════════════════════════════════════════ */
+async function runAiAnalysis(){
+  if(!S.apiKey){
+    document.getElementById('ai-panel-status').style.display = 'none';
+    document.getElementById('ai-panel-nokey').style.display = 'block';
+    return;
+  }
+
+  const trades = S.trades;
+  if(!trades.length){ showToast('Registre operações antes de usar a IA.', '#ffa502'); return; }
+
+  // Calcula métricas para enviar à IA
+  const pnlVals = trades.map(t => t.pnl);
+  const wins = pnlVals.filter(p => p > 0);
+  const losses = pnlVals.filter(p => p < 0);
+  const wr = (wins.length / pnlVals.length * 100).toFixed(1);
+  const avgWin = wins.length ? (wins.reduce((s,v)=>s+v,0)/wins.length).toFixed(2) : 0;
+  const avgLoss = losses.length ? (Math.abs(losses.reduce((s,v)=>s+v,0)/losses.length)).toFixed(2) : 0;
+  const rr = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : 0;
+  const totalPnl = pnlVals.reduce((s,v)=>s+v,0).toFixed(2);
+  const expectancy = ((parseFloat(wr)/100 * parseFloat(avgWin)) - ((1 - parseFloat(wr)/100) * parseFloat(avgLoss))).toFixed(2);
+  const kelly = Math.max(0, parseFloat(wr)/100 - (1 - parseFloat(wr)/100) / parseFloat(rr || 1));
+  const maxDrawdown = pnlVals.filter(p=>p<0).length ? Math.min(...pnlVals).toFixed(2) : 0;
+  const balance = S.balance || 0;
+  const initialBalance = S.initialBalance || balance;
+  const growthPct = initialBalance > 0 ? ((balance - initialBalance) / initialBalance * 100).toFixed(1) : 0;
+
+  // Monta prompt estruturado
+  const prompt = `Você é um gestor de risco e consultor de trading profissional especializado em Forex e gestão de caixa.
+Analise os dados de performance deste trader e forneça uma análise objetiva e acionável.
+
+**DADOS DO TRADER:**
+- Banca atual: $${balance.toFixed(2)}
+- Banca inicial: $${initialBalance.toFixed(2)}
+- Crescimento total: ${growthPct}%
+- Total de operações: ${trades.length}
+- P&L total: $${totalPnl}
+- Taxa de acerto (Win Rate): ${wr}%
+- Média de ganho por trade ganho: $${avgWin}
+- Média de perda por trade perdido: $${avgLoss}
+- R:R médio real: 1:${rr}
+- Expectância por operação: $${expectancy}
+- Kelly Criterion: ${(kelly * 100).toFixed(1)}%
+- ½ Kelly (recomendado): ${(kelly * 50).toFixed(1)}%
+- Maior perda em 1 trade: $${maxDrawdown}
+
+**ANALISE E RESPONDA EM TÓPICOS COM TÍTULOS:**
+
+1. **Diagnóstico Geral** — Avalie a saúde geral da estratégia (positivo/neutro/negativo) com score de 0-100.
+2. **Pontos Críticos** — Liste os 2-3 principais problemas ou pontos de atenção nos dados.
+3. **R:R Recomendado** — Qual R:R mínimo e ideal para o Win Rate atual? Seja específico (ex: "com ${wr}% de acerto, o R:R mínimo para ser lucrativo é X:1, e o ideal é Y:1").
+4. **Dimensionamento de Posição** — Com base no Kelly Criterion, quanto deve arriscar por operação? Dê valor em % e em dólares com a banca atual.
+5. **Estratégia de Crescimento** — 3 ações concretas para crescer o caixa nos próximos 30-90 dias, em ordem de prioridade.
+
+Seja direto, use números reais dos dados, e foque no que o trader pode fazer agora. Responda em Português brasileiro.`;
+
+  // Exibe loading
+  document.getElementById('ai-panel-status').style.display = 'none';
+  document.getElementById('ai-panel-nokey').style.display = 'none';
+  document.getElementById('ai-panel-result').style.display = 'none';
+  document.getElementById('ai-panel-loading').style.display = 'flex';
+  document.getElementById('ai-clear-btn').style.display = 'none';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': S.apiKey,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error?.message || 'Erro na API');
+
+    const text = data.content?.[0]?.text || '';
+    // Formata o texto em HTML
+    const html = formatAiResponse(text);
+
+    document.getElementById('ai-panel-result').innerHTML = html;
+    document.getElementById('ai-panel-result').style.display = 'block';
+    document.getElementById('ai-clear-btn').style.display = 'inline-flex';
+    showToast('✅ Análise de IA concluída!', '#00c896');
+  } catch(e){
+    document.getElementById('ai-panel-result').innerHTML = '<div style="color:var(--red);font-size:.8rem">❌ Erro ao chamar a API: ' + e.message + '</div>';
+    document.getElementById('ai-panel-result').style.display = 'block';
+    showToast('Erro na API de IA', '#ff4757');
+  } finally {
+    document.getElementById('ai-panel-loading').style.display = 'none';
+  }
+}
+
+function formatAiResponse(text){
+  // Converte markdown simples para HTML
+  let html = text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^#{1,3}\s+(.+)$/gm, '<h3>$1</h3>')
+    .replace(/^\d+\.\s+\*\*(.+?)\*\*\s*—\s*/gm, '<h3>$1</h3>')
+    .replace(/^\d+\.\s+\*\*(.+?)\*\*\s*/gm, '<h3>$1</h3>')
+    .replace(/^-\s+(.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, m => '<ul>'+m+'</ul>')
+    .replace(/<\/ul>\s*<ul>/g, '')
+    .replace(/\n\n+/g, '<br><br>')
+    .replace(/\n/g, ' ');
+  return html;
+}
+
+function clearAiResult(){
+  document.getElementById('ai-panel-result').style.display = 'none';
+  document.getElementById('ai-panel-status').style.display = 'flex';
+  document.getElementById('ai-clear-btn').style.display = 'none';
 }
 
 function buildRiskChart(){
