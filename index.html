@@ -1916,16 +1916,19 @@ function parseCSVFile(file){
   reader.onload=e=>{
     const lines=e.target.result.split('\n').filter(l=>l.trim());
     const header=lines[0].toLowerCase().split(/[,;]/);
+    // Mapeamento direto por índice — mais confiável que busca por substring
+    const colMap={};
+    header.forEach((h,i)=>{ colMap[h.trim()]=i; });
     const idx={
-      ticket:   findCol(header,['ticket','id','position']),
-      openTime: findCol(header,['opening_time','open time','opening time','abertura']),
-      closeTime:findCol(header,['closing_time','close time','closing time','fechamento']),
-      symbol:   findCol(header,['symbol','ativo','pair']),
-      type:     findCol(header,['type','tipo','direction']),
-      lots:     findCol(header,['lots','volume','lot']),
-      openPrice:findCol(header,['opening_price','open price','abertura','entry']),
-      closePrice:findCol(header,['closing_price','close price','fechamento','exit']),
-      pnl:      findCol(header,['profit','p&l','pnl','result','resultado'])
+      ticket:    colMap['ticket']    ?? colMap['id']       ?? 0,
+      openTime:  colMap['opening_time_utc']  ?? colMap['opening_time']  ?? colMap['open time'] ?? 1,
+      closeTime: colMap['closing_time_utc']  ?? colMap['closing_time']  ?? colMap['close time'] ?? 2,
+      type:      colMap['type']      ?? colMap['tipo']     ?? 3,
+      lots:      colMap['lots']      ?? colMap['volume']   ?? 4,
+      symbol:    colMap['symbol']    ?? colMap['ativo']    ?? 6,
+      openPrice: colMap['opening_price'] ?? colMap['open price'] ?? 7,
+      closePrice:colMap['closing_price'] ?? colMap['close price'] ?? 8,
+      pnl:       colMap['profit']    ?? colMap['p&l']     ?? colMap['result'] ?? 13
     };
 
     // Agrupar parciais pelo mesmo ticket — soma os profits
@@ -1994,7 +1997,7 @@ function confirmPendingTrades(){
   showToast('✅ '+pending.length+' trades confirmados!','#00c896');
 }
 
-function findCol(header,names){ for(const n of names){ const i=header.findIndex(h=>h.includes(n)); if(i>=0) return i; } return -1; }
+function findCol(header,names){ for(const n of names){ const i=header.findIndex(h=>h.trim()===n||h.trim().includes(n)); if(i>=0) return i; } return -1; }
 
 /* ═══════════════════════════════════════════
    ASSETS
