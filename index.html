@@ -652,7 +652,7 @@ tr.pending-row td{font-style:italic}
             Market Pulse — Análise Institucional SMC
           </div>
           <div style="display:flex;align-items:center;gap:10px">
-            <span class="market-pulse-ts" id="smc-timestamp">04 Dez 2026 · Atualizado</span>
+            <span class="market-pulse-ts" id="smc-timestamp">Buscando cotações…</span>
             <button class="btn-refresh-smc" onclick="refreshSMCAnalysis()">↺ Atualizar</button>
           </div>
         </div>
@@ -661,33 +661,33 @@ tr.pending-row td{font-style:italic}
         <div class="quotes-strip" id="quotes-strip">
           <div class="quote-chip" onclick="switchSMC('XAUUSD')">
             <div class="qc-sym">XAU/USD</div>
-            <div class="qc-price" id="q-XAUUSD">$4.197</div>
-            <div class="qc-chg dn" id="qc-XAUUSD">▼ DXY pressão</div>
+            <div class="qc-price" id="q-XAUUSD">—</div>
+            <div class="qc-chg" id="qc-XAUUSD">—</div>
           </div>
           <div class="quote-chip" onclick="switchSMC('EURUSD')">
             <div class="qc-sym">EUR/USD</div>
-            <div class="qc-price" id="q-EURUSD">1.0541</div>
-            <div class="qc-chg dn" id="qc-EURUSD">▼ DXY 105.1</div>
+            <div class="qc-price" id="q-EURUSD">—</div>
+            <div class="qc-chg" id="qc-EURUSD">—</div>
           </div>
           <div class="quote-chip" onclick="switchSMC('GBPUSD')">
             <div class="qc-sym">GBP/USD</div>
-            <div class="qc-price" id="q-GBPUSD">1.2718</div>
-            <div class="qc-chg dn" id="qc-GBPUSD">▼ BoE dovish</div>
+            <div class="qc-price" id="q-GBPUSD">—</div>
+            <div class="qc-chg" id="qc-GBPUSD">—</div>
           </div>
           <div class="quote-chip" onclick="switchSMC('US30')">
             <div class="qc-sym">US30</div>
-            <div class="qc-price" id="q-US30">51.157</div>
-            <div class="qc-chg dn" id="qc-US30">▼ −0.2%</div>
+            <div class="qc-price" id="q-US30">—</div>
+            <div class="qc-chg" id="qc-US30">—</div>
           </div>
           <div class="quote-chip" onclick="switchSMC('NAS100')">
             <div class="qc-sym">NAS100</div>
-            <div class="qc-price" id="q-NAS100">21.284</div>
-            <div class="qc-chg up" id="qc-NAS100">▲ AI rally</div>
+            <div class="qc-price" id="q-NAS100">—</div>
+            <div class="qc-chg" id="qc-NAS100">—</div>
           </div>
           <div class="quote-chip" onclick="switchSMC('DXY')">
             <div class="qc-sym">DXY</div>
-            <div class="qc-price" id="q-DXY">105.15</div>
-            <div class="qc-chg up" id="qc-DXY">▲ 21-mês high</div>
+            <div class="qc-price" id="q-DXY">—</div>
+            <div class="qc-chg" id="qc-DXY">—</div>
           </div>
         </div>
 
@@ -3841,23 +3841,105 @@ function switchSMC(sym){
   if(panel) panel.classList.add('active');
 }
 
-function refreshSMCAnalysis(){
-  const btn = document.querySelector('.btn-refresh-smc');
-  if(btn){ btn.textContent = '↻ Atualizando…'; btn.style.opacity = '0.6'; }
-  setTimeout(() => {
-    const ts = document.getElementById('smc-timestamp');
-    if(ts){
-      const now = new Date();
-      const d = now.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
-      const h = now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-      ts.textContent = d + ' · ' + h;
+/* ── Busca preços reais via AwesomeAPI (forex/ouro) + fallback Yahoo Finance ── */
+async function fetchMarketPrices(){
+  const results = {};
+
+  // 1) AwesomeAPI: XAUUSD, EURUSD, GBPUSD, USDBRL (gratuita, sem chave)
+  try {
+    const r = await fetch('https://economia.awesomeapi.com.br/json/last/XAU-USD,EUR-USD,GBP-USD,USD-BRL', {cache:'no-store'});
+    if(r.ok){
+      const d = await r.json();
+      if(d['XAUUSD']) results.XAUUSD = { bid: parseFloat(d['XAUUSD'].bid), pct: parseFloat(d['XAUUSD'].pctChange) };
+      if(d['EURUSD']) results.EURUSD = { bid: parseFloat(d['EURUSD'].bid), pct: parseFloat(d['EURUSD'].pctChange) };
+      if(d['GBPUSD']) results.GBPUSD = { bid: parseFloat(d['GBPUSD'].bid), pct: parseFloat(d['GBPUSD'].pctChange) };
     }
-    if(btn){ btn.textContent = '↺ Atualizar'; btn.style.opacity = '1'; }
-    // Pequena animação de flash no widget
-    const mp = document.getElementById('market-pulse-widget');
-    if(mp){ mp.style.boxShadow='0 0 0 1px rgba(0,200,150,.4)'; setTimeout(()=>{ mp.style.boxShadow=''; },600); }
-  }, 1200);
+  } catch(e){ console.warn('AwesomeAPI falhou:', e.message); }
+
+  // 2) Yahoo Finance (índices + DXY) — tenta via query1 e query2
+  const yahooSymbols = { US30: '%5EDJI', NAS100: '%5EIXIC', DXY: 'DX-Y.NYB' };
+  for(const [key, sym] of Object.entries(yahooSymbols)){
+    let fetched = false;
+    for(const host of ['query1','query2']){
+      if(fetched) break;
+      try {
+        const url = `https://${host}.finance.yahoo.com/v8/finance/chart/${sym}?interval=5m&range=1d&corsDomain=finance.yahoo.com`;
+        const r = await fetch(url, {cache:'no-store'});
+        if(r.ok){
+          const d = await r.json();
+          const meta = d?.chart?.result?.[0]?.meta;
+          if(meta?.regularMarketPrice){
+            const price = meta.regularMarketPrice;
+            const prev  = meta.chartPreviousClose ?? meta.previousClose ?? price;
+            const pct   = prev ? ((price - prev) / prev) * 100 : 0;
+            results[key] = { bid: price, pct };
+            fetched = true;
+          }
+        }
+      } catch(e){ /* tenta próximo host */ }
+    }
+    if(!fetched) console.warn(`Yahoo ${key}: sem dados`);
+  }
+
+  return results;
 }
+
+function applyMarketPrices(data){
+  const fmtMap = {
+    XAUUSD: v => '$' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),
+    EURUSD: v => v.toFixed(4),
+    GBPUSD: v => v.toFixed(4),
+    US30:   v => v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}),
+    NAS100: v => v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0}),
+    DXY:    v => v.toFixed(2),
+  };
+
+  for(const [sym, info] of Object.entries(data)){
+    const pEl = document.getElementById('q-' + sym);
+    const cEl = document.getElementById('qc-' + sym);
+    if(!pEl || info.bid == null) continue;
+
+    const fmt = fmtMap[sym] ?? (v => v.toFixed(4));
+    pEl.textContent = fmt(info.bid);
+
+    if(cEl){
+      const isUp = info.pct >= 0;
+      const sign = isUp ? '▲' : '▼';
+      const pctStr = (isUp ? '+' : '') + info.pct.toFixed(2) + '%';
+      cEl.textContent = sign + ' ' + pctStr;
+      cEl.className = 'qc-chg ' + (isUp ? 'up' : 'dn');
+    }
+  }
+}
+
+async function refreshSMCAnalysis(){
+  const btn = document.querySelector('.btn-refresh-smc');
+  if(btn){ btn.textContent = '↻ Buscando…'; btn.style.opacity = '0.6'; }
+
+  const data = await fetchMarketPrices();
+  applyMarketPrices(data);
+
+  const ts = document.getElementById('smc-timestamp');
+  if(ts){
+    const now = new Date();
+    const d = now.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
+    const h = now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    ts.textContent = d + ' · ' + h;
+  }
+  if(btn){ btn.textContent = '↺ Atualizar'; btn.style.opacity = '1'; }
+
+  const mp = document.getElementById('market-pulse-widget');
+  if(mp){ mp.style.boxShadow='0 0 0 1px rgba(0,200,150,.4)'; setTimeout(()=>{ mp.style.boxShadow=''; },800); }
+}
+
+// Auto-refresh a cada 60s quando o widget estiver visível
+(function startPulseAutoRefresh(){
+  refreshSMCAnalysis(); // disparo inicial
+  setInterval(() => {
+    const mp = document.getElementById('market-pulse-widget');
+    if(mp && mp.closest('[style*="display: none"]') === null) refreshSMCAnalysis();
+  }, 60000);
+})();
 
 function openCandleModal(){ document.getElementById('candle-modal-overlay').classList.add('open'); }
 
