@@ -10,6 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.1/dist/chartjs-adapter-luxon.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
 /* ══════════════════════════════════════════════
    DESIGN SYSTEM — VARIÁVEIS
@@ -174,6 +175,16 @@ tr.pending-row td{font-style:italic}
 .candle-chart-wrap iframe{width:100%;height:100%;border:none;display:block}
 .candle-status{text-align:center;padding:40px;color:var(--muted);font-size:.82rem}
 .tv-hint{font-size:.6rem;color:var(--muted);padding:4px 14px 6px;text-align:center;flex-shrink:0;opacity:.6}
+.candle-actions{display:flex;gap:8px;padding:8px 14px;flex-shrink:0;border-top:1px solid var(--border)}
+.btn-tv{display:flex;align-items:center;gap:6px;background:rgba(0,133,255,.12);border:1px solid rgba(0,133,255,.3);color:var(--accent2);border-radius:7px;padding:7px 14px;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-tv:hover{background:rgba(0,133,255,.22);border-color:rgba(0,133,255,.5)}
+.btn-register{display:flex;align-items:center;gap:6px;background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.3);color:var(--accent);border-radius:7px;padding:7px 14px;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-register:hover{background:rgba(0,200,150,.2);border-color:rgba(0,200,150,.5)}
+.btn-register:disabled{opacity:.5;cursor:not-allowed}
+.screenshots-strip{display:flex;gap:6px;flex-wrap:wrap;padding:4px 14px 2px;flex-shrink:0}
+.screenshot-thumb{position:relative;width:72px;height:48px;border-radius:6px;overflow:hidden;border:1px solid var(--border);cursor:pointer;flex-shrink:0}
+.screenshot-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.screenshot-thumb-del{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.7);border:none;color:#fff;border-radius:50%;width:14px;height:14px;font-size:.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
 
 /* ── FORMS ── */
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
@@ -1419,6 +1430,11 @@ tr.pending-row td{font-style:italic}
     <div class="candle-chart-wrap">
       <div id="candle-status" class="candle-status" style="display:none"></div>
       <div id="tv-widget-container" style="width:100%;height:100%"></div>
+    </div>
+    <div id="candle-screenshots-strip" class="screenshots-strip" style="display:none"></div>
+    <div class="candle-actions">
+      <button class="btn-tv" onclick="openInTradingView()">🔗 Ver no TradingView</button>
+      <button class="btn-register" id="btn-register" onclick="registerTradeCapture()">📸 Registrar</button>
     </div>
   </div>
 </div>
@@ -2889,6 +2905,145 @@ function closeCandleModal(){
   _candleState.trade = null;
 }
 
+/* ── Abre TradingView no browser na data exata da operação ── */
+function openInTradingView(){
+  const trade = _candleState.trade;
+  if(!trade){ showToast('Nenhuma operação carregada','#ff4757'); return; }
+
+  const tvSym = getTVSymbol(trade.symbol);
+  const sym   = trade.symbol?.toUpperCase() || '';
+
+  // Intervalo baseado na duração
+  const tradeDate = new Date(trade.date);
+  const closeDate = trade.closeTime ? new Date(trade.closeTime) : tradeDate;
+  const durationMin = (closeDate - tradeDate) / 60000;
+  let interval = '5';
+  if(durationMin <= 10)       interval = '1';
+  else if(durationMin <= 60)  interval = '5';
+  else if(durationMin <= 480) interval = '15';
+  else                        interval = '60';
+
+  // Encode do símbolo para URL
+  const symEncoded = encodeURIComponent(tvSym);
+  const url = `https://www.tradingview.com/chart/?symbol=${symEncoded}&interval=${interval}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/* ── Captura o modal e salva como registro da operação ── */
+async function registerTradeCapture(){
+  const trade = _candleState.trade;
+  if(!trade){ showToast('Nenhuma operação carregada','#ff4757'); return; }
+
+  const btn = document.getElementById('btn-register');
+  if(btn) { btn.disabled = true; btn.textContent = '⏳ Capturando...'; }
+
+  try {
+    // Checar se html2canvas está disponível
+    if(typeof html2canvas === 'undefined'){
+      throw new Error('html2canvas não carregado');
+    }
+
+    const modalEl = document.querySelector('#candle-modal-overlay .modal.candle-modal');
+    const canvas  = await html2canvas(modalEl, {
+      useCORS:         true,
+      allowTaint:      true,
+      backgroundColor: '#1a1d2e',
+      scale:           1.5,
+      ignoreElements:  el => el.tagName === 'IFRAME', // iframe cross-origin não capturável
+      logging:         false,
+    });
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const now     = new Date().toISOString();
+
+    // Salvar no trade
+    const idx = S.trades.findIndex(t => t.posId === trade.posId);
+    if(idx !== -1){
+      if(!S.trades[idx].screenshots) S.trades[idx].screenshots = [];
+      S.trades[idx].screenshots.push({ date: now, dataUrl });
+      _candleState.trade = S.trades[idx];
+      persist();
+      renderScreenshotsStrip();
+      showToast('📸 Registro salvo com sucesso!', 'var(--accent)');
+    }
+  } catch(err){
+    console.error('registerTradeCapture:', err);
+    // Fallback: abrir janela de impressão do modal
+    const printWin = window.open('', '_blank');
+    if(printWin){
+      printWin.document.write(`
+        <html><head><title>Registro — ${trade.symbol} ${new Date(trade.date).toLocaleDateString('pt-BR')}</title>
+        <style>body{margin:0;background:#1a1d2e;color:#e2e8f0;font-family:sans-serif;padding:20px}
+        h2{margin:0 0 12px}p{margin:4px 0;font-size:14px}.info{background:#252840;border-radius:8px;padding:12px;margin-bottom:12px}
+        </style></head><body>
+        <h2>📊 ${trade.symbol} — ${trade.type}</h2>
+        <div class="info">
+          <p>📅 Data: ${new Date(trade.date).toLocaleString('pt-BR')}</p>
+          <p>💰 Abertura: ${trade.openPrice ?? '—'}</p>
+          <p>🏁 Fechamento: ${trade.closePrice ?? '—'}</p>
+          <p>📦 Volume: ${trade.volume ?? '—'}</p>
+          <p>💵 Resultado: ${trade.pnl >= 0 ? '+' : ''}${fmt(trade.pnl)}</p>
+          ${trade.closeTime ? `<p>⏱ Fechado em: ${new Date(trade.closeTime).toLocaleString('pt-BR')}</p>` : ''}
+        </div>
+        <p style="color:#94a3b8;font-size:12px">Capturado em ${new Date().toLocaleString('pt-BR')}</p>
+        <script>window.print();window.close();<\/script>
+        </body></html>
+      `);
+      printWin.document.close();
+    }
+    showToast('⚠️ html2canvas indisponível — abrindo impressão', '#ffaa00');
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = '📸 Registrar'; }
+  }
+}
+
+/* ── Renderiza thumbnails dos screenshots salvos ── */
+function renderScreenshotsStrip(){
+  const trade = _candleState.trade;
+  const strip  = document.getElementById('candle-screenshots-strip');
+  if(!strip) return;
+
+  const shots = trade?.screenshots || [];
+  if(shots.length === 0){
+    strip.style.display = 'none';
+    strip.innerHTML     = '';
+    return;
+  }
+
+  strip.style.display = 'flex';
+  strip.innerHTML = shots.map((s, i) => `
+    <div class="screenshot-thumb" title="${new Date(s.date).toLocaleString('pt-BR')}" onclick="previewScreenshot(${i})">
+      <img src="${s.dataUrl}" alt="Screenshot ${i+1}">
+      <button class="screenshot-thumb-del" onclick="event.stopPropagation();deleteScreenshot(${i})" title="Remover">✕</button>
+    </div>
+  `).join('');
+}
+
+function previewScreenshot(idx){
+  const trade = _candleState.trade;
+  const s = trade?.screenshots?.[idx];
+  if(!s) return;
+  const w = window.open('', '_blank');
+  if(w){
+    w.document.write(`<html><head><title>Registro ${idx+1} — ${trade.symbol}</title></head>
+    <body style="margin:0;background:#0d0f1a;display:flex;justify-content:center;align-items:flex-start;padding:20px">
+    <img src="${s.dataUrl}" style="max-width:100%;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.5)">
+    </body></html>`);
+    w.document.close();
+  }
+}
+
+function deleteScreenshot(idx){
+  const trade = _candleState.trade;
+  const tIdx  = S.trades.findIndex(t => t.posId === trade.posId);
+  if(tIdx === -1) return;
+  S.trades[tIdx].screenshots.splice(idx, 1);
+  _candleState.trade = S.trades[tIdx];
+  persist();
+  renderScreenshotsStrip();
+  showToast('Registro removido', '#94a3b8');
+}
+
 function openCandleChart(posId){
   const trade = S.trades.find(t=>t.posId===posId);
   if(!trade){ showToast('Trade não encontrado','#ff4757'); return; }
@@ -2924,6 +3079,7 @@ function openCandleChart(posId){
 
   openCandleModal();
   loadTVWidget(trade);
+  renderScreenshotsStrip();
 }
 
 function loadTVWidget(trade){
