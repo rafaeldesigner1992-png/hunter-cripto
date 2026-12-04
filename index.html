@@ -2877,7 +2877,12 @@ function openCandleModal(){ document.getElementById('candle-modal-overlay').clas
 
 function closeCandleModal(){
   document.getElementById('candle-modal-overlay').classList.remove('open');
-  // Limpar iframe do TradingView
+  // Destruir widget TradingView corretamente
+  try {
+    if(_candleState.tvWidget && typeof _candleState.tvWidget.remove === 'function'){
+      _candleState.tvWidget.remove();
+    }
+  } catch(e){}
   const container = document.getElementById('tv-widget-container');
   if(container) container.innerHTML = '';
   _candleState.tvWidget = null;
@@ -2938,48 +2943,95 @@ function loadTVWidget(trade){
   else if(durationMin <= 480) interval = '15';
   else                        interval = '60';
 
-  // Container relativo para posicionar price lines sobre o iframe
+  // Timestamps em segundos para centrar no momento da operação
+  const openTs  = Math.floor(tradeDate.getTime() / 1000);
+  const closeTs = Math.floor(closeDate.getTime() / 1000);
+  const tradeSec   = Math.max(closeTs - openTs, 60);
+  const paddingSec = Math.max(tradeSec * 3, 1800);
+  const rangeFrom  = openTs - paddingSec;
+  const rangeTo    = closeTs + paddingSec;
+
+  // Container relativo para posicionar price lines sobre o widget
   const wrap = document.createElement('div');
   wrap.style.cssText = 'position:relative;width:100%;height:100%';
 
-  // Montar iframe do TradingView (widget embed — sem dependência externa)
-  // Calcular range de tempo para centrar no momento da operação
-  const openTs  = Math.floor(tradeDate.getTime() / 1000);
-  const closeTs = Math.floor(closeDate.getTime() / 1000);
-  // Mostrar janela: 3x a duração antes e depois (mínimo 30 min de cada lado)
-  const tradeSec  = Math.max(closeTs - openTs, 60);
-  const paddingSec = Math.max(tradeSec * 3, 1800);
-  const rangeFrom = openTs - paddingSec;
-  const rangeTo   = closeTs + paddingSec;
+  // Div onde o TradingView Advanced Chart vai montar
+  const chartDiv = document.createElement('div');
+  chartDiv.id = 'tv-adv-' + Date.now();
+  chartDiv.style.cssText = 'width:100%;height:100%';
+  wrap.appendChild(chartDiv);
 
-  const params = new URLSearchParams({
-    symbol:              tvSym,
-    interval:            interval,
-    theme:               'dark',
-    style:               '1',
-    locale:              'br',
-    toolbar_bg:          '#1a1d2e',
-    enable_publishing:   'false',
-    allow_symbol_change: 'false',
-    drawings_access:     'all',
-    hide_top_toolbar:    'false',
-    hide_legend:         'false',
-    save_image:          'true',
-    calendar:            'false',
-    hide_volume:         'false',
-    support_host:        'https://www.tradingview.com',
-    withdateranges:      '1',
-    from:                String(rangeFrom),
-    to:                  String(rangeTo),
-  });
+  // Carregar biblioteca TV Advanced Charts se ainda não carregada
+  function initTVChart(){
+    // TradingView.widget() com range de datas exato
+    const tvWidget = new TradingView.widget({
+      container_id: chartDiv.id,
+      symbol:       tvSym,
+      interval:     interval,
+      theme:        'dark',
+      style:        '1',
+      locale:       'br',
+      toolbar_bg:   '#1a1d2e',
+      enable_publishing:   false,
+      allow_symbol_change: false,
+      hide_top_toolbar:    false,
+      hide_legend:         false,
+      save_image:          true,
+      hide_volume:         false,
+      drawings_access:     { type: 'all' },
+      disabled_features:   ['use_localstorage_for_settings'],
+      enabled_features:    ['move_logo_to_main_pane'],
+      overrides: {
+        'mainSeriesProperties.candleStyle.upColor':   '#00c896',
+        'mainSeriesProperties.candleStyle.downColor': '#ff4757',
+        'mainSeriesProperties.candleStyle.borderUpColor':   '#00c896',
+        'mainSeriesProperties.candleStyle.borderDownColor': '#ff4757',
+        'mainSeriesProperties.candleStyle.wickUpColor':     '#00c896',
+        'mainSeriesProperties.candleStyle.wickDownColor':   '#ff4757',
+        'paneProperties.background':         '#060d1a',
+        'paneProperties.backgroundType':     'solid',
+        'scalesProperties.textColor':        '#5a7898',
+        'scalesProperties.lineColor':        '#0f1a2e',
+        'paneProperties.separatorColor':     '#0f1a2e',
+      },
+      width:  '100%',
+      height: '100%',
+      autosize: true,
+    });
+    _candleState.tvWidget = tvWidget;
+    // Após chart pronto, navegar para o momento da operação
+    tvWidget.onChartReady(function(){
+      try {
+        tvWidget.activeChart().setVisibleRange(
+          { from: rangeFrom, to: rangeTo },
+          { percentRightMargin: 10 }
+        );
+      } catch(e){ console.warn('TV setVisibleRange:', e); }
+    });
+  }
 
-  const iframe = document.createElement('iframe');
-  iframe.src = 'https://s.tradingview.com/widgetembed/?' + params.toString();
-  iframe.style.cssText = 'width:100%;height:100%;border:none;display:block;border-radius:0 0 10px 10px';
-  iframe.setAttribute('allowtransparency', 'true');
-  iframe.setAttribute('scrolling', 'no');
-  iframe.setAttribute('allowfullscreen', '');
-  wrap.appendChild(iframe);
+  if(typeof TradingView !== 'undefined' && TradingView.widget){
+    initTVChart();
+  } else {
+    const script = document.createElement('script');
+    script.src = 'https://s3.tradingview.com/tv.js';
+    script.onload = initTVChart;
+    script.onerror = function(){
+      // Fallback: iframe simples se biblioteca não carregar
+      const params = new URLSearchParams({
+        symbol: tvSym, interval: interval, theme: 'dark', style: '1',
+        locale: 'br', toolbar_bg: '#1a1d2e', enable_publishing: 'false',
+        allow_symbol_change: 'false', hide_top_toolbar: 'false',
+        hide_legend: 'false', save_image: 'true', hide_volume: 'false',
+        support_host: 'https://www.tradingview.com',
+      });
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://s.tradingview.com/widgetembed/?' + params.toString();
+      iframe.style.cssText = 'width:100%;height:100%;border:none;display:block';
+      chartDiv.appendChild(iframe);
+    };
+    document.head.appendChild(script);
+  }
 
   // Painel de price lines sobreposto (canto direito, abaixo da toolbar TV)
   if(typeof trade.openPrice === 'number' || typeof trade.closePrice === 'number'){
