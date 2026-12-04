@@ -2993,7 +2993,7 @@ async function loadCandleData(interval){
       c: parseFloat(v.close)
     })).reverse(); // A API retorna do mais novo para o mais antigo
 
-    const data = { candles, openTime: tradeDate.getTime(), closeTime: closeTime.getTime(), trade };
+    const data = { candles, openTime: tradeDate.getTime(), closeTime: closeTime.getTime(), trade: { openPrice:trade.openPrice, closePrice:trade.closePrice, pnl:trade.pnl, symbol:trade.symbol, posId:trade.posId } };
     _candleState.cache[cacheKey] = data;
     // Salvar no cache persistente (localStorage)
     const intervalKey = interval==='1min'?'1min':interval==='5min'?'5min':'1h';
@@ -3079,7 +3079,7 @@ async function loadCandleFromYahoo(trade, interval, startDt, endDt, cacheKey){
       return;
     }
 
-    const data = { candles, openTime: tradeDate.getTime(), closeTime: closeTime.getTime(), trade };
+    const data = { candles, openTime: tradeDate.getTime(), closeTime: closeTime.getTime(), trade: { openPrice:trade.openPrice, closePrice:trade.closePrice, pnl:trade.pnl, symbol:trade.symbol, posId:trade.posId } };
     _candleState.cache[cacheKey] = data;
     const ivKey = interval==='1min'?'1min':interval==='5min'?'5min':'1h';
     saveCandleToTrade(trade.posId, ivKey, data);
