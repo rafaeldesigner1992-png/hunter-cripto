@@ -2943,6 +2943,15 @@ function loadTVWidget(trade){
   wrap.style.cssText = 'position:relative;width:100%;height:100%';
 
   // Montar iframe do TradingView (widget embed — sem dependência externa)
+  // Calcular range de tempo para centrar no momento da operação
+  const openTs  = Math.floor(tradeDate.getTime() / 1000);
+  const closeTs = Math.floor(closeDate.getTime() / 1000);
+  // Mostrar janela: 3x a duração antes e depois (mínimo 30 min de cada lado)
+  const tradeSec  = Math.max(closeTs - openTs, 60);
+  const paddingSec = Math.max(tradeSec * 3, 1800);
+  const rangeFrom = openTs - paddingSec;
+  const rangeTo   = closeTs + paddingSec;
+
   const params = new URLSearchParams({
     symbol:              tvSym,
     interval:            interval,
@@ -2959,6 +2968,9 @@ function loadTVWidget(trade){
     calendar:            'false',
     hide_volume:         'false',
     support_host:        'https://www.tradingview.com',
+    withdateranges:      '1',
+    from:                String(rangeFrom),
+    to:                  String(rangeTo),
   });
 
   const iframe = document.createElement('iframe');
