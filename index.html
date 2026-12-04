@@ -578,6 +578,8 @@ tr.pending-row td{font-style:italic}
     <a onclick="goTo('withdrawals',this)">Retiradas</a>
     <a onclick="goTo('models',this)">Modelos</a>
     <div class="sep"></div>
+    <a onclick="goTo('smc',this)">📚 Curso SMC</a>
+    <a onclick="goTo('indices',this)">📊 Índices</a>
     <a onclick="goTo('guide',this)">🗺️ Guia</a>
     <a href="hunter.html" target="_self" style="border-color:rgba(0,133,255,.3);color:var(--accent2)">⚡ Hunter Cripto</a>
   </nav>
@@ -614,6 +616,13 @@ tr.pending-row td{font-style:italic}
     </div>
     <div class="nav-item" onclick="goTo('models',this)">
       <span class="nav-icon">🧠</span>Modelos
+    </div>
+    <div class="nav-label">Aprendizado</div>
+    <div class="nav-item" onclick="goTo('smc',this)">
+      <span class="nav-icon">📚</span>Curso SMC
+    </div>
+    <div class="nav-item" onclick="goTo('indices',this)">
+      <span class="nav-icon">📊</span>Estratégia Índices
     </div>
     <div class="nav-label">Navegação</div>
     <div class="nav-item" onclick="goTo('guide',this)">
@@ -1755,6 +1764,433 @@ tr.pending-row td{font-style:italic}
       </div>
     </div>
 
+
+
+    <!-- ═══════════════ CURSO SMC ═══════════════ -->
+    <section id="view-smc" class="view">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hdr">
+          <div class="card-title">📚 Curso SMC — Do Zero ao Institucional</div>
+          <span style="font-size:.7rem;color:var(--muted);background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.2);padding:3px 10px;border-radius:12px">gs invest fx · Aula 1 — Estruturação de Preço</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <!-- Tabs do curso -->
+          <div style="display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:nowrap">
+            <button class="smc-tab active" onclick="switchSMCCurso('c-filosofia')" id="ctab-c-filosofia">🧭 Filosofia</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-vocab')" id="ctab-c-vocab">📖 Vocabulário</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-estrutura')" id="ctab-c-estrutura">📈 Estrutura</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-gann')" id="ctab-c-gann">📐 Caixa Gann</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-bos')" id="ctab-c-bos">🔛 BOS</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-choch')" id="ctab-c-choch">🔄 CHoCH</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-entrada')" id="ctab-c-entrada">🎯 Entradas</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-wyckoff')" id="ctab-c-wyckoff">🏛️ Wyckoff</button>
+            <button class="smc-tab" onclick="switchSMCCurso('c-fluxo')" id="ctab-c-fluxo">⚡ Fluxo</button>
+          </div>
+
+          <!-- Painel: Filosofia -->
+          <div class="smc-analysis active" id="smc-c-filosofia" style="padding:20px">
+            <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.2);border-radius:10px;padding:16px;margin-bottom:16px">
+              <p style="font-size:.95rem;color:var(--accent);font-style:italic;text-align:center;line-height:1.6">"Aprenda para não depender de ninguém. Viva do seu próprio conhecimento."</p>
+            </div>
+            <div style="display:grid;gap:12px">
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">🎯 Objetivo Central</div>
+                <p style="font-size:.82rem;color:var(--body);line-height:1.6">Autonomia total — operar quando quiser, sem depender de sinais de terceiros ou grupos. O conhecimento é o ativo.</p>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">📊 Os 3 Estados do Mercado</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <span style="background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.3);border-radius:6px;padding:6px 12px;font-size:.8rem;color:var(--accent)">📈 Tendência de Alta</span>
+                  <span style="background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.3);border-radius:6px;padding:6px 12px;font-size:.8rem;color:var(--red)">📉 Tendência de Baixa</span>
+                  <span style="background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:.8rem;color:var(--muted)">➡️ Lateral (Range) — NÃO OPERAR</span>
+                </div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">✅ Foco do Método</div>
+                <p style="font-size:.82rem;color:var(--body);line-height:1.6"><strong style="color:var(--text)">Continuação de tendência</strong>, não reversões especulativas. Em range → aguardar. O mercado tem estrutura: aprenda a lê-la.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel: Vocabulário -->
+          <div class="smc-analysis" id="smc-c-vocab" style="padding:20px">
+            <div style="display:grid;gap:8px">
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(0,200,150,.08);padding:10px 12px;font-size:.78rem;font-weight:700;color:var(--accent);border-right:1px solid var(--border)">BOS (Boss)</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)"><em>Break of Structure</em> — Rompimento do <strong>topo</strong> → continuação de tendência de ALTA</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(255,71,87,.08);padding:10px 12px;font-size:.78rem;font-weight:700;color:var(--red);border-right:1px solid var(--border)">CHoCH (Chock)</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)"><em>Change of Character</em> — Rompimento do <strong>fundo</strong> → possível reversão de tendência</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(167,139,250,.08);padding:10px 12px;font-size:.78rem;font-weight:700;color:#a78bfa;border-right:1px solid var(--border)">Fake BOS</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)">Impulso rompe topo mas na mitigação <strong>não busca 50%</strong> da zona de equilíbrio → estrutura inválida</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(167,139,250,.08);padding:10px 12px;font-size:.78rem;font-weight:700;color:#a78bfa;border-right:1px solid var(--border)">Fake CHoCH</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)">Mesmo conceito para a baixa → rompeu fundo mas mitigação não validou os 50%</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(255,180,0,.08);padding:10px 12px;font-size:.78rem;font-weight:700;color:#fbbf24;border-right:1px solid var(--border)">POI</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)"><em>Point of Interest</em> — FVG, Order Block, 61.8 Fibonacci, POC (Volume)</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(255,255,255,.04);padding:10px 12px;font-size:.78rem;font-weight:700;color:var(--muted);border-right:1px solid var(--border)">Impulso</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)">Movimento direcional forte do mercado (candle ou sequência de candles com volume)</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(255,255,255,.04);padding:10px 12px;font-size:.78rem;font-weight:700;color:var(--muted);border-right:1px solid var(--border)">Mitigação</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)">Correção após o impulso = recuo do preço que testa zonas de interesse</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(255,255,255,.04);padding:10px 12px;font-size:.78rem;font-weight:700;color:var(--muted);border-right:1px solid var(--border)">Liquidez</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)">Acúmulo de ordens em regiões de suporte/resistência que o mercado manipula para se mover</div>
+              </div>
+              <div style="display:grid;grid-template-columns:120px 1fr;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+                <div style="background:rgba(255,255,255,.04);padding:10px 12px;font-size:.78rem;font-weight:700;color:var(--muted);border-right:1px solid var(--border)">Flip / Sweep</div>
+                <div style="padding:10px 12px;font-size:.8rem;color:var(--body)">Mitigação rasa que não valida a estrutura → não entrar</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel: Estrutura -->
+          <div class="smc-analysis" id="smc-c-estrutura" style="padding:20px">
+            <div style="display:grid;gap:14px">
+              <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.2);border-radius:10px;padding:16px">
+                <div style="font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">📈 CICLO DE ALTA</div>
+                <div style="font-family:monospace;font-size:.8rem;color:var(--text);line-height:2;background:rgba(0,0,0,.2);border-radius:6px;padding:12px">
+                  Fundo → <span style="color:var(--accent)">Impulso ↑</span> → Topo → Mitigação → <span style="color:var(--accent)">BOS ✓</span> → Novo Topo<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ busca 50% Gann ↓<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--accent)">FVG / OB / 61.8 → COMPRA</span>
+                </div>
+              </div>
+              <div style="background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.2);border-radius:10px;padding:16px">
+                <div style="font-size:.7rem;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">📉 SINAL DE REVERSÃO — CHoCH</div>
+                <div style="font-family:monospace;font-size:.8rem;color:var(--text);line-height:2;background:rgba(0,0,0,.2);border-radius:6px;padding:12px">
+                  Alta → Fundo Rompido → <span style="color:var(--red)">CHoCH ⚠️</span> → Mitigação<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ buscou 50%? ↓<br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--red)">SIM → CHoCH Primário → VENDA</span><br>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)">NÃO → Fake CHoCH → aguardar</span>
+                </div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--accent2);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">⚠️ Regra Fundamental</div>
+                <p style="font-size:.82rem;color:var(--body);line-height:1.6">Em estrutura de ALTA: <strong style="color:var(--accent)">topo rompido = BOS</strong> / <strong style="color:var(--red)">fundo rompido = CHoCH</strong><br>Em estrutura de BAIXA: <strong style="color:var(--red)">fundo rompido = BOS</strong> / <strong style="color:var(--accent)">topo rompido = CHoCH</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel: Caixa Gann -->
+          <div class="smc-analysis" id="smc-c-gann" style="padding:20px">
+            <div style="background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.25);border-radius:10px;padding:16px;margin-bottom:14px">
+              <div style="font-size:.7rem;color:#a78bfa;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">📐 O FILTRO CENTRAL — Como Traçar</div>
+              <p style="font-size:.82rem;color:var(--body);line-height:1.6">Traça do <strong style="color:var(--text)">fundo ao topo</strong> do impulso mais recente. A linha de 50% divide o campo de batalha.</p>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+              <div style="background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.25);border-radius:8px;padding:14px;text-align:center">
+                <div style="font-size:1.5rem;margin-bottom:6px">🔽</div>
+                <div style="font-size:.78rem;font-weight:700;color:var(--accent);margin-bottom:4px">Abaixo de 50%</div>
+                <div style="font-size:.7rem;color:var(--body)">Zona de DESCONTO<br>→ Buscar COMPRAS</div>
+              </div>
+              <div style="background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.25);border-radius:8px;padding:14px;text-align:center">
+                <div style="font-size:1.5rem;margin-bottom:6px">🔼</div>
+                <div style="font-size:.78rem;font-weight:700;color:var(--red);margin-bottom:4px">Acima de 50%</div>
+                <div style="font-size:.7rem;color:var(--body)">Zona de PRÊMIO<br>→ Buscar VENDAS</div>
+              </div>
+            </div>
+            <div style="display:grid;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:8px;padding:12px 14px;border:1px solid var(--border)">
+                <span style="font-size:1.2rem">✅</span>
+                <div><div style="font-size:.78rem;font-weight:700;color:var(--accent)">Mitigação buscou 50%</div><div style="font-size:.75rem;color:var(--body)">Estrutura VALIDADA → BOS ou CHoCH real → pode entrar</div></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:8px;padding:12px 14px;border:1px solid var(--border)">
+                <span style="font-size:1.2rem">❌</span>
+                <div><div style="font-size:.78rem;font-weight:700;color:var(--red)">Mitigação NÃO buscou 50%</div><div style="font-size:.75rem;color:var(--body)">Fake BOS / Fake CHoCH → aguardar nova referência</div></div>
+              </div>
+            </div>
+            <div style="margin-top:14px;background:rgba(255,180,0,.08);border:1px solid rgba(255,180,0,.2);border-radius:8px;padding:12px">
+              <div style="font-size:.7rem;color:#fbbf24;font-weight:700;margin-bottom:4px">💡 Analogia do Professor</div>
+              <p style="font-size:.8rem;color:var(--body);font-style:italic">"Dólar a R$6 — alguém compra? Não. Espera baixar. O mercado funciona igual. Espere o preço chegar à zona de desconto."</p>
+            </div>
+          </div>
+
+          <!-- Painel: BOS -->
+          <div class="smc-analysis" id="smc-c-bos" style="padding:20px">
+            <div style="display:grid;gap:12px">
+              <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.2);border-radius:10px;padding:16px">
+                <div style="font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">🔛 BOS — Break of Structure</div>
+                <p style="font-size:.82rem;color:var(--body);line-height:1.6">Rompimento do último topo validado em uma estrutura de alta. Sinal de <strong style="color:var(--accent)">continuação de tendência</strong>.</p>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--accent);font-weight:600;margin-bottom:10px">✅ Checklist de Validação BOS</div>
+                <div style="display:grid;gap:6px">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent);font-weight:700">1.</span> Topos e fundos ascendentes confirmados</div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent);font-weight:700">2.</span> Impulso rompe o último topo com volume</div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent);font-weight:700">3.</span> Mitigação recua abaixo de 50% da Caixa de Gann</div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent);font-weight:700">4.</span> Encontra POI (FVG, OB, 61.8) na zona de desconto</div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--accent)"><span style="font-weight:700">→</span> <strong>ENTRADA DE COMPRA</strong></div>
+                </div>
+              </div>
+              <div style="background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.2);border-radius:8px;padding:14px">
+                <div style="font-size:.7rem;color:#a78bfa;font-weight:700;margin-bottom:8px">⚠️ Fake BOS — Como Tratar</div>
+                <p style="font-size:.8rem;color:var(--body);line-height:1.6">Impulso rompe o topo mas na correção <strong>não chega a 50%</strong>. Estratégia: aguardar o mercado formar topo, traçar referência acima → comprar quando romper esse novo topo.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel: CHoCH -->
+          <div class="smc-analysis" id="smc-c-choch" style="padding:20px">
+            <div style="display:grid;gap:12px">
+              <div style="background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.2);border-radius:10px;padding:16px">
+                <div style="font-size:.7rem;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">🔄 CHoCH — Change of Character</div>
+                <p style="font-size:.82rem;color:var(--body);line-height:1.6">Rompimento do último fundo validado. Sinal de <strong style="color:var(--red)">possível reversão</strong> de tendência. Mais confiável quando é o <strong>CHoCH Primário</strong>.</p>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--text);font-weight:600;margin-bottom:10px">📊 Tipos de CHoCH</div>
+                <div style="display:grid;gap:8px">
+                  <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(0,200,150,.06);border-radius:6px;border:1px solid rgba(0,200,150,.15)">
+                    <span style="color:var(--accent);font-weight:800;font-size:.9rem">1°</span>
+                    <div><div style="font-size:.78rem;font-weight:700;color:var(--accent)">CHoCH Primário</div><div style="font-size:.75rem;color:var(--body)">Mais confiável — indica mudança REAL de tendência. Priorizar este.</div></div>
+                  </div>
+                  <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(255,180,0,.06);border-radius:6px;border:1px solid rgba(255,180,0,.15)">
+                    <span style="color:#fbbf24;font-weight:800;font-size:.9rem">2°</span>
+                    <div><div style="font-size:.78rem;font-weight:700;color:#fbbf24">CHoCH Secundário</div><div style="font-size:.75rem;color:var(--body)">Arriscado — pode ser apenas correção profunda. Usar com cautela.</div></div>
+                  </div>
+                  <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;background:rgba(255,71,87,.06);border-radius:6px;border:1px solid rgba(255,71,87,.15)">
+                    <span style="color:var(--red);font-weight:800;font-size:.9rem">3°</span>
+                    <div><div style="font-size:.78rem;font-weight:700;color:var(--red)">CHoCH Terciário</div><div style="font-size:.75rem;color:var(--body)">NÃO utilizado no método. Apenas swing trade.</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel: Entradas -->
+          <div class="smc-analysis" id="smc-c-entrada" style="padding:20px">
+            <div style="display:grid;gap:14px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                  <div style="font-size:.7rem;color:var(--accent);font-weight:700;margin-bottom:8px">🎯 ONDE ENTRAR</div>
+                  <div style="font-size:.8rem;color:var(--body);line-height:1.8">• Abaixo de 50% (desconto)<br>• FVG (Fair Value Gap)<br>• Order Block (OB)<br>• 61.8 Fibonacci<br>• POC de Volume</div>
+                </div>
+                <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                  <div style="font-size:.7rem;color:var(--red);font-weight:700;margin-bottom:8px">🛑 STOP LOSS</div>
+                  <div style="font-size:.8rem;color:var(--body);line-height:1.8">• FVG → abaixo do candle que gerou<br>• OB → abaixo do OB<br><br><strong style="color:var(--text)">Sempre stop CURTO</strong><br>Perder pouco, ganhar muito</div>
+                </div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--accent2);font-weight:700;margin-bottom:10px">📐 RISCO : RETORNO</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <span style="background:rgba(0,200,150,.1);border:1px solid rgba(0,200,150,.3);border-radius:20px;padding:6px 14px;font-size:.8rem;color:var(--accent);font-weight:700">Mínimo 3:1</span>
+                  <span style="background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.3);border-radius:20px;padding:6px 14px;font-size:.8rem;color:#a78bfa;font-weight:700">Buscar 5:1</span>
+                  <span style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:20px;padding:6px 14px;font-size:.8rem;color:#fbbf24;font-weight:700">Ideal 10:1</span>
+                </div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--text);font-weight:700;margin-bottom:10px">⏱️ HIERARQUIA DE TIMEFRAMES</div>
+                <div style="display:grid;grid-template-columns:60px 1fr;gap:8px">
+                  <div style="text-align:center;background:rgba(0,200,150,.08);border-radius:6px;padding:8px;font-size:.8rem;font-weight:700;color:var(--accent)">H1</div>
+                  <div style="font-size:.8rem;color:var(--body);padding:8px 0">Direção (bias macro) — qual é a tendência dominante</div>
+                  <div style="text-align:center;background:rgba(167,139,250,.08);border-radius:6px;padding:8px;font-size:.8rem;font-weight:700;color:#a78bfa">M5</div>
+                  <div style="font-size:.8rem;color:var(--body);padding:8px 0">Entrada — confirmar setup e POI</div>
+                  <div style="text-align:center;background:rgba(255,180,0,.08);border-radius:6px;padding:8px;font-size:.8rem;font-weight:700;color:#fbbf24">M1</div>
+                  <div style="font-size:.8rem;color:var(--body);padding:8px 0">Confirmação — precisão máxima na entrada</div>
+                </div>
+              </div>
+              <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.2);border-radius:8px;padding:12px">
+                <p style="font-size:.8rem;color:var(--body);font-style:italic">"Dois stops perdidos e um take recupera tudo e ainda fica muito positivo." — Resultado é mensal, não diário.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel: Wyckoff -->
+          <div class="smc-analysis" id="smc-c-wyckoff" style="padding:20px">
+            <div style="display:grid;gap:14px">
+              <div style="background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.25);border-radius:10px;padding:16px">
+                <div style="font-size:.7rem;color:#a78bfa;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">🏛️ Richard Wyckoff — Base Teórica do SMC</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;background:rgba(0,0,0,.2);border-radius:8px">
+                  <div style="text-align:center"><div style="font-size:1.3rem">🏗️</div><div style="font-size:.7rem;color:var(--accent);font-weight:700;margin-top:4px">Acumulação</div><div style="font-size:.65rem;color:var(--body)">Instituições compram</div></div>
+                  <div style="font-size:1.2rem;color:var(--muted)">→</div>
+                  <div style="text-align:center"><div style="font-size:1.3rem">🎭</div><div style="font-size:.7rem;color:#fbbf24;font-weight:700;margin-top:4px">Manipulação</div><div style="font-size:.65rem;color:var(--body)">Stop hunt / sweep</div></div>
+                  <div style="font-size:1.2rem;color:var(--muted)">→</div>
+                  <div style="text-align:center"><div style="font-size:1.3rem">📤</div><div style="font-size:.7rem;color:var(--red);font-weight:700;margin-top:4px">Distribuição</div><div style="font-size:.65rem;color:var(--body)">Instituições vendem</div></div>
+                </div>
+              </div>
+              <div style="background:var(--bg);border-radius:8px;padding:14px;border:1px solid var(--border)">
+                <div style="font-size:.7rem;color:var(--red);font-weight:700;margin-bottom:8px">⚠️ Manipulação de Mercado</div>
+                <p style="font-size:.8rem;color:var(--body);line-height:1.6">As instituições sabem onde o varejo colocou seus stops. O mercado <strong>"stopa"</strong> o varejo e depois continua na direção real. Esta é a <strong style="color:var(--accent)">liquidez</strong> que alimenta os grandes players.</p>
+              </div>
+              <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.2);border-radius:8px;padding:14px">
+                <div style="font-size:.7rem;color:var(--accent);font-weight:700;margin-bottom:8px">✅ Estratégia SMC</div>
+                <p style="font-size:.8rem;color:var(--body);line-height:1.6">Aguardar a <strong>liquidação do varejo</strong> para entrar junto com as instituições. Não ser o alvo — ser o caçador que espera o movimento institucional para cavalgar junto.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel: Fluxo Operacional -->
+          <div class="smc-analysis" id="smc-c-fluxo" style="padding:20px">
+            <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.2);border-radius:10px;padding:16px;margin-bottom:14px">
+              <div style="font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">⚡ FLUXO OPERACIONAL COMPLETO</div>
+              <div style="display:grid;gap:8px">
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">1</span><div style="font-size:.8rem;color:var(--body)">Identificar estrutura (<strong>alta ou baixa</strong>) no <span style="color:var(--accent)">H1</span></div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">2</span><div style="font-size:.8rem;color:var(--body)">Aguardar <strong>impulso + rompimento</strong> de topo/fundo (BOS ou CHoCH)</div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">3</span><div style="font-size:.8rem;color:var(--body)">Traçar <strong>Caixa de Gann</strong> do fundo ao topo do impulso</div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">4</span><div style="font-size:.8rem;color:var(--body)">Aguardar mitigação buscar <strong>abaixo de 50%</strong> (validação estrutural)</div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">5</span><div style="font-size:.8rem;color:var(--body)">Na zona de desconto, procurar <strong>POI</strong> (FVG, OB, 61.8, POC)</div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">6</span><div style="font-size:.8rem;color:var(--body)">Confirmar entrada no <span style="color:#fbbf24">M1</span> para precisão máxima</div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">7</span><div style="font-size:.8rem;color:var(--body)">Stop: abaixo do candle que gerou o POI | Alvo: próxima estrutura (mín. 3:1)</div></div>
+                <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">8</span><div style="font-size:.8rem;color:var(--accent);font-weight:600">Analisou → Executou → Deixa o mercado agir</div></div>
+              </div>
+            </div>
+            <div style="background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.2);border-radius:8px;padding:12px;text-align:center">
+              <p style="font-size:.82rem;color:var(--body)"><strong style="color:var(--red)">Se a mitigação NÃO busca 50%</strong> → Fake BOS/CHoCH → <strong>não entrar</strong>, aguardar nova referência acima/abaixo.</p>
+            </div>
+          </div>
+
+        </div><!-- /card-body -->
+      </div><!-- /card -->
+    </section><!-- /view-smc -->
+
+    <!-- ═══════════════ ESTRATÉGIA ÍNDICES ═══════════════ -->
+    <section id="view-indices" class="view">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hdr">
+          <div class="card-title">📊 Estratégia de Índices — Correlações Institucionais</div>
+          <span style="font-size:.7rem;color:var(--muted);background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);padding:3px 10px;border-radius:12px">SMC aplicado a US30 · NAS100 · DXY · Gold</span>
+        </div>
+        <div class="card-body">
+
+          <!-- Por que índices? -->
+          <div style="background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.25);border-radius:10px;padding:16px;margin-bottom:16px">
+            <div style="font-size:.7rem;color:#a78bfa;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">🏆 Por que Índices são os mais rentáveis?</div>
+            <div style="display:grid;gap:8px">
+              <div style="display:flex;gap:10px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent)">✓</span>Movimentos diários de <strong style="color:var(--text)">200–800+ pips</strong> — muito maior que Forex major</div>
+              <div style="display:flex;gap:10px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent)">✓</span>Estrutura SMC muito <strong style="color:var(--text)">clara e respeitada</strong> — menos ruído, mais previsibilidade</div>
+              <div style="display:flex;gap:10px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent)">✓</span><strong style="color:var(--text)">Liquidez massiva</strong> — instituições deixam rastros claros de OBs e FVGs</div>
+              <div style="display:flex;gap:10px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent)">✓</span>Gap de abertura toda semana = <strong style="color:var(--text)">oportunidade de FVG semanal</strong> garantida</div>
+              <div style="display:flex;gap:10px;font-size:.8rem;color:var(--body)"><span style="color:var(--accent)">✓</span>Correlação perfeita com <strong style="color:var(--text)">notícias macro</strong> (Fed, CPI, NFP) → previsíveis</div>
+            </div>
+          </div>
+
+          <!-- Horários e Sessões -->
+          <div style="background:var(--card);border-radius:10px;padding:16px;border:1px solid var(--border);margin-bottom:16px">
+            <div style="font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">🕐 Sessões-Chave (Horário Brasil)</div>
+            <div style="display:grid;gap:8px">
+              <div style="display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px;background:rgba(0,200,150,.05);border-radius:6px;border:1px solid rgba(0,200,150,.15)">
+                <div style="font-size:.8rem;font-weight:700;color:var(--accent)">06h–09h BRT</div>
+                <div style="font-size:.8rem;color:var(--body)"><strong>Abertura Londres</strong> — Maior liquidez do dia. OBs noturnos são testados. Setup de reversão da madrugada.</div>
+              </div>
+              <div style="display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px;background:rgba(167,139,250,.05);border-radius:6px;border:1px solid rgba(167,139,250,.15)">
+                <div style="font-size:.8rem;font-weight:700;color:#a78bfa">10h–11h BRT</div>
+                <div style="font-size:.8rem;color:var(--body)"><strong>Abertura NY + Overlap</strong> — O momento mais explosivo. US30/NAS100 formam direção do dia. SMC mais preciso.</div>
+              </div>
+              <div style="display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px;background:rgba(255,180,0,.05);border-radius:6px;border:1px solid rgba(255,180,0,.15)">
+                <div style="font-size:.8rem;font-weight:700;color:#fbbf24">13h30–14h30 BRT</div>
+                <div style="font-size:.8rem;color:var(--body)"><strong>Dados EUA (CPI/NFP/Fed)</strong> — Volatilidade extrema. FVGs enormes criados. Aguardar estabilização antes de entrar.</div>
+              </div>
+              <div style="display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px;background:rgba(255,71,87,.05);border-radius:6px;border:1px solid rgba(255,71,87,.15)">
+                <div style="font-size:.8rem;font-weight:700;color:var(--red)">16h–18h BRT</div>
+                <div style="font-size:.8rem;color:var(--body)"><strong>Final NY</strong> — Instituições fecham posições. Reversões e pull-backs para o próximo dia. SMC de saída.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Correlações -->
+          <div style="background:var(--card);border-radius:10px;padding:16px;border:1px solid var(--border);margin-bottom:16px">
+            <div style="font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">🔗 Correlações Fundamentais dos Índices</div>
+            <div style="display:grid;gap:10px">
+
+              <div style="background:var(--bg);border-radius:8px;padding:12px;border:1px solid var(--border)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-size:.8rem;font-weight:700;color:var(--text)">DXY → US30 / NAS100</span>
+                  <span style="background:rgba(255,71,87,.1);color:var(--red);font-size:.7rem;padding:3px 8px;border-radius:10px;font-weight:700">Correlação INVERSA −0.80</span>
+                </div>
+                <div style="display:flex;gap:8px;font-size:.78rem;color:var(--body)">
+                  <span style="color:var(--accent)">↑ DXY sobe</span> <span style="color:var(--muted)">→</span>
+                  <span style="color:var(--red)">↓ Índices caem</span>
+                </div>
+                <div style="display:flex;gap:8px;font-size:.78rem;color:var(--body);margin-top:4px">
+                  <span style="color:var(--red)">↓ DXY cai</span> <span style="color:var(--muted)">→</span>
+                  <span style="color:var(--accent)">↑ Índices sobem</span>
+                </div>
+                <p style="font-size:.72rem;color:var(--muted);margin-top:8px">Lógica: dólar forte = capital foge de risco (ações). Dólar fraco = capital busca risco (índices).</p>
+              </div>
+
+              <div style="background:var(--bg);border-radius:8px;padding:12px;border:1px solid var(--border)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-size:.8rem;font-weight:700;color:var(--text)">US30 → NAS100</span>
+                  <span style="background:rgba(0,200,150,.1);color:var(--accent);font-size:.7rem;padding:3px 8px;border-radius:10px;font-weight:700">Correlação DIRETA +0.85</span>
+                </div>
+                <p style="font-size:.78rem;color:var(--body)">Movem-se na mesma direção na maior parte do tempo. Divergência entre eles = sinal de cautela. NAS100 lidera em sessão NY.</p>
+              </div>
+
+              <div style="background:var(--bg);border-radius:8px;padding:12px;border:1px solid var(--border)">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-size:.8rem;font-weight:700;color:var(--text)">XAUUSD → Índices</span>
+                  <span style="background:rgba(255,180,0,.1);color:#fbbf24;font-size:.7rem;padding:3px 8px;border-radius:10px;font-weight:700">Correlação VARIÁVEL</span>
+                </div>
+                <p style="font-size:.78rem;color:var(--body)">Em modo <strong>risk-off</strong>: ouro sobe, índices caem. Em modo <strong>risk-on</strong>: ambos podem subir (inflação). Gold e DXY: inversos (−0.85).</p>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Estratégia SMC para US30 -->
+          <div style="background:var(--card);border-radius:10px;padding:16px;border:1px solid var(--border);margin-bottom:16px">
+            <div style="font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">🇺🇸 Estratégia SMC — US30 (Dow Jones)</div>
+            <div style="display:grid;gap:10px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.15);border-radius:8px;padding:12px">
+                  <div style="font-size:.7rem;color:var(--accent);font-weight:700;margin-bottom:6px">✅ Setup Favorito COMPRA</div>
+                  <div style="font-size:.75rem;color:var(--body);line-height:1.7">1. DXY em estrutura de baixa<br>2. US30 busca FVG/OB em H1<br>3. Abertura NY forma BOS em M5<br>4. Entrada confirmada em M1<br>5. Alvo: próxima resistência</div>
+                </div>
+                <div style="background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.15);border-radius:8px;padding:12px">
+                  <div style="font-size:.7rem;color:var(--red);font-weight:700;margin-bottom:6px">🔴 Setup Favorito VENDA</div>
+                  <div style="font-size:.75rem;color:var(--body);line-height:1.7">1. DXY em estrutura de alta<br>2. US30 em zona de prêmio (OB/FVG)<br>3. CHoCH primário confirmado em H1<br>4. Entrada em M5 após reteste<br>5. Alvo: fundo anterior</div>
+                </div>
+              </div>
+              <div style="background:var(--bg);border-radius:6px;padding:10px;font-size:.75rem;color:var(--body);border:1px solid var(--border)">
+                <strong style="color:#fbbf24">⚡ Dica de Ouro:</strong> No US30, o <strong>gap de abertura de segunda-feira</strong> (Gap de domingo à noite vs fechamento sexta) é preenchido ~80% das vezes. FVG semanal garantido — setup de alta probabilidade toda semana.
+              </div>
+            </div>
+          </div>
+
+          <!-- Estratégia NAS100 -->
+          <div style="background:var(--card);border-radius:10px;padding:16px;border:1px solid var(--border);margin-bottom:16px">
+            <div style="font-size:.7rem;color:#a78bfa;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">💻 Estratégia SMC — NAS100 (Nasdaq)</div>
+            <div style="display:grid;gap:10px">
+              <p style="font-size:.8rem;color:var(--body);line-height:1.6">NAS100 é mais <strong>volátil e rápido</strong> que o US30. Movimentos de 300–1000 pontos em um dia são comuns. Requer gestão de risco mais rígida. Reage <strong>mais intensamente</strong> a notícias de tech (Nvidia, Apple, Google).</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div style="background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.15);border-radius:8px;padding:12px">
+                  <div style="font-size:.7rem;color:#a78bfa;font-weight:700;margin-bottom:6px">🔑 Melhores Setups</div>
+                  <div style="font-size:.75rem;color:var(--body);line-height:1.7">• OB de H4 + FVG de H1<br>• Gap de abertura NY preenchido<br>• Alinhamento DXY inverso<br>• Horário: 10h–12h BRT<br>• Avoid: notícias Fed</div>
+                </div>
+                <div style="background:rgba(255,180,0,.06);border:1px solid rgba(255,180,0,.15);border-radius:8px;padding:12px">
+                  <div style="font-size:.7rem;color:#fbbf24;font-weight:700;margin-bottom:6px">⚠️ Cuidados Especiais</div>
+                  <div style="font-size:.75rem;color:var(--body);line-height:1.7">• Nunca operar no FOMC<br>• CPI/PPI: aguardar 30min<br>• Stop mínimo 150 pontos<br>• R:R mínimo 5:1<br>• Max 1 operação/dia</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fluxo de decisão índices -->
+          <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.2);border-radius:10px;padding:16px">
+            <div style="font-size:.7rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px">⚡ FLUXO DE DECISÃO — Índices (Antes de qualquer entrada)</div>
+            <div style="display:grid;gap:8px">
+              <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">1</span><div style="font-size:.8rem;color:var(--body)">Verificar <strong>DXY</strong> — subindo ou caindo? Define o bias dos índices</div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">2</span><div style="font-size:.8rem;color:var(--body)">Verificar <strong>calendário econômico</strong> — há notícias nas próximas 2h? Se sim, aguardar</div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">3</span><div style="font-size:.8rem;color:var(--body)">Identificar estrutura SMC no <strong>H1</strong> — bias confirmado pelo DXY?</div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">4</span><div style="font-size:.8rem;color:var(--body)">Aguardar preço retornar à <strong>zona de desconto</strong> (abaixo de 50% Gann)</div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">5</span><div style="font-size:.8rem;color:var(--body)">Confirmar <strong>POI</strong> (FVG ou OB) no <strong>M5</strong> + entrada no <strong>M1</strong></div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">6</span><div style="font-size:.8rem;color:var(--body)">Stop <strong>abaixo do FVG/OB</strong> | Alvo: próxima resistência (R:R mínimo <strong>5:1</strong>)</div></div>
+              <div style="display:flex;gap:12px;align-items:flex-start"><span style="background:rgba(0,200,150,.15);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--accent);flex-shrink:0">7</span><div style="font-size:.8rem;color:var(--accent);font-weight:600">Uma operação por dia. Disciplina > Frequência.</div></div>
+            </div>
+          </div>
+
+        </div><!-- /card-body -->
+      </div><!-- /card -->
+    </section><!-- /view-indices -->
 
   </main><!-- /main -->
 </div><!-- /layout -->
@@ -3509,7 +3945,25 @@ async function registerTradeCapture(){
         <html><head><title>Registro — ${trade.symbol} ${new Date(trade.date).toLocaleDateString('pt-BR')}</title>
         <style>body{margin:0;background:#1a1d2e;color:#e2e8f0;font-family:sans-serif;padding:20px}
         h2{margin:0 0 12px}p{margin:4px 0;font-size:14px}.info{background:#252840;border-radius:8px;padding:12px;margin-bottom:12px}
-        </style></head><body>
+      
+    /* ══════════ SMC / INDICES TABS ══════════ */
+    .smc-tab {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: .75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .18s;
+    }
+    .smc-tab:hover { background: rgba(255,255,255,.08); color: var(--text); }
+    .smc-tab.active { background: rgba(0,200,150,.12); border-color: rgba(0,200,150,.35); color: var(--accent); font-weight: 600; }
+    .smc-analysis { display: none; }
+    .smc-analysis.active { display: block; }
+
+  </style></head><body>
         <h2>📊 ${trade.symbol} — ${trade.type}</h2>
         <div class="info">
           <p>📅 Data: ${new Date(trade.date).toLocaleString('pt-BR')}</p>
@@ -4660,6 +5114,17 @@ async function renderTaxView(){
 
 // Inicializar view ao navegar
 const _origGoTo = typeof goTo === 'function' ? goTo : null;
+
+
+  /* ═══ SMC Curso tabs ═══ */
+  function switchSMCCurso(id) {
+    document.querySelectorAll('.smc-analysis').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.smc-tab').forEach(el => el.classList.remove('active'));
+    const panel = document.getElementById('smc-' + id);
+    const tab   = document.getElementById('ctab-' + id);
+    if (panel) panel.classList.add('active');
+    if (tab)   tab.classList.add('active');
+  }
 
 </script>
 </body>
