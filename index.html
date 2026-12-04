@@ -2822,7 +2822,7 @@ function isIndexSymbol(sym){ return !!YAHOO_SYMBOL_MAP[sym?.toUpperCase()]; }
 
 // ── Mapa de símbolos para TradingView ──
 const TV_SYMBOL_MAP = {
-  // Forex
+  // Forex — OANDA tem dados históricos completos no widget gratuito
   'XAUUSD':  'OANDA:XAUUSD',
   'GOLD':    'OANDA:XAUUSD',
   'EURUSD':  'OANDA:EURUSD',
@@ -2835,27 +2835,36 @@ const TV_SYMBOL_MAP = {
   'EURGBP':  'OANDA:EURGBP',
   'EURJPY':  'OANDA:EURJPY',
   'GBPJPY':  'OANDA:GBPJPY',
-  // Índices
-  'US30':    'DJ:DJI',
-  'DJ30':    'DJ:DJI',
-  'DJI':     'DJ:DJI',
-  'NAS100':  'NASDAQ:NDX',
-  'JP225':   'TVC:NI225',
-  'NIKKEI':  'TVC:NI225',
-  'NI225':   'TVC:NI225',
-  'UK100':   'TVC:UKX',
-  'GER40':   'XETR:DAX',
-  'SPX500':  'SP:SPX',
-  'SP500':   'SP:SPX',
-  // Crypto
+  'CADJPY':  'OANDA:CADJPY',
+  'AUDNZD':  'OANDA:AUDNZD',
+  'AUDCAD':  'OANDA:AUDCAD',
+  // Índices — CAPITALCOM funciona no widget gratuito sem redirect
+  'US30':    'CAPITALCOM:US30',
+  'DJ30':    'CAPITALCOM:US30',
+  'DJI':     'CAPITALCOM:US30',
+  'NAS100':  'CAPITALCOM:US100',
+  'NDX':     'CAPITALCOM:US100',
+  'SPX500':  'CAPITALCOM:US500',
+  'SP500':   'CAPITALCOM:US500',
+  'JP225':   'CAPITALCOM:JP225',
+  'NIKKEI':  'CAPITALCOM:JP225',
+  'NI225':   'CAPITALCOM:JP225',
+  'UK100':   'CAPITALCOM:UK100',
+  'FTSE':    'CAPITALCOM:UK100',
+  'GER40':   'CAPITALCOM:DE40',
+  'DAX':     'CAPITALCOM:DE40',
+  'AUS200':  'CAPITALCOM:AU200',
+  // Crypto — Binance tem dados completos
   'BTCUSD':  'BINANCE:BTCUSDT',
   'ETHUSD':  'BINANCE:ETHUSDT',
   'XRPUSD':  'BINANCE:XRPUSDT',
+  'BNBUSD':  'BINANCE:BNBUSDT',
+  'SOLUSD':  'BINANCE:SOLUSDT',
 };
 
 function getTVSymbol(sym){
   const upper = sym?.toUpperCase();
-  return TV_SYMBOL_MAP[upper] || ('FX:' + upper);
+  return TV_SYMBOL_MAP[upper] || ('OANDA:' + upper);
 }
 
 // Estado do modal de candles (simplificado — TV cuida dos dados)
@@ -2929,6 +2938,10 @@ function loadTVWidget(trade){
   else if(durationMin <= 480) interval = '15';
   else                        interval = '60';
 
+  // Container relativo para posicionar price lines sobre o iframe
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:relative;width:100%;height:100%';
+
   // Montar iframe do TradingView (widget embed — sem dependência externa)
   const params = new URLSearchParams({
     symbol:              tvSym,
@@ -2954,7 +2967,55 @@ function loadTVWidget(trade){
   iframe.setAttribute('allowtransparency', 'true');
   iframe.setAttribute('scrolling', 'no');
   iframe.setAttribute('allowfullscreen', '');
-  container.appendChild(iframe);
+  wrap.appendChild(iframe);
+
+  // Painel de price lines sobreposto (canto direito, abaixo da toolbar TV)
+  if(typeof trade.openPrice === 'number' || typeof trade.closePrice === 'number'){
+    const sym = trade.symbol?.toUpperCase() || '';
+    const pDec = sym.includes('JPY') || sym.includes('225') || sym.includes('30') ? 2 : 5;
+    const isWin = trade.pnl >= 0;
+    const isBuy = trade.type?.toUpperCase().includes('BUY') || trade.type?.toUpperCase().includes('COMPRA');
+
+    const openColor  = '#38bdf8'; // azul — abertura
+    const closeColor = isWin ? '#00c896' : '#ff4757'; // verde=lucro, vermelho=perda
+
+    const lines = [];
+    if(typeof trade.openPrice === 'number'){
+      lines.push(`
+        <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;background:rgba(56,189,248,.12);border-left:3px solid ${openColor}">
+          <span style="font-size:.6rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;min-width:32px">${isBuy?'BUY':'SELL'}</span>
+          <span style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:${openColor}">${trade.openPrice.toFixed(pDec)}</span>
+          <span style="font-size:.55rem;color:#94a3b8">abertura</span>
+        </div>`);
+    }
+    if(typeof trade.closePrice === 'number'){
+      lines.push(`
+        <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;background:rgba(${isWin?'0,200,150':'255,71,87'},.12);border-left:3px solid ${closeColor}">
+          <span style="font-size:.6rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;min-width:32px">CLOSE</span>
+          <span style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:${closeColor}">${trade.closePrice.toFixed(pDec)}</span>
+          <span style="font-size:.55rem;color:#94a3b8">fechamento</span>
+        </div>`);
+    }
+    // Diferença de pips/pontos
+    if(typeof trade.openPrice === 'number' && typeof trade.closePrice === 'number'){
+      const diff = Math.abs(trade.closePrice - trade.openPrice);
+      const diffLabel = sym.includes('JPY') || sym.includes('225') || sym.includes('30')
+        ? diff.toFixed(1) + ' pts'
+        : (diff * (sym.includes('JPY') ? 100 : 10000)).toFixed(1) + ' pips';
+      lines.push(`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:3px 8px;border-radius:5px;background:rgba(${isWin?'0,200,150':'255,71,87'},.08)">
+          <span style="font-size:.6rem;color:#94a3b8">Variação</span>
+          <span style="font-family:var(--mono);font-size:.72rem;font-weight:700;color:${closeColor}">${isWin?'+':'−'}${diffLabel}</span>
+        </div>`);
+    }
+
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:absolute;top:52px;right:8px;z-index:10;display:flex;flex-direction:column;gap:4px;pointer-events:none;backdrop-filter:blur(4px)';
+    overlay.innerHTML = lines.join('');
+    wrap.appendChild(overlay);
+  }
+
+  container.appendChild(wrap);
   _candleState.tvWidget = iframe;
 }
 
