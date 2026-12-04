@@ -1214,7 +1214,7 @@ tr.pending-row td{font-style:italic}
       <div class="settings-section" style="border-top:1px solid rgba(0,200,150,.2);margin-top:4px;padding-top:16px">
         <div class="settings-title" style="color:var(--accent)">📊 Gráficos de Candles</div>
         <p style="font-size:.7rem;color:var(--muted);margin-bottom:10px;line-height:1.5">
-          Chave gratuita da <strong style="color:var(--text)">Twelve Data API</strong> para buscar candles (XAUUSD, US30, JP225). Free tier: 800 req/dia.
+          Chave gratuita da <strong style="color:var(--text)">Twelve Data API</strong> para buscar candles de forex e ouro (XAUUSD, EURUSD, etc). Free tier: 800 req/dia. Índices (US30, JP225) usam Yahoo Finance automaticamente — sem chave necessária.
           Acesse <a href="https://twelvedata.com" target="_blank" style="color:var(--accent)">twelvedata.com</a> → Sign Up → API Keys.
         </p>
         <div class="form-row">
@@ -2648,16 +2648,10 @@ const TD_KEY = (()=>{
   catch(e){ return 'demo'; }
 })();
 
-// Mapeamento de símbolos Exness → Twelve Data
+// Mapeamento de símbolos Exness → Twelve Data (forex e ouro)
 const TD_SYMBOL_MAP = {
   'XAUUSD': 'XAU/USD',
   'GOLD':   'XAU/USD',
-  'US30':   'US30',
-  'DJ30':   'US30',
-  'DJI':    'US30',
-  'JP225':  'JP225',
-  'NIKKEI': 'JP225',
-  'NI225':  'JP225',
   'EURUSD': 'EUR/USD',
   'GBPUSD': 'GBP/USD',
   'USDJPY': 'USD/JPY',
@@ -2668,7 +2662,22 @@ const TD_SYMBOL_MAP = {
   'ETHUSD': 'ETH/USD',
 };
 
+// Índices (CFD) — free tier Twelve Data não suporta; usa Yahoo Finance como fallback
+const YAHOO_SYMBOL_MAP = {
+  'US30':   '%5EDJI',
+  'DJ30':   '%5EDJI',
+  'DJI':    '%5EDJI',
+  'JP225':  '%5EN225',
+  'NIKKEI': '%5EN225',
+  'NI225':  '%5EN225',
+  'NAS100': '%5EIXIC',
+  'UK100':  '%5EFTSE',
+  'GER40':  '%5EGDAXI',
+};
+
 function getTDSymbol(sym){ return TD_SYMBOL_MAP[sym?.toUpperCase()] || sym; }
+function getYahooSymbol(sym){ return YAHOO_SYMBOL_MAP[sym?.toUpperCase()] || null; }
+function isIndexSymbol(sym){ return !!YAHOO_SYMBOL_MAP[sym?.toUpperCase()]; }
 
 // Estado do modal de candles
 let _candleState = {
@@ -2792,6 +2801,12 @@ async function loadCandleData(interval){
   const startStr = toISO(startDt);
   const endStr   = toISO(endDt);
 
+  // Detectar se é índice → usar Yahoo Finance (gratuito, sem API key)
+  if(isIndexSymbol(trade.symbol)){
+    await loadCandleFromYahoo(trade, interval, startDt, endDt, cacheKey);
+    return;
+  }
+
   const apiKey = (()=>{
     try{ return JSON.parse(localStorage.getItem('exness_v2')||'{}').tdApiKey||'demo'; }catch(e){return 'demo';}
   })();
@@ -2809,7 +2824,7 @@ async function loadCandleData(interval){
       } else if(msg.includes('quota') || msg.includes('limit')){
         setCandleStatus('⚠️ Limite diário da API atingido (800 req/dia). Tente amanhã.', true);
       } else if(msg.includes('not found') || msg.includes('symbol')){
-        setCandleStatus(`❌ Símbolo "${symbol}" não disponível. Free tier cobre forex principal e ouro.`, true);
+        setCandleStatus(`❌ Símbolo "${symbol}" não disponível no Twelve Data. Use XAUUSD ou pares forex.`, true);
       } else {
         setCandleStatus(`❌ ${msg}`, true);
       }
@@ -2839,6 +2854,65 @@ async function loadCandleData(interval){
 
   } catch(err){
     setCandleStatus(`❌ Erro de rede: ${err.message}`, true);
+  }
+}
+
+/* ── Yahoo Finance para índices (US30=DJI, JP225=N225, etc.) ── */
+async function loadCandleFromYahoo(trade, interval, startDt, endDt, cacheKey){
+  const yahooSym = getYahooSymbol(trade.symbol);
+  if(!yahooSym){
+    setCandleStatus(`❌ Símbolo "${trade.symbol}" não suportado.`, true);
+    return;
+  }
+
+  // Yahoo Finance usa intervalos diferentes: 1m, 5m, 1h, 1d
+  const yfInterval = interval==='1min'?'1m':interval==='5min'?'5m':'1h';
+  // Yahoo Finance suporta 1m apenas para os últimos 7 dias; 5m para 60 dias; 1h para 730 dias
+  const tradeDate = new Date(trade.date);
+  const closeTime = trade.closeTime ? new Date(trade.closeTime) : tradeDate;
+  const period1 = Math.floor(startDt.getTime()/1000);
+  const period2 = Math.floor(endDt.getTime()/1000);
+
+  // Usar proxy CORS público para contornar bloqueio de CORS do Yahoo Finance
+  const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${yahooSym}?interval=${yfInterval}&period1=${period1}&period2=${period2}&includeTimestamps=true`;
+  const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`;
+
+  setCandleStatus('⏳ Buscando dados do índice (Yahoo Finance)…');
+
+  try{
+    const resp = await fetch(proxyUrl);
+    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const json = await resp.json();
+
+    const result = json?.chart?.result?.[0];
+    if(!result || !result.timestamp || !result.indicators?.quote?.[0]){
+      setCandleStatus('⚠️ Sem dados para esse período. Mercado pode estar fechado ou fora do horário.', true);
+      return;
+    }
+
+    const ts = result.timestamp;
+    const q  = result.indicators.quote[0];
+    const candles = ts.map((t,i)=>({
+      x: t*1000,
+      o: q.open[i]  != null ? parseFloat(q.open[i].toFixed(2))  : null,
+      h: q.high[i]  != null ? parseFloat(q.high[i].toFixed(2))  : null,
+      l: q.low[i]   != null ? parseFloat(q.low[i].toFixed(2))   : null,
+      c: q.close[i] != null ? parseFloat(q.close[i].toFixed(2)) : null,
+    })).filter(c=>c.o!=null && c.h!=null && c.l!=null && c.c!=null);
+
+    if(!candles.length){
+      setCandleStatus('⚠️ Sem candles válidos para esse período.', true);
+      return;
+    }
+
+    const data = { candles, openTime: tradeDate.getTime(), closeTime: closeTime.getTime(), trade };
+    _candleState.cache[cacheKey] = data;
+    const ivKey = interval==='1min'?'1min':interval==='5min'?'5min':'1h';
+    saveCandleToTrade(trade.posId, ivKey, data);
+    renderCandleChart(data, interval);
+
+  } catch(err){
+    setCandleStatus(`❌ Erro ao buscar índice: ${err.message}`, true);
   }
 }
 
@@ -2975,14 +3049,16 @@ function getCandleFromTrade(posId, interval){
    ═══════════════════════════════════════════ */
 async function generateAllCandles(){
   const apiKey = S.tdApiKey||'';
-  if(!apiKey || apiKey==='demo'){
-    showToast('⚠️ Configure sua chave Twelve Data em Configurações','#ffa502');
+  const confirmed = S.trades.filter(t=>t.status!=='pending');
+  const pending = confirmed.filter(t=>!t.candles?.['1min']);
+
+  // Verificar se há trades forex/ouro sem chave API
+  const needsApiKey = pending.some(t=>!isIndexSymbol(t.symbol));
+  if(needsApiKey && (!apiKey || apiKey==='demo')){
+    showToast('⚠️ Configure sua chave Twelve Data para gerar candles de forex/ouro','#ffa502');
     openSettings();
     return;
   }
-
-  const confirmed = S.trades.filter(t=>t.status!=='pending');
-  const pending = confirmed.filter(t=>!t.candles?.['1min']);
 
   if(!pending.length){
     showToast('✅ Todos os trades já têm candles M1!','#00c896');
@@ -3002,13 +3078,50 @@ async function generateAllCandles(){
     if(btn) btn.textContent=`⏳ ${i+1}/${pending.length}`;
 
     try{
-      const symbol = getTDSymbol(trade.symbol);
       const tradeDate = new Date(trade.date);
       const startDt = new Date(tradeDate.getTime() - 15*60*1000);
-      const endDt   = new Date(tradeDate.getTime() + 15*60*1000);
       const closeTime = trade.closeTime ? new Date(trade.closeTime) : tradeDate;
-      const endFinal = closeTime > endDt ? new Date(closeTime.getTime() + 10*60*1000) : endDt;
+      const endDt_base = new Date(tradeDate.getTime() + 15*60*1000);
+      const endFinal = closeTime > endDt_base ? new Date(closeTime.getTime() + 10*60*1000) : endDt_base;
 
+      // Índices usam Yahoo Finance; forex/ouro usam Twelve Data
+      if(isIndexSymbol(trade.symbol)){
+        // Yahoo Finance — sem API key, sem limite de quota
+        const yahooSym = getYahooSymbol(trade.symbol);
+        const p1 = Math.floor(startDt.getTime()/1000);
+        const p2 = Math.floor(endFinal.getTime()/1000);
+        const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${yahooSym}?interval=1m&period1=${p1}&period2=${p2}&includeTimestamps=true`;
+        const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`;
+        const resp = await fetch(proxyUrl);
+        const json = await resp.json();
+        const result = json?.chart?.result?.[0];
+        if(result?.timestamp?.length){
+          const ts = result.timestamp;
+          const q  = result.indicators.quote[0];
+          const candles = ts.map((t,i2)=>({
+            x: t*1000,
+            o: q.open[i2]  != null ? parseFloat(q.open[i2].toFixed(2))  : null,
+            h: q.high[i2]  != null ? parseFloat(q.high[i2].toFixed(2))  : null,
+            l: q.low[i2]   != null ? parseFloat(q.low[i2].toFixed(2))   : null,
+            c: q.close[i2] != null ? parseFloat(q.close[i2].toFixed(2)) : null,
+          })).filter(c=>c.o!=null&&c.h!=null&&c.l!=null&&c.c!=null);
+          if(candles.length){
+            saveCandleToTrade(trade.posId, '1min', {
+              candles,
+              openTime: tradeDate.getTime(),
+              closeTime: closeTime.getTime(),
+              trade: { openPrice:trade.openPrice, closePrice:trade.closePrice, pnl:trade.pnl, symbol:trade.symbol }
+            });
+            ok++;
+          } else { fail++; }
+        } else { fail++; }
+        // Yahoo Finance não tem rate limit estrito, mas aguardar 1s por cortesia
+        if(i < pending.length-1) await new Promise(r=>setTimeout(r,1000));
+        continue; // pular o delay de 8s do Twelve Data
+      }
+
+      // Twelve Data (forex e ouro)
+      const symbol = getTDSymbol(trade.symbol);
       const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1min&start_date=${encodeURIComponent(toISO(startDt))}&end_date=${encodeURIComponent(toISO(endFinal))}&outputsize=30&apikey=${apiKey}&format=JSON`;
 
       const resp = await fetch(url);
