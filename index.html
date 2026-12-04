@@ -3002,6 +3002,33 @@ async function loadCandleData(interval){
 }
 
 /* ── Yahoo Finance para índices (US30=DJI, JP225=N225, etc.) ── */
+// Lista de CORS proxies com fallback automático
+const CORS_PROXIES = [
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+  url => `https://thingproxy.freeboard.io/fetch/${url}`,
+  url => `https://proxy.cors.sh/${url}`,
+];
+
+async function fetchWithCorsProxy(targetUrl, attempt=0){
+  if(attempt >= CORS_PROXIES.length) throw new Error('Todos os proxies falharam (403/network)');
+  const proxyUrl = CORS_PROXIES[attempt](targetUrl);
+  try{
+    const resp = await fetch(proxyUrl, {headers:{'x-requested-with':'XMLHttpRequest'}});
+    if(resp.status === 403 || resp.status === 407 || resp.status === 429){
+      console.warn(`Proxy ${attempt} retornou ${resp.status}, tentando próximo…`);
+      return fetchWithCorsProxy(targetUrl, attempt+1);
+    }
+    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return resp;
+  }catch(err){
+    if(attempt < CORS_PROXIES.length-1){
+      console.warn(`Proxy ${attempt} falhou (${err.message}), tentando próximo…`);
+      return fetchWithCorsProxy(targetUrl, attempt+1);
+    }
+    throw err;
+  }
+}
+
 async function loadCandleFromYahoo(trade, interval, startDt, endDt, cacheKey){
   const yahooSym = getYahooSymbol(trade.symbol);
   if(!yahooSym){
@@ -3019,12 +3046,11 @@ async function loadCandleFromYahoo(trade, interval, startDt, endDt, cacheKey){
 
   // Usar proxy CORS público para contornar bloqueio de CORS do Yahoo Finance
   const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${yahooSym}?interval=${yfInterval}&period1=${period1}&period2=${period2}&includeTimestamps=true`;
-  const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`;
 
   setCandleStatus('⏳ Buscando dados do índice (Yahoo Finance)…');
 
   try{
-    const resp = await fetch(proxyUrl);
+    const resp = await fetchWithCorsProxy(yfUrl);
     if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const json = await resp.json();
 
@@ -3235,8 +3261,7 @@ async function generateAllCandles(){
         const p1 = Math.floor(startDt.getTime()/1000);
         const p2 = Math.floor(endFinal.getTime()/1000);
         const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${yahooSym}?interval=1m&period1=${p1}&period2=${p2}&includeTimestamps=true`;
-        const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`;
-        const resp = await fetch(proxyUrl);
+        const resp = await fetchWithCorsProxy(yfUrl);
         const json = await resp.json();
         const result = json?.chart?.result?.[0];
         if(result?.timestamp?.length){
