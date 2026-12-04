@@ -2932,8 +2932,9 @@ function loadTVWidget(trade){
   container.innerHTML = '';
 
   const tvSym = getTVSymbol(trade.symbol);
+  const sym   = trade.symbol?.toUpperCase() || '';
 
-  // Escolher timeframe inicial baseado na duração do trade
+  // Timeframe baseado na duração
   const tradeDate = new Date(trade.date);
   const closeDate = trade.closeTime ? new Date(trade.closeTime) : tradeDate;
   const durationMin = (closeDate - tradeDate) / 60000;
@@ -2943,134 +2944,72 @@ function loadTVWidget(trade){
   else if(durationMin <= 480) interval = '15';
   else                        interval = '60';
 
-  // Timestamps em segundos para centrar no momento da operação
+  // Container relativo para posicionar price lines
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:relative;width:100%;height:100%';
+
+  // Iframe do TradingView widgetembed — confiável no GitHub Pages
+  const params = new URLSearchParams({
+    symbol:              tvSym,
+    interval:            interval,
+    theme:               'dark',
+    style:               '1',
+    locale:              'br',
+    toolbar_bg:          '#1a1d2e',
+    enable_publishing:   'false',
+    allow_symbol_change: 'false',
+    drawings_access:     'all',
+    hide_top_toolbar:    'false',
+    hide_legend:         'false',
+    save_image:          'true',
+    calendar:            'false',
+    hide_volume:         'false',
+    support_host:        'https://www.tradingview.com',
+  });
+
+  const iframe = document.createElement('iframe');
+  iframe.src = 'https://s.tradingview.com/widgetembed/?' + params.toString();
+  iframe.style.cssText = 'width:100%;height:100%;border:none;display:block;border-radius:0 0 10px 10px';
+  iframe.setAttribute('allowtransparency', 'true');
+  iframe.setAttribute('scrolling', 'no');
+  iframe.setAttribute('allowfullscreen', '');
+  wrap.appendChild(iframe);
+
+  // Após iframe carregar, enviar mensagem para navegar ao timestamp da operação
   const openTs  = Math.floor(tradeDate.getTime() / 1000);
   const closeTs = Math.floor(closeDate.getTime() / 1000);
   const tradeSec   = Math.max(closeTs - openTs, 60);
   const paddingSec = Math.max(tradeSec * 3, 1800);
-  const rangeFrom  = openTs - paddingSec;
-  const rangeTo    = closeTs + paddingSec;
+  iframe.addEventListener('load', function(){
+    try {
+      iframe.contentWindow.postMessage(
+        { name: 'set-visible-range', from: openTs - paddingSec, to: closeTs + paddingSec },
+        'https://s.tradingview.com'
+      );
+    } catch(e){}
+  });
 
-  // Container relativo para posicionar price lines sobre o widget
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:relative;width:100%;height:100%';
+  // Painel de price lines sobreposto
+  const pDec = sym.includes('JPY') || sym.includes('225') || sym.includes('30') ? 2 : 5;
+  const isWin = trade.pnl >= 0;
+  const isBuy = trade.type?.toUpperCase().includes('BUY') || trade.type?.toUpperCase().includes('COMPRA');
+  const openColor  = '#38bdf8';
+  const closeColor = isWin ? '#00c896' : '#ff4757';
 
-  // Div onde o TradingView Advanced Chart vai montar
-  const chartDiv = document.createElement('div');
-  chartDiv.id = 'tv-adv-' + Date.now();
-  chartDiv.style.cssText = 'width:100%;height:100%';
-  wrap.appendChild(chartDiv);
-
-  // Carregar biblioteca TV Advanced Charts se ainda não carregada
-  function initTVChart(){
-    // TradingView.widget() com range de datas exato
-    const tvWidget = new TradingView.widget({
-      container_id: chartDiv.id,
-      symbol:       tvSym,
-      interval:     interval,
-      theme:        'dark',
-      style:        '1',
-      locale:       'br',
-      toolbar_bg:   '#1a1d2e',
-      enable_publishing:   false,
-      allow_symbol_change: false,
-      hide_top_toolbar:    false,
-      hide_legend:         false,
-      save_image:          true,
-      hide_volume:         false,
-      drawings_access:     { type: 'all' },
-      disabled_features:   ['use_localstorage_for_settings'],
-      enabled_features:    ['move_logo_to_main_pane'],
-      overrides: {
-        'mainSeriesProperties.candleStyle.upColor':   '#00c896',
-        'mainSeriesProperties.candleStyle.downColor': '#ff4757',
-        'mainSeriesProperties.candleStyle.borderUpColor':   '#00c896',
-        'mainSeriesProperties.candleStyle.borderDownColor': '#ff4757',
-        'mainSeriesProperties.candleStyle.wickUpColor':     '#00c896',
-        'mainSeriesProperties.candleStyle.wickDownColor':   '#ff4757',
-        'paneProperties.background':         '#060d1a',
-        'paneProperties.backgroundType':     'solid',
-        'scalesProperties.textColor':        '#5a7898',
-        'scalesProperties.lineColor':        '#0f1a2e',
-        'paneProperties.separatorColor':     '#0f1a2e',
-      },
-      width:  '100%',
-      height: '100%',
-      autosize: true,
-    });
-    _candleState.tvWidget = tvWidget;
-    // Após chart pronto, navegar para o momento da operação
-    tvWidget.onChartReady(function(){
-      try {
-        tvWidget.activeChart().setVisibleRange(
-          { from: rangeFrom, to: rangeTo },
-          { percentRightMargin: 10 }
-        );
-      } catch(e){ console.warn('TV setVisibleRange:', e); }
-    });
-  }
-
-  if(typeof TradingView !== 'undefined' && TradingView.widget){
-    initTVChart();
-  } else {
-    const script = document.createElement('script');
-    script.src = 'https://s3.tradingview.com/tv.js';
-    script.onload = initTVChart;
-    script.onerror = function(){
-      // Fallback: iframe simples se biblioteca não carregar
-      const params = new URLSearchParams({
-        symbol: tvSym, interval: interval, theme: 'dark', style: '1',
-        locale: 'br', toolbar_bg: '#1a1d2e', enable_publishing: 'false',
-        allow_symbol_change: 'false', hide_top_toolbar: 'false',
-        hide_legend: 'false', save_image: 'true', hide_volume: 'false',
-        support_host: 'https://www.tradingview.com',
-      });
-      const iframe = document.createElement('iframe');
-      iframe.src = 'https://s.tradingview.com/widgetembed/?' + params.toString();
-      iframe.style.cssText = 'width:100%;height:100%;border:none;display:block';
-      chartDiv.appendChild(iframe);
-    };
-    document.head.appendChild(script);
-  }
-
-  // Painel de price lines sobreposto (canto direito, abaixo da toolbar TV)
   if(typeof trade.openPrice === 'number' || typeof trade.closePrice === 'number'){
-    const sym = trade.symbol?.toUpperCase() || '';
-    const pDec = sym.includes('JPY') || sym.includes('225') || sym.includes('30') ? 2 : 5;
-    const isWin = trade.pnl >= 0;
-    const isBuy = trade.type?.toUpperCase().includes('BUY') || trade.type?.toUpperCase().includes('COMPRA');
-
-    const openColor  = '#38bdf8'; // azul — abertura
-    const closeColor = isWin ? '#00c896' : '#ff4757'; // verde=lucro, vermelho=perda
-
     const lines = [];
     if(typeof trade.openPrice === 'number'){
-      lines.push(`
-        <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;background:rgba(56,189,248,.12);border-left:3px solid ${openColor}">
-          <span style="font-size:.6rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;min-width:32px">${isBuy?'BUY':'SELL'}</span>
-          <span style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:${openColor}">${trade.openPrice.toFixed(pDec)}</span>
-          <span style="font-size:.55rem;color:#94a3b8">abertura</span>
-        </div>`);
+      lines.push(`<div style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;background:rgba(56,189,248,.12);border-left:3px solid ${openColor}"><span style="font-size:.6rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;min-width:32px">${isBuy?'BUY':'SELL'}</span><span style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:${openColor}">${trade.openPrice.toFixed(pDec)}</span><span style="font-size:.55rem;color:#94a3b8">abertura</span></div>`);
     }
     if(typeof trade.closePrice === 'number'){
-      lines.push(`
-        <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;background:rgba(${isWin?'0,200,150':'255,71,87'},.12);border-left:3px solid ${closeColor}">
-          <span style="font-size:.6rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;min-width:32px">CLOSE</span>
-          <span style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:${closeColor}">${trade.closePrice.toFixed(pDec)}</span>
-          <span style="font-size:.55rem;color:#94a3b8">fechamento</span>
-        </div>`);
+      lines.push(`<div style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:5px;background:rgba(${isWin?'0,200,150':'255,71,87'},.12);border-left:3px solid ${closeColor}"><span style="font-size:.6rem;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;min-width:32px">CLOSE</span><span style="font-family:var(--mono);font-size:.78rem;font-weight:700;color:${closeColor}">${trade.closePrice.toFixed(pDec)}</span><span style="font-size:.55rem;color:#94a3b8">fechamento</span></div>`);
     }
-    // Diferença de pips/pontos
     if(typeof trade.openPrice === 'number' && typeof trade.closePrice === 'number'){
       const diff = Math.abs(trade.closePrice - trade.openPrice);
       const diffLabel = sym.includes('JPY') || sym.includes('225') || sym.includes('30')
         ? diff.toFixed(1) + ' pts'
         : (diff * (sym.includes('JPY') ? 100 : 10000)).toFixed(1) + ' pips';
-      lines.push(`
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:3px 8px;border-radius:5px;background:rgba(${isWin?'0,200,150':'255,71,87'},.08)">
-          <span style="font-size:.6rem;color:#94a3b8">Variação</span>
-          <span style="font-family:var(--mono);font-size:.72rem;font-weight:700;color:${closeColor}">${isWin?'+':'−'}${diffLabel}</span>
-        </div>`);
+      lines.push(`<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 8px;border-radius:5px;background:rgba(${isWin?'0,200,150':'255,71,87'},.08)"><span style="font-size:.6rem;color:#94a3b8">Variação</span><span style="font-family:var(--mono);font-size:.72rem;font-weight:700;color:${closeColor}">${isWin?'+':'−'}${diffLabel}</span></div>`);
     }
 
     const overlay = document.createElement('div');
