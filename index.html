@@ -1106,6 +1106,145 @@ tr.pending-row td{font-style:italic}
       </div>
     </section>
 
+    <!-- ══════════════════ BALANÇO & IMPOSTOS ══════════════════ -->
+    <section id="view-tax" class="view">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">💰 Balanço & Impostos</h2>
+          <p class="page-sub">Controle de depósitos, fundo reserva e provisionamento de IR</p>
+        </div>
+      </div>
+
+      <!-- Cards de resumo -->
+      <div class="kpi-row" id="tax-kpi-row" style="margin-bottom:20px"></div>
+
+      <!-- Grid principal -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+
+        <!-- Coluna esquerda: depósitos -->
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+            <span class="card-title">📥 Depósitos na Corretora</span>
+            <button class="btn-primary" onclick="openDepositModal()" style="padding:6px 12px;font-size:.75rem">+ Novo</button>
+          </div>
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:12px">Valores em USD com conversão automática para BRL</div>
+          <div id="tax-deposits-list" style="max-height:340px;overflow-y:auto"></div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;font-size:.8rem">
+              <span style="color:var(--muted)">Total depositado (BRL)</span>
+              <span id="tax-total-dep-brl" style="font-weight:700;color:var(--text)">R$ 0,00</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-top:4px">
+              <span style="color:var(--muted)">Total depositado (USD)</span>
+              <span id="tax-total-dep-usd" style="font-weight:700;color:var(--text)">$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna direita: fundo + resultado líquido -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- Fundo Exness -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">🛡️ Fundo Reserva (Exness)</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-bottom:12px">Valor mantido fora da banca de trading (carteira de fundos)</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="font-size:.8rem;color:var(--muted);white-space:nowrap">USD $</span>
+              <input class="form-input" id="tax-fund-usd" type="number" step="0.01" min="0" placeholder="0.00"
+                style="flex:1;font-size:1rem;font-weight:700" oninput="updateFundPreview()">
+              <button class="btn-primary" onclick="saveFund()" style="padding:8px 14px;font-size:.8rem;white-space:nowrap">Salvar</button>
+            </div>
+            <div id="tax-fund-brl" style="margin-top:8px;font-size:.78rem;color:var(--muted)">Equivalente em BRL: —</div>
+          </div>
+
+          <!-- Resultado líquido -->
+          <div class="card" id="tax-result-card">
+            <div class="card-title" style="margin-bottom:12px">📊 Resultado Líquido</div>
+            <div style="font-size:.72rem;color:var(--muted);margin-bottom:12px">Saldo total na corretora (inc. Fundo) − Total depositado</div>
+            <div id="tax-result-content">
+              <div style="text-align:center;color:var(--muted);font-size:.8rem;padding:16px 0">
+                Configure o saldo atual da corretora nas <strong>Configurações</strong>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Provisionamento IR -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header">
+          <span class="card-title">🏛️ Provisionamento IR — Lei 14.754/2023</span>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted);margin-bottom:16px">
+          Ativos no exterior: IR incide no momento da remessa para o Brasil. Provisione agora em renda fixa para não ser pego sem caixa.
+        </div>
+        <div id="tax-ir-content">
+          <div style="text-align:center;color:var(--muted);font-size:.8rem;padding:16px 0">
+            Aguardando cálculo do resultado líquido…
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela alíquotas -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">📋 Tabela Progressiva — Lei 14.754/2023</div>
+        <table style="width:100%;border-collapse:collapse;font-size:.78rem">
+          <thead>
+            <tr style="background:var(--bg);text-align:left">
+              <th style="padding:8px 10px;border-bottom:1px solid var(--border)">Faixa de ganho (BRL)</th>
+              <th style="padding:8px 10px;border-bottom:1px solid var(--border)">Alíquota</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:7px 10px;border-bottom:1px solid var(--border)">Até R$ 5.000.000</td><td style="padding:7px 10px;border-bottom:1px solid var(--border);color:#4cd964;font-weight:700">15%</td></tr>
+            <tr><td style="padding:7px 10px;border-bottom:1px solid var(--border)">R$ 5M – R$ 10M</td><td style="padding:7px 10px;border-bottom:1px solid var(--border);color:#ffa502;font-weight:700">17,5%</td></tr>
+            <tr><td style="padding:7px 10px;border-bottom:1px solid var(--border)">R$ 10M – R$ 30M</td><td style="padding:7px 10px;border-bottom:1px solid var(--border);color:#ff6b35;font-weight:700">20%</td></tr>
+            <tr><td style="padding:7px 10px">Acima de R$ 30M</td><td style="padding:7px 10px;color:#ff3b30;font-weight:700">22,5%</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px;font-size:.7rem;color:var(--muted)">
+          ⚠️ A tabela é progressiva: cada faixa tributa apenas o valor que cai dentro dela, não o total.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Modal novo depósito -->
+    <div id="deposit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:none;align-items:center;justify-content:center">
+      <div style="background:var(--card);border-radius:16px;padding:24px;width:min(420px,92vw);border:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <span style="font-weight:700;font-size:.95rem">📥 Novo Depósito</span>
+          <button onclick="closeDepositModal()" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.2rem">✕</button>
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Data do depósito</label>
+          <input class="form-input" id="dep-date" type="date">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Valor em USD</label>
+          <input class="form-input" id="dep-usd" type="number" step="0.01" min="0" placeholder="Ex: 1000.00" oninput="fetchDepRate()">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">Taxa USD/BRL</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="form-input" id="dep-rate" type="number" step="0.0001" min="0" placeholder="Ex: 5.75" oninput="calcDepBRL()" style="flex:1">
+            <button onclick="fetchDepRate()" style="padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--muted);font-size:.75rem" title="Buscar cotação atual">🔄</button>
+          </div>
+          <div id="dep-rate-status" style="font-size:.7rem;color:var(--muted);margin-top:4px"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="form-label">Equivalente em BRL</label>
+          <div id="dep-brl-preview" style="font-size:1.1rem;font-weight:700;color:var(--accent);padding:10px;background:var(--bg);border-radius:8px;text-align:center">R$ —</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-primary" onclick="confirmDeposit()" style="flex:1;padding:12px">💾 Salvar Depósito</button>
+          <button onclick="closeDepositModal()" style="flex:1;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:pointer;color:var(--text);font-size:.85rem">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+
   </main><!-- /main -->
 </div><!-- /layout -->
 
@@ -1135,6 +1274,7 @@ tr.pending-row td{font-style:italic}
       <button onclick="goTo('assets',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">💎</span>Ativos</button>
       <button onclick="goTo('risk',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">⚖️</span>Risco</button>
       <button onclick="goTo('models',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">🗂️</span>Modelos</button>
+      <button onclick="goTo('tax',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">💰</span>Impostos</button>
       <button onclick="goTo('guide',null);closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">📖</span>Guia</button>
       <button onclick="openSettings();closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--text);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">⚙️</span>Config</button>
       <button onclick="closeMobMore()" style="background:var(--card);border:none;padding:16px 8px;cursor:pointer;color:var(--muted);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="font-size:1.2rem">✕</span>Fechar</button>
@@ -1307,7 +1447,10 @@ let S = {
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
   usdBrl: 5.80,
-  withdrawals: []
+  withdrawals: [],
+  deposits: [],
+  exnessFund: 0,
+  lastUsdBrl: null
 };
 
 let equityChartInst = null, pnlChartInst = null, riskChartInst = null;
@@ -1474,6 +1617,7 @@ function refresh(id){
   if(id==='withdrawals') renderWithdrawals();
   if(id==='models') renderModels();
   if(id==='guide') renderGuide();
+  if(id==='tax') renderTaxView();
 }
 
 /* ═══════════════════════════════════════════
@@ -3384,6 +3528,289 @@ loadState(); // carrega cache local imediatamente (sem esperar auth)
 renderGuide();
 // refreshDashboard, buildCalendar e renderModels serão chamados pelo onAuthStateChange
 // Se já tiver sessão ativa, o listener dispara automaticamente
+
+// ═══════════════════════════════════════════════════════════
+//  BALANÇO & IMPOSTOS — Lei 14.754/2023
+// ═══════════════════════════════════════════════════════════
+
+/* ---------- Cálculo IR progressivo ---------- */
+function calcIR(lucroReaisBRL){
+  // Tabela Lei 14.754/2023 progressiva
+  const faixas = [
+    { ate: 5_000_000,  aliq: 0.15  },
+    { ate: 10_000_000, aliq: 0.175 },
+    { ate: 30_000_000, aliq: 0.20  },
+    { ate: Infinity,   aliq: 0.225 },
+  ];
+  if(lucroReaisBRL <= 0) return { ir: 0, efetiva: 0 };
+  let ir = 0, anterior = 0;
+  for(const f of faixas){
+    const faixa = Math.min(lucroReaisBRL, f.ate) - anterior;
+    if(faixa <= 0) break;
+    ir += faixa * f.aliq;
+    anterior = f.ate;
+    if(lucroReaisBRL <= f.ate) break;
+  }
+  return { ir, efetiva: ir / lucroReaisBRL };
+}
+
+/* ---------- Cotação USD/BRL ---------- */
+async function fetchUsdBrl(){
+  try{
+    const r = await fetch('https://economia.awesomeapi.com.br/last/USD-BRL');
+    if(!r.ok) throw new Error('http '+r.status);
+    const j = await r.json();
+    return parseFloat(j.USDBRL.bid);
+  }catch(e){
+    console.warn('AwesomeAPI falhou, tentando fallback…', e);
+    try{
+      const r2 = await fetch('https://open.er-api.com/v6/latest/USD');
+      const j2 = await r2.json();
+      return j2.rates.BRL;
+    }catch(e2){ return null; }
+  }
+}
+
+/* ---------- Abrir/fechar modal depósito ---------- */
+function openDepositModal(){
+  const el = document.getElementById('deposit-modal');
+  el.style.display = 'flex';
+  // preencher data de hoje
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('dep-date').value = today;
+  document.getElementById('dep-usd').value = '';
+  document.getElementById('dep-rate').value = '';
+  document.getElementById('dep-brl-preview').textContent = 'R$ —';
+  document.getElementById('dep-rate-status').textContent = '';
+  // buscar cotação automaticamente
+  fetchDepRate();
+}
+function closeDepositModal(){
+  document.getElementById('deposit-modal').style.display = 'none';
+}
+
+let _depRateFetching = false;
+async function fetchDepRate(){
+  if(_depRateFetching) return;
+  _depRateFetching = true;
+  const statusEl = document.getElementById('dep-rate-status');
+  statusEl.textContent = '⏳ Buscando cotação…';
+  const rate = await fetchUsdBrl();
+  _depRateFetching = false;
+  if(rate){
+    document.getElementById('dep-rate').value = rate.toFixed(4);
+    statusEl.textContent = `✅ Cotação atual: R$ ${rate.toFixed(4)}/USD`;
+    calcDepBRL();
+  } else {
+    statusEl.textContent = '⚠️ Não foi possível buscar. Informe manualmente.';
+  }
+}
+
+function calcDepBRL(){
+  const usd  = parseFloat(document.getElementById('dep-usd').value) || 0;
+  const rate = parseFloat(document.getElementById('dep-rate').value) || 0;
+  const brl  = usd * rate;
+  const el = document.getElementById('dep-brl-preview');
+  el.textContent = brl > 0 ? 'R$ ' + brl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'R$ —';
+}
+
+function confirmDeposit(){
+  const date = document.getElementById('dep-date').value;
+  const usd  = parseFloat(document.getElementById('dep-usd').value);
+  const rate = parseFloat(document.getElementById('dep-rate').value);
+  if(!date){ showToast('⚠️ Informe a data','#ffa502'); return; }
+  if(!usd || usd <= 0){ showToast('⚠️ Informe o valor em USD','#ffa502'); return; }
+  if(!rate || rate <= 0){ showToast('⚠️ Informe a taxa USD/BRL','#ffa502'); return; }
+  if(!S.deposits) S.deposits = [];
+  S.deposits.push({ id: Date.now(), date, usdAmount: usd, brlRate: rate, brlAmount: parseFloat((usd*rate).toFixed(2)) });
+  persist();
+  closeDepositModal();
+  renderTaxView();
+  showToast('✅ Depósito registrado','#4cd964');
+}
+
+function removeDeposit(id){
+  if(!S.deposits) return;
+  S.deposits = S.deposits.filter(d => d.id !== id);
+  persist();
+  renderTaxView();
+}
+
+/* ---------- Fundo reserva ---------- */
+function updateFundPreview(){
+  const usd  = parseFloat(document.getElementById('tax-fund-usd').value) || 0;
+  const rate = S.lastUsdBrl || 5.75;
+  const brl  = usd * rate;
+  const el = document.getElementById('tax-fund-brl');
+  el.textContent = usd > 0
+    ? `Equivalente em BRL: R$ ${brl.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})} (cotação: ${rate.toFixed(4)})`
+    : 'Equivalente em BRL: —';
+}
+
+function saveFund(){
+  const usd = parseFloat(document.getElementById('tax-fund-usd').value) || 0;
+  S.exnessFund = usd;
+  persist();
+  renderTaxView();
+  showToast('✅ Fundo salvo','#4cd964');
+}
+
+/* ---------- Render principal ---------- */
+function fmtBRL(v){ return 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtUSD(v){ return '$ ' + v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+async function renderTaxView(){
+  // Garantir cotação USD/BRL em cache
+  if(!S.lastUsdBrl){
+    const r = await fetchUsdBrl();
+    if(r){ S.lastUsdBrl = r; persist(); }
+    else { S.lastUsdBrl = 5.75; }
+  }
+  const rate = S.lastUsdBrl;
+
+  // --- Depósitos ---
+  const deposits = S.deposits || [];
+  const totalDepBRL = deposits.reduce((s,d) => s + (d.brlAmount||0), 0);
+  const totalDepUSD = deposits.reduce((s,d) => s + (d.usdAmount||0), 0);
+
+  const listEl = document.getElementById('tax-deposits-list');
+  if(listEl){
+    if(deposits.length === 0){
+      listEl.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:.8rem;padding:24px 0">Nenhum depósito registrado ainda.</div>';
+    } else {
+      const rows = [...deposits].reverse().map(d => {
+        const dt = new Date(d.date + 'T12:00:00').toLocaleDateString('pt-BR');
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);gap:8px">
+          <div style="flex:1;min-width:0">
+            <div style="font-size:.78rem;font-weight:600">${fmtUSD(d.usdAmount)}</div>
+            <div style="font-size:.7rem;color:var(--muted)">${dt} · ${fmtBRL(d.brlAmount)} · @${d.brlRate.toFixed(4)}</div>
+          </div>
+          <button onclick="removeDeposit(${d.id})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:.85rem;padding:4px 6px" title="Remover">🗑️</button>
+        </div>`;
+      }).join('');
+      listEl.innerHTML = rows;
+    }
+    document.getElementById('tax-total-dep-brl').textContent = fmtBRL(totalDepBRL);
+    document.getElementById('tax-total-dep-usd').textContent = fmtUSD(totalDepUSD);
+  }
+
+  // --- Fundo ---
+  const fund = S.exnessFund || 0;
+  const fundEl = document.getElementById('tax-fund-usd');
+  if(fundEl && !fundEl._focused) fundEl.value = fund > 0 ? fund : '';
+  updateFundPreview();
+
+  // --- Saldo total Exness (da configuração existente) ---
+  // S.balance = saldo atual inserido pelo usuário no painel
+  const balance = parseFloat(S.balance) || 0; // USD
+  const fundBRL = fund * rate;
+  const balanceBRL = balance * rate;
+  const totalExnessBRL = balanceBRL + fundBRL; // saldo trading + fundo
+
+  // --- Resultado líquido ---
+  const resultBRL = totalExnessBRL - totalDepBRL;
+  const resultCard = document.getElementById('tax-result-content');
+  if(resultCard){
+    const isPositive = resultBRL >= 0;
+    const color = isPositive ? '#4cd964' : '#ff3b30';
+    resultCard.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px">
+        <span style="color:var(--muted)">Saldo corretora (BRL)</span>
+        <span style="font-weight:600">${fmtBRL(balanceBRL)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px">
+        <span style="color:var(--muted)">Fundo reserva (BRL)</span>
+        <span style="font-weight:600">${fmtBRL(fundBRL)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px">
+        <span style="color:var(--muted)">Total na corretora</span>
+        <span style="font-weight:600">${fmtBRL(totalExnessBRL)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px">
+        <span style="color:var(--muted)">Total depositado</span>
+        <span style="font-weight:600">− ${fmtBRL(totalDepBRL)}</span>
+      </div>
+      <div style="border-top:1px solid var(--border);margin:8px 0"></div>
+      <div style="display:flex;justify-content:space-between;font-size:.9rem">
+        <span style="font-weight:700">Resultado líquido</span>
+        <span style="font-weight:800;color:${color}">${isPositive ? '+' : ''}${fmtBRL(resultBRL)}</span>
+      </div>
+      <div style="font-size:.68rem;color:var(--muted);margin-top:6px">Cotação: 1 USD = R$ ${rate.toFixed(4)} · Saldo USD: ${fmtUSD(balance + fund)}</div>
+    `;
+  }
+
+  // --- IR progressivo ---
+  const irEl = document.getElementById('tax-ir-content');
+  if(irEl){
+    if(resultBRL <= 0){
+      irEl.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:.8rem;padding:16px 0">
+        ${balance === 0 ? 'Configure o saldo atual da corretora nas <strong>Configurações</strong>.' : '⚠️ Resultado líquido negativo — sem IR a provisionar.'}
+      </div>`;
+    } else {
+      const { ir, efetiva } = calcIR(resultBRL);
+      const liquido = resultBRL - ir;
+      const pct = (efetiva * 100).toFixed(2);
+      // faixas detalhadas
+      const faixas = [
+        { label: 'Até R$ 5M', aliq: '15%', base: Math.min(resultBRL, 5_000_000), rate2: 0.15 },
+        { label: 'R$ 5M–10M', aliq: '17,5%', base: Math.max(0, Math.min(resultBRL, 10_000_000) - 5_000_000), rate2: 0.175 },
+        { label: 'R$ 10M–30M', aliq: '20%', base: Math.max(0, Math.min(resultBRL, 30_000_000) - 10_000_000), rate2: 0.20 },
+        { label: 'Acima R$ 30M', aliq: '22,5%', base: Math.max(0, resultBRL - 30_000_000), rate2: 0.225 },
+      ].filter(f => f.base > 0);
+
+      const faixaRows = faixas.map(f => `
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;padding:4px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--muted)">${f.label} (${f.aliq})</span>
+          <span>${fmtBRL(f.base * f.rate2)}</span>
+        </div>`).join('');
+
+      irEl.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+          <div style="text-align:center;padding:12px;background:var(--bg);border-radius:10px">
+            <div style="font-size:.7rem;color:var(--muted);margin-bottom:4px">Ganho tributável</div>
+            <div style="font-size:.88rem;font-weight:700;color:#ffa502">${fmtBRL(resultBRL)}</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--bg);border-radius:10px">
+            <div style="font-size:.7rem;color:var(--muted);margin-bottom:4px">IR estimado</div>
+            <div style="font-size:.88rem;font-weight:700;color:#ff3b30">${fmtBRL(ir)}</div>
+            <div style="font-size:.65rem;color:var(--muted)">ef. ${pct}%</div>
+          </div>
+          <div style="text-align:center;padding:12px;background:var(--bg);border-radius:10px">
+            <div style="font-size:.7rem;color:var(--muted);margin-bottom:4px">Líquido pós-IR</div>
+            <div style="font-size:.88rem;font-weight:700;color:#4cd964">${fmtBRL(liquido)}</div>
+          </div>
+        </div>
+        <div style="margin-bottom:12px">${faixaRows}</div>
+        <div style="background:linear-gradient(135deg,rgba(76,217,100,.08),rgba(76,217,100,.03));border:1px solid rgba(76,217,100,.25);border-radius:10px;padding:12px;font-size:.8rem">
+          <div style="font-weight:700;margin-bottom:6px">💡 Sugestão de provisionamento</div>
+          <div style="color:var(--muted)">Separe <strong style="color:#4cd964">${fmtBRL(ir)}</strong> em renda fixa agora (CDB, Tesouro Direto) para que o valor esteja disponível quando você realizar a remessa. Alíquota efetiva: <strong>${pct}%</strong>.</div>
+        </div>
+      `;
+    }
+  }
+
+  // --- KPIs topo ---
+  const kpiRow = document.getElementById('tax-kpi-row');
+  if(kpiRow){
+    const { ir } = resultBRL > 0 ? calcIR(resultBRL) : { ir: 0 };
+    const kpis = [
+      { label: 'Total Depositado', value: fmtBRL(totalDepBRL), sub: fmtUSD(totalDepUSD), color: 'var(--accent)' },
+      { label: 'Saldo Exness (total)', value: fmtBRL(totalExnessBRL), sub: fmtUSD(balance + fund), color: '#4cd964' },
+      { label: 'Resultado Líquido', value: fmtBRL(resultBRL), sub: resultBRL >= 0 ? '↑ Lucro' : '↓ Prejuízo', color: resultBRL >= 0 ? '#4cd964' : '#ff3b30' },
+      { label: 'IR Estimado (Lei 14.754)', value: fmtBRL(ir), sub: ir > 0 ? 'Provisionar em Renda Fixa' : '—', color: '#ff6b35' },
+    ];
+    kpiRow.innerHTML = kpis.map(k => `
+      <div class="kpi-card">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value" style="color:${k.color}">${k.value}</div>
+        <div class="kpi-sub">${k.sub}</div>
+      </div>`).join('');
+  }
+}
+
+// Inicializar view ao navegar
+const _origGoTo = typeof goTo === 'function' ? goTo : null;
+
 </script>
 </body>
 </html>
