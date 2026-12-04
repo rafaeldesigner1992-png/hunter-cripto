@@ -651,11 +651,12 @@ tr.pending-row td{font-style:italic}
       <div class="card">
         <div class="card-hdr">
           <div class="card-title">📋 Histórico de Operações</div>
-          <div style="display:flex;gap:7px">
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
             <button class="btn-sm" onclick="document.getElementById('pdfFileInput').click()">📄 Importar PDF Exness</button>
             <input type="file" id="pdfFileInput" accept=".pdf" onchange="importPDF(event)" style="display:none">
             <button class="btn-sm" onclick="document.getElementById('csvFileInput').click()">📂 Importar CSV</button>
             <input type="file" id="csvFileInput" accept=".csv" onchange="importCSV(event)" style="display:none">
+            <button class="btn-sm" id="btn-gen-candles" onclick="generateAllCandles()" title="Busca candles M1 de todos os trades confirmados que ainda não têm gráfico" style="border-color:rgba(0,200,150,.4);color:var(--accent)">📊 Gerar Candles</button>
           </div>
         </div>
         <!-- Upload zone -->
@@ -1774,7 +1775,9 @@ function renderTrades(){
     const statusBadge=isPending?`<span class="badge badge-pending" style="margin-left:4px;font-size:.55rem">⏳ PARCIAL</span>`:'';
     const partialInfo=isPending&&t.partials>1?`<div style="color:var(--yellow);font-size:.6rem;margin-top:2px">${t.partials} parciais</div>`:'';
     const deleteBtn=isPending?`<button onclick="deletePendingTrade('${posIdSafe}')" title="Excluir parcial" style="background:none;border:1px solid rgba(255,71,87,.3);color:var(--red);border-radius:4px;padding:2px 6px;font-size:.65rem;cursor:pointer;margin-left:6px;opacity:.7" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.7">✕</button>`:'';
-    const chartBtn=!isPending?`<button class="chart-btn" onclick="openCandleChart('${posIdSafe}')" title="Ver gráfico de candles">📊</button>`:'';
+    const hasCandle = !isPending && t.candles?.['1min'];
+    const chartBtn=!isPending?`<button class="chart-btn" onclick="openCandleChart('${posIdSafe}')" title="${hasCandle?'Ver gráfico (candle salvo)':'Buscar gráfico de candles'}" style="${hasCandle?'opacity:1;border-color:rgba(0,200,150,.7)':''}">${hasCandle?'✅':'📊'}</button>`:'';
+
     return `<tr class="${isPending?'pending-row':''}">
     <td style="font-family:var(--mono);font-size:.65rem;color:var(--muted)">${t.posId||'—'}${statusBadge}${deleteBtn}${chartBtn}</td>
     <td style="font-size:.7rem"><div>${dateStr}</div><div style="color:var(--muted);font-size:.65rem">${timeStr}</div>${partialInfo}</td>
@@ -2745,8 +2748,19 @@ async function loadCandleData(interval){
   if(!trade) return;
 
   const cacheKey = `${trade.posId}_${interval}`;
+
+  // 1) Cache de sessão (mais rápido)
   if(_candleState.cache[cacheKey]){
     renderCandleChart(_candleState.cache[cacheKey], interval);
+    return;
+  }
+
+  // 2) Cache persistente no trade (localStorage via S)
+  const intervalKey = interval==='1min'?'1min':interval==='5min'?'5min':'1h';
+  const persisted = getCandleFromTrade(trade.posId, intervalKey);
+  if(persisted){
+    _candleState.cache[cacheKey] = persisted; // promove para sessão
+    renderCandleChart(persisted, interval);
     return;
   }
 
@@ -2816,8 +2830,12 @@ async function loadCandleData(interval){
       c: parseFloat(v.close)
     })).reverse(); // A API retorna do mais novo para o mais antigo
 
-    _candleState.cache[cacheKey] = { candles, openTime: tradeDate.getTime(), closeTime: closeTime.getTime(), trade };
-    renderCandleChart(_candleState.cache[cacheKey], interval);
+    const data = { candles, openTime: tradeDate.getTime(), closeTime: closeTime.getTime(), trade };
+    _candleState.cache[cacheKey] = data;
+    // Salvar no cache persistente (localStorage)
+    const intervalKey = interval==='1min'?'1min':interval==='5min'?'5min':'1h';
+    saveCandleToTrade(trade.posId, intervalKey, data);
+    renderCandleChart(data, interval);
 
   } catch(err){
     setCandleStatus(`❌ Erro de rede: ${err.message}`, true);
@@ -2934,6 +2952,105 @@ function renderCandleChart(data, interval){
     },
     plugins:[markerPlugin]
   });
+}
+
+/* ═══════════════════════════════════════════
+   CACHE PERSISTENTE — salva candles no trade
+   ═══════════════════════════════════════════ */
+function saveCandleToTrade(posId, interval, candles){
+  const trade = S.trades.find(t=>t.posId===posId);
+  if(!trade) return;
+  if(!trade.candles) trade.candles = {};
+  trade.candles[interval] = candles;
+  persist();
+}
+
+function getCandleFromTrade(posId, interval){
+  const trade = S.trades.find(t=>t.posId===posId);
+  return trade?.candles?.[interval] || null;
+}
+
+/* ═══════════════════════════════════════════
+   GERAR CANDLES EM LOTE
+   ═══════════════════════════════════════════ */
+async function generateAllCandles(){
+  const apiKey = S.tdApiKey||'';
+  if(!apiKey || apiKey==='demo'){
+    showToast('⚠️ Configure sua chave Twelve Data em Configurações','#ffa502');
+    openSettings();
+    return;
+  }
+
+  const confirmed = S.trades.filter(t=>t.status!=='pending');
+  const pending = confirmed.filter(t=>!t.candles?.['1min']);
+
+  if(!pending.length){
+    showToast('✅ Todos os trades já têm candles M1!','#00c896');
+    return;
+  }
+
+  const btn = document.getElementById('btn-gen-candles');
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Gerando…'; }
+
+  let ok=0, fail=0, skip=0;
+  skip = confirmed.length - pending.length;
+
+  showToast(`📊 Gerando candles para ${pending.length} trades…`,'#0085ff');
+
+  for(let i=0; i<pending.length; i++){
+    const trade = pending[i];
+    if(btn) btn.textContent=`⏳ ${i+1}/${pending.length}`;
+
+    try{
+      const symbol = getTDSymbol(trade.symbol);
+      const tradeDate = new Date(trade.date);
+      const startDt = new Date(tradeDate.getTime() - 15*60*1000);
+      const endDt   = new Date(tradeDate.getTime() + 15*60*1000);
+      const closeTime = trade.closeTime ? new Date(trade.closeTime) : tradeDate;
+      const endFinal = closeTime > endDt ? new Date(closeTime.getTime() + 10*60*1000) : endDt;
+
+      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1min&start_date=${encodeURIComponent(toISO(startDt))}&end_date=${encodeURIComponent(toISO(endFinal))}&outputsize=30&apikey=${apiKey}&format=JSON`;
+
+      const resp = await fetch(url);
+      const json = await resp.json();
+
+      if(json.status==='error' || json.code){
+        fail++;
+        // Se for quota, para imediatamente
+        if((json.message||'').includes('quota')||(json.message||'').includes('limit')){
+          showToast(`⚠️ Limite diário atingido! ${ok} gerados, ${fail} falharam.`,'#ffa502');
+          break;
+        }
+      } else if(json.values?.length){
+        const candles = json.values.map(v=>({
+          x: new Date(v.datetime).getTime(),
+          o: parseFloat(v.open),
+          h: parseFloat(v.high),
+          l: parseFloat(v.low),
+          c: parseFloat(v.close)
+        })).reverse();
+        saveCandleToTrade(trade.posId, '1min', {
+          candles,
+          openTime: tradeDate.getTime(),
+          closeTime: closeTime.getTime(),
+          trade: { openPrice:trade.openPrice, closePrice:trade.closePrice, pnl:trade.pnl, symbol:trade.symbol }
+        });
+        ok++;
+      } else {
+        fail++;
+      }
+    } catch(e){
+      fail++;
+    }
+
+    // Rate limit: 8 req/min → ~7.5s entre cada um para garantir
+    if(i < pending.length-1) await new Promise(r=>setTimeout(r,8000));
+  }
+
+  if(btn){ btn.disabled=false; btn.textContent='📊 Gerar Candles'; }
+
+  renderTrades(); // atualiza os ícones
+  showToast(`✅ Candles: ${ok} gerados · ${skip} já existiam · ${fail} falharam`,'#00c896');
 }
 
 /* ─── API KEY FIELD (dentro das configurações) ─── */
