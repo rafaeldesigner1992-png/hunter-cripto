@@ -169,7 +169,7 @@ tr.pending-row td{font-style:italic}
 .candle-tabs{display:flex;gap:6px;padding:12px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
 .ctab{padding:6px 16px;border-radius:6px;font-size:.72rem;font-weight:700;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--muted);transition:all .2s}
 .ctab.active{background:var(--accent);border-color:var(--accent);color:#000}
-.candle-info{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.candle-info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
 .ci-box{background:var(--bg3);border-radius:8px;padding:8px 12px}
 .ci-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
 .ci-val{font-size:.85rem;font-weight:800;font-family:var(--mono);margin-top:2px}
@@ -3007,29 +3007,41 @@ async function loadCandleData(interval){
 
 /* ── Yahoo Finance para índices (US30=DJI, JP225=N225, etc.) ── */
 // Lista de CORS proxies com fallback automático
+// Tentativa direta primeiro (sem proxy), depois proxies em cascata
 const CORS_PROXIES = [
+  url => url, // tentativa direta — funciona se o servidor aceitar CORS
+  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
   url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-  url => `https://thingproxy.freeboard.io/fetch/${url}`,
+  url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
   url => `https://proxy.cors.sh/${url}`,
 ];
 
 async function fetchWithCorsProxy(targetUrl, attempt=0){
-  if(attempt >= CORS_PROXIES.length) throw new Error('Todos os proxies falharam (403/network)');
+  if(attempt >= CORS_PROXIES.length) throw new Error('Todos os proxies falharam');
   const proxyUrl = CORS_PROXIES[attempt](targetUrl);
   try{
-    const resp = await fetch(proxyUrl, {headers:{'x-requested-with':'XMLHttpRequest'}});
-    if(resp.status === 403 || resp.status === 407 || resp.status === 429){
+    const headers = attempt === 0 ? {} : {'x-requested-with':'XMLHttpRequest'};
+    const controller = new AbortController();
+    const timeoutId = setTimeout(()=>controller.abort(), 8000); // 8s timeout por tentativa
+    let resp;
+    try{
+      resp = await fetch(proxyUrl, {headers, signal: controller.signal});
+    } finally {
+      clearTimeout(timeoutId);
+    }
+    if(resp.status === 403 || resp.status === 407 || resp.status === 429 || resp.status === 0){
       console.warn(`Proxy ${attempt} retornou ${resp.status}, tentando próximo…`);
       return fetchWithCorsProxy(targetUrl, attempt+1);
     }
     if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
     return resp;
   }catch(err){
+    const msg = err?.message||String(err);
+    console.warn(`Proxy ${attempt} falhou (${msg}), tentando próximo…`);
     if(attempt < CORS_PROXIES.length-1){
-      console.warn(`Proxy ${attempt} falhou (${err.message}), tentando próximo…`);
       return fetchWithCorsProxy(targetUrl, attempt+1);
     }
-    throw err;
+    throw new Error(`Sem conexão com o servidor de dados (${msg})`);
   }
 }
 
