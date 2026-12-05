@@ -581,6 +581,10 @@ tr.pending-row td{font-style:italic}
     <a onclick="goTo('pulse',this)">📡 Market Pulse</a>
     <a onclick="goTo('smc',this)">📚 Curso SMC</a>
           <a onclick="goTo('simulator',this)">🎮 Simulador</a>
+    <a onclick="goTo('checklist',this)">✅ Checklist</a>
+    <a onclick="goTo('desafios',this)">🏆 Desafios</a>
+    <a onclick="goTo('insights',this)">📊 Insights</a>
+    <a onclick="goTo('mentor',this)">🎓 Mentor</a>
     <a onclick="goTo('indices',this)">📊 Índices</a>
     <a onclick="goTo('guide',this)">🗺️ Guia</a>
     <a href="hunter.html" target="_self" style="border-color:rgba(0,133,255,.3);color:var(--accent2)">⚡ Hunter Cripto</a>
@@ -625,6 +629,22 @@ tr.pending-row td{font-style:italic}
     <div class="nav-label">Aprendizado</div>
     <div class="nav-item" onclick="goTo('smc',this)">
       <span class="nav-icon">📚</span>Curso SMC
+    </div>
+    <div class="nav-item" onclick="goTo('simulator',this)">
+      <span class="nav-icon">🎮</span>Simulador SMC
+    </div>
+    <div class="nav-label">TradMetrics</div>
+    <div class="nav-item" onclick="goTo('checklist',this)">
+      <span class="nav-icon">✅</span>Checklist Diário
+    </div>
+    <div class="nav-item" onclick="goTo('desafios',this)">
+      <span class="nav-icon">🏆</span>Desafios
+    </div>
+    <div class="nav-item" onclick="goTo('insights',this)">
+      <span class="nav-icon">📊</span>Insights
+    </div>
+    <div class="nav-item" onclick="goTo('mentor',this)">
+      <span class="nav-icon">🎓</span>Modo Mentor
     </div>
     <div class="nav-item" onclick="goTo('indices',this)">
       <span class="nav-icon">📊</span>Estratégia Índices
@@ -2335,6 +2355,119 @@ tr.pending-row td{font-style:italic}
     </section><!-- /view-simulator -->
 
 
+
+    <!-- ══════════════════════════════════════════════
+         VIEW: CHECKLIST DIÁRIO
+    ═══════════════════════════════════════════════ -->
+    <section id="view-checklist" class="view">
+      <div style="max-width:720px;margin:0 auto;padding:0 0 32px">
+        <h2 style="font-size:1.3rem;margin-bottom:4px">✅ Checklist Diário</h2>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:24px">Pré-trade — complete antes de abrir qualquer operação</p>
+
+        <!-- Score do dia -->
+        <div id="cl-score-card" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;gap:20px">
+          <div style="text-align:center;min-width:72px">
+            <div id="cl-score-num" style="font-size:2.4rem;font-weight:800;color:var(--accent);line-height:1">0</div>
+            <div style="font-size:.75rem;color:var(--muted)">de 6 pontos</div>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:.85rem;font-weight:600" id="cl-score-label">Sem checklist</span>
+              <span style="font-size:.8rem;color:var(--muted)" id="cl-score-date"></span>
+            </div>
+            <div style="height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden">
+              <div id="cl-score-bar" style="height:100%;background:var(--accent);border-radius:4px;width:0%;transition:width .4s ease"></div>
+            </div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:6px" id="cl-streak-txt">Faça o checklist hoje para começar sua sequência 🔥</div>
+          </div>
+        </div>
+
+        <!-- Itens do checklist -->
+        <div id="cl-items" style="display:flex;flex-direction:column;gap:10px"></div>
+
+        <!-- Botão salvar -->
+        <button onclick="clSave()" style="margin-top:20px;width:100%;padding:14px;background:var(--accent);border:none;border-radius:var(--radius);color:#000;font-weight:700;font-size:.95rem;cursor:pointer;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          Salvar Checklist de Hoje
+        </button>
+
+        <!-- Histórico heatmap -->
+        <div style="margin-top:28px">
+          <h3 style="font-size:.95rem;margin-bottom:14px;color:var(--muted)">Histórico — últimas 4 semanas</h3>
+          <div id="cl-heatmap" style="display:grid;grid-template-columns:repeat(28,1fr);gap:3px"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.72rem;color:var(--muted)">
+            <span>Menos</span>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(255,255,255,.07)"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(0,200,150,.25)"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:rgba(0,200,150,.5)"></div>
+            <div style="width:12px;height:12px;border-radius:2px;background:var(--accent)"></div>
+            <span>Mais</span>
+          </div>
+        </div>
+      </div>
+    </section><!-- /view-checklist -->
+
+    <!-- ══════════════════════════════════════════════
+         VIEW: DESAFIOS
+    ═══════════════════════════════════════════════ -->
+    <section id="view-desafios" class="view">
+      <div style="max-width:720px;margin:0 auto;padding:0 0 32px">
+        <h2 style="font-size:1.3rem;margin-bottom:4px">🏆 Desafios</h2>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:24px">Metas gamificadas calculadas automaticamente do seu diário</p>
+        <div id="desafios-list" style="display:flex;flex-direction:column;gap:14px"></div>
+      </div>
+    </section><!-- /view-desafios -->
+
+    <!-- ══════════════════════════════════════════════
+         VIEW: INSIGHTS
+    ═══════════════════════════════════════════════ -->
+    <section id="view-insights" class="view">
+      <div style="max-width:900px;margin:0 auto;padding:0 0 32px">
+        <h2 style="font-size:1.3rem;margin-bottom:4px">📊 Insights de Performance</h2>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:24px">Análise automática das suas operações por sessão, dia e direção</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:24px">
+          <!-- Por sessão -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+            <h3 style="font-size:.9rem;margin-bottom:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Por Sessão</h3>
+            <div id="ins-session"></div>
+          </div>
+          <!-- Por dia da semana -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+            <h3 style="font-size:.9rem;margin-bottom:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Por Dia da Semana</h3>
+            <div id="ins-weekday"></div>
+          </div>
+          <!-- Por direção -->
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+            <h3 style="font-size:.9rem;margin-bottom:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">BUY vs SELL</h3>
+            <div id="ins-direction"></div>
+          </div>
+        </div>
+
+        <!-- Trad Score radar -->
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+          <h3 style="font-size:1rem;margin-bottom:6px">Trad Score</h3>
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:20px">Pontuação composta de performance — 0 a 100</p>
+          <div style="display:flex;align-items:center;gap:32px;flex-wrap:wrap">
+            <svg id="trad-score-svg" viewBox="0 0 200 200" width="200" height="200"></svg>
+            <div id="trad-score-metrics" style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:200px"></div>
+          </div>
+        </div>
+      </div>
+    </section><!-- /view-insights -->
+
+    <!-- ══════════════════════════════════════════════
+         VIEW: TRAD SCORE / MENTOR
+    ═══════════════════════════════════════════════ -->
+    <section id="view-mentor" class="view">
+      <div style="max-width:720px;margin:0 auto;padding:0 0 32px">
+        <h2 style="font-size:1.3rem;margin-bottom:4px">🎓 Modo Mentor</h2>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:24px">Relatório de performance para revisão — compartilhe com seu mentor ou imprima</p>
+        <div id="mentor-report" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px"></div>
+        <button onclick="window.print()" style="margin-top:16px;padding:12px 24px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);color:var(--muted);cursor:pointer;font-size:.85rem">🖨️ Imprimir Relatório</button>
+      </div>
+    </section><!-- /view-mentor -->
+
+
   </main><!-- /main -->
 </div><!-- /layout -->
 
@@ -2711,6 +2844,10 @@ function refresh(id){
   if(id==='tax') renderTaxView();
   if(id==='pulse') refreshSMCAnalysis();
   if(id==='simulator') simInit();
+  if(id==='checklist') clInit();
+  if(id==='desafios') desafiosInit();
+  if(id==='insights') insightsInit();
+  if(id==='mentor') mentorInit();
 }
 
 /* ═══════════════════════════════════════════
@@ -6457,6 +6594,619 @@ if(document.readyState==='complete'){
 }
 
 })();
+
+</script>
+
+<script>
+// TradMetrics Engine v1.0
+// ═══════════════════════════════════════════════════════════════════
+//  TRADMETRICS FEATURES ENGINE  — hunter-cripto v2
+// ═══════════════════════════════════════════════════════════════════
+
+// ── helpers storage ──────────────────────────────────────────────
+function tmGet(k){try{return JSON.parse(localStorage.getItem('tm_'+k))||null}catch(e){return null}}
+function tmSet(k,v){try{localStorage.setItem('tm_'+k,JSON.stringify(v))}catch(e){}}
+
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  1. CHECKLIST DIÁRIO
+// ═══════════════════════════════════════════════════════════════════
+const CL_ITEMS = [
+  {id:'economic', icon:'📅', label:'Calendário econômico verificado', desc:'Sem notícias de alto impacto no horário planejado'},
+  {id:'session',  icon:'🕐', label:'Sessão definida',                 desc:'London / New York / Asia — sabe qual vai operar'},
+  {id:'risk',     icon:'🛡️', label:'Risco ≤ 1% por operação',         desc:'Calculou o tamanho do lote antes de entrar'},
+  {id:'sltp',     icon:'🎯', label:'Stop e alvo definidos antes de entrar', desc:'R:R mínimo 1:3 confirmado no gráfico'},
+  {id:'revenge',  icon:'🧘', label:'Sem revenge trade',               desc:'Não está operando para recuperar perda anterior'},
+  {id:'print',    icon:'📸', label:'Print + motivo anotados',         desc:'Registrou o setup antes da entrada'},
+];
+
+function clInit(){
+  const today = todayStr();
+  const saved = tmGet('cl_history') || {};
+  const todayData = saved[today] || {};
+
+  // Render items
+  const container = document.getElementById('cl-items');
+  if(!container) return;
+  container.innerHTML = '';
+  CL_ITEMS.forEach(item=>{
+    const checked = todayData[item.id] || false;
+    const div = document.createElement('div');
+    div.style.cssText='background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .2s';
+    div.onclick=()=>{
+      const cb=div.querySelector('input');
+      cb.checked=!cb.checked;
+      div.style.borderColor=cb.checked?'var(--accent)':'var(--border)';
+      clUpdateScore();
+    };
+    if(checked) div.style.borderColor='var(--accent)';
+    div.innerHTML=`
+      <input type="checkbox" id="cl_${item.id}" ${checked?'checked':''} style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0" onclick="event.stopPropagation()">
+      <div style="font-size:1.3rem;flex-shrink:0">${item.icon}</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:.9rem">${item.label}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:2px">${item.desc}</div>
+      </div>`;
+    // Fix checkbox click
+    div.querySelector('input').addEventListener('change',function(e){
+      e.stopPropagation();
+      div.style.borderColor=this.checked?'var(--accent)':'var(--border)';
+      clUpdateScore();
+    });
+    container.appendChild(div);
+  });
+
+  clUpdateScore();
+  clRenderHeatmap();
+
+  // Date label
+  const dateEl=document.getElementById('cl-score-date');
+  if(dateEl) dateEl.textContent = new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+}
+
+function clUpdateScore(){
+  let score=0;
+  CL_ITEMS.forEach(item=>{
+    const cb=document.getElementById('cl_'+item.id);
+    if(cb&&cb.checked) score++;
+  });
+  const numEl=document.getElementById('cl-score-num');
+  const barEl=document.getElementById('cl-score-bar');
+  const labelEl=document.getElementById('cl-score-label');
+  if(numEl) numEl.textContent=score;
+  if(barEl) barEl.style.width=(score/6*100)+'%';
+  const labels=['Sem checklist','Iniciando...','Quase lá...','Metade caminho','Bom progresso!','Quase completo!','✅ Pronto para operar!'];
+  if(labelEl) labelEl.textContent=labels[score]||'';
+  if(barEl){
+    if(score===6) barEl.style.background='var(--accent)';
+    else if(score>=4) barEl.style.background='var(--yellow)';
+    else if(score>=2) barEl.style.background='rgba(255,165,0,.7)';
+    else barEl.style.background='var(--red)';
+  }
+}
+
+function clSave(){
+  const today=todayStr();
+  const saved=tmGet('cl_history')||{};
+  const data={};
+  let score=0;
+  CL_ITEMS.forEach(item=>{
+    const cb=document.getElementById('cl_'+item.id);
+    if(cb&&cb.checked){data[item.id]=true;score++;}
+  });
+  data._score=score;
+  data._ts=Date.now();
+  saved[today]=data;
+  tmSet('cl_history',saved);
+
+  // Update streak
+  clUpdateStreak(saved);
+  clRenderHeatmap();
+
+  // Feedback visual
+  const btn=document.querySelector('#view-checklist button[onclick="clSave()"]');
+  if(btn){
+    const orig=btn.textContent;
+    btn.textContent='✅ Salvo!';
+    btn.style.background='#1a3d2e';
+    setTimeout(()=>{btn.textContent=orig;btn.style.background='var(--accent)';},2000);
+  }
+}
+
+function clUpdateStreak(history){
+  const today=new Date();
+  let streak=0;
+  for(let i=0;i<365;i++){
+    const d=new Date(today);
+    d.setDate(d.getDate()-i);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(history[key]&&history[key]._score>0) streak++;
+    else if(i>0) break;
+  }
+  const el=document.getElementById('cl-streak-txt');
+  if(el){
+    if(streak===0) el.textContent='Faça o checklist hoje para começar sua sequência 🔥';
+    else if(streak===1) el.textContent='🔥 1 dia de sequência — continue amanhã!';
+    else el.textContent=`🔥 ${streak} dias seguidos com checklist! Incrível!`;
+  }
+}
+
+function clRenderHeatmap(){
+  const hm=document.getElementById('cl-heatmap');
+  if(!hm) return;
+  const history=tmGet('cl_history')||{};
+  hm.innerHTML='';
+  for(let i=27;i>=0;i--){
+    const d=new Date();
+    d.setDate(d.getDate()-i);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const entry=history[key];
+    const score=entry?entry._score||0:0;
+    let bg='rgba(255,255,255,.07)';
+    if(score>=6) bg='var(--accent)';
+    else if(score>=4) bg='rgba(0,200,150,.5)';
+    else if(score>=2) bg='rgba(0,200,150,.25)';
+    const cell=document.createElement('div');
+    cell.title=key+': '+score+'/6';
+    cell.style.cssText=`height:14px;border-radius:2px;background:${bg};cursor:default`;
+    hm.appendChild(cell);
+  }
+}
+
+window.clInit=clInit;
+window.clSave=clSave;
+window.clUpdateScore=clUpdateScore;
+
+// ═══════════════════════════════════════════════════════════════════
+//  2. DESAFIOS
+// ═══════════════════════════════════════════════════════════════════
+const DESAFIOS_DEF=[
+  {
+    id:'checklist7',
+    icon:'📋',
+    title:'7 dias de checklist completo',
+    desc:'Complete o checklist 6/6 por 7 dias consecutivos',
+    total:7,
+    color:'var(--accent)',
+    calc:(trades,clHistory)=>{
+      let count=0;
+      const today=new Date();
+      for(let i=0;i<30;i++){
+        const d=new Date(today);d.setDate(d.getDate()-i);
+        const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        if(clHistory[k]&&clHistory[k]._score===6)count++;
+        else break;
+      }
+      return count;
+    }
+  },
+  {
+    id:'stop15',
+    icon:'🛡️',
+    title:'Disciplina de stop — 15 trades',
+    desc:'15 operações seguidas sem mover o stop loss após entrada',
+    total:15,
+    color:'var(--accent2)',
+    calc:(trades)=>{
+      // Conta trades marcados com stop respeitado
+      return Math.min(trades.filter(t=>t.stopRespected!==false).length,15);
+    }
+  },
+  {
+    id:'diary20',
+    icon:'📔',
+    title:'Diário em dia — 20 dias',
+    desc:'20 dias com pelo menos uma operação registrada',
+    total:20,
+    calc:(trades)=>{
+      const days=new Set(trades.map(t=>(t.date||'').substring(0,10)));
+      return Math.min(days.size,20);
+    }
+  },
+  {
+    id:'green3',
+    icon:'📈',
+    title:'3 semanas verdes',
+    desc:'3 semanas consecutivas com saldo positivo',
+    total:3,
+    color:'var(--accent)',
+    calc:(trades)=>{
+      // Agrupa por semana e verifica P&L
+      const weeks={};
+      trades.forEach(t=>{
+        if(!t.date) return;
+        const d=new Date(t.date);
+        const week=`${d.getFullYear()}-W${Math.ceil((d.getDate()+new Date(d.getFullYear(),d.getMonth(),1).getDay())/7)}`;
+        if(!weeks[week]) weeks[week]=0;
+        weeks[week]+=(parseFloat(t.pnl)||0);
+      });
+      const vals=Object.values(weeks).reverse();
+      let count=0;
+      for(const v of vals){if(v>0)count++;else break;}
+      return Math.min(count,3);
+    }
+  },
+  {
+    id:'edge30',
+    icon:'⚡',
+    title:'Edge comprovado — Profit Factor > 1.5',
+    desc:'Manter profit factor acima de 1.5 por 30 trades',
+    total:30,
+    color:'var(--yellow)',
+    calc:(trades)=>{
+      if(trades.length<5) return 0;
+      const last=trades.slice(-30);
+      const wins=last.filter(t=>parseFloat(t.pnl||0)>0).reduce((s,t)=>s+parseFloat(t.pnl),0);
+      const losses=Math.abs(last.filter(t=>parseFloat(t.pnl||0)<0).reduce((s,t)=>s+parseFloat(t.pnl),0));
+      const pf=losses>0?wins/losses:wins>0?99:0;
+      if(pf>1.5) return last.length;
+      return 0;
+    }
+  }
+];
+
+function desafiosInit(){
+  const container=document.getElementById('desafios-list');
+  if(!container) return;
+  const trades=tmGet('trades')||[];
+  const clHistory=tmGet('cl_history')||{};
+
+  container.innerHTML='';
+  DESAFIOS_DEF.forEach(def=>{
+    const prog=def.calc(trades,clHistory);
+    const pct=Math.min(prog/def.total*100,100);
+    const done=prog>=def.total;
+    const color=def.color||'var(--accent)';
+
+    const card=document.createElement('div');
+    card.style.cssText=`background:var(--card);border:1px solid ${done?color:'var(--border)'};border-radius:var(--radius);padding:20px 22px;transition:border-color .2s`;
+    card.innerHTML=`
+      <div style="display:flex;align-items:flex-start;gap:14px">
+        <div style="font-size:1.6rem;flex-shrink:0">${def.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <div style="font-weight:700;font-size:.95rem">${def.title}</div>
+            ${done?`<span style="background:${color};color:#000;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px">COMPLETO ✓</span>`:''}
+          </div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:12px">${def.desc}</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden">
+              <div style="height:100%;background:${color};border-radius:3px;width:${pct}%;transition:width .5s ease"></div>
+            </div>
+            <div style="font-size:.8rem;font-weight:700;color:${color};min-width:50px;text-align:right">${prog}/${def.total}</div>
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+window.desafiosInit=desafiosInit;
+
+// ═══════════════════════════════════════════════════════════════════
+//  3. INSIGHTS DE PERFORMANCE
+// ═══════════════════════════════════════════════════════════════════
+function insightsInit(){
+  const trades=tmGet('trades')||[];
+
+  renderInsSession(trades);
+  renderInsWeekday(trades);
+  renderInsDirection(trades);
+  renderTradScore(trades);
+}
+
+function insBarRow(label,wins,total,pnl){
+  const wr=total>0?Math.round(wins/total*100):0;
+  const pnlStr=(pnl>=0?'+':'')+pnl.toFixed(2);
+  const color=pnl>=0?'var(--accent)':'var(--red)';
+  return `<div style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px">
+      <span style="font-weight:600">${label}</span>
+      <span style="color:${color};font-weight:700">${pnlStr}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden">
+        <div style="height:100%;background:${color};border-radius:3px;width:${wr}%"></div>
+      </div>
+      <span style="font-size:.72rem;color:var(--muted);min-width:46px;text-align:right">${wr}% (${total})</span>
+    </div>
+  </div>`;
+}
+
+function renderInsSession(trades){
+  const el=document.getElementById('ins-session');
+  if(!el) return;
+  const sessions=['London','New York','Asia','Overlap London/NY'];
+  if(trades.length===0){el.innerHTML='<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">Sem operações registradas</div>';return;}
+  let html='';
+  sessions.forEach(s=>{
+    const t=trades.filter(tr=>(tr.session||'').toLowerCase()===s.toLowerCase());
+    if(t.length===0) return;
+    const wins=t.filter(tr=>parseFloat(tr.pnl||0)>0).length;
+    const pnl=t.reduce((a,tr)=>a+parseFloat(tr.pnl||0),0);
+    html+=insBarRow(s,wins,t.length,pnl);
+  });
+  el.innerHTML=html||'<div style="color:var(--muted);font-size:.82rem">Nenhuma sessão com dados</div>';
+}
+
+function renderInsWeekday(trades){
+  const el=document.getElementById('ins-weekday');
+  if(!el) return;
+  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  if(trades.length===0){el.innerHTML='<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">Sem operações registradas</div>';return;}
+  let html='';
+  for(let d=1;d<=5;d++){
+    const t=trades.filter(tr=>{
+      if(!tr.date) return false;
+      return new Date(tr.date).getDay()===d;
+    });
+    if(t.length===0) continue;
+    const wins=t.filter(tr=>parseFloat(tr.pnl||0)>0).length;
+    const pnl=t.reduce((a,tr)=>a+parseFloat(tr.pnl||0),0);
+    html+=insBarRow(days[d],wins,t.length,pnl);
+  }
+  el.innerHTML=html||'<div style="color:var(--muted);font-size:.82rem">Dados insuficientes</div>';
+}
+
+function renderInsDirection(trades){
+  const el=document.getElementById('ins-direction');
+  if(!el) return;
+  if(trades.length===0){el.innerHTML='<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px 0">Sem operações registradas</div>';return;}
+  ['buy','sell'].forEach(dir=>{
+    const t=trades.filter(tr=>(tr.direction||tr.dir||'').toLowerCase()===dir);
+    if(t.length===0) return;
+    const wins=t.filter(tr=>parseFloat(tr.pnl||0)>0).length;
+    const pnl=t.reduce((a,tr)=>a+parseFloat(tr.pnl||0),0);
+    el.innerHTML+=(el.innerHTML?'')+(insBarRow(dir.toUpperCase(),wins,t.length,pnl));
+  });
+  if(!el.innerHTML) el.innerHTML='<div style="color:var(--muted);font-size:.82rem">Dados insuficientes</div>';
+}
+
+function renderTradScore(trades){
+  const svg=document.getElementById('trad-score-svg');
+  const metricsEl=document.getElementById('trad-score-metrics');
+  if(!svg||!metricsEl) return;
+
+  if(trades.length<3){
+    svg.innerHTML='<text x="100" y="105" text-anchor="middle" fill="var(--muted)" font-size="13">Mín. 3 trades</text>';
+    metricsEl.innerHTML='<div style="color:var(--muted);font-size:.82rem">Registre ao menos 3 operações para ver o Trad Score</div>';
+    return;
+  }
+
+  // Calcular métricas
+  const pnls=trades.map(t=>parseFloat(t.pnl||0));
+  const wins=pnls.filter(p=>p>0);
+  const losses=pnls.filter(p=>p<0);
+  const totalPnl=pnls.reduce((a,b)=>a+b,0);
+
+  const winRate=wins.length/pnls.length;
+  const avgWin=wins.length?wins.reduce((a,b)=>a+b,0)/wins.length:0;
+  const avgLoss=losses.length?Math.abs(losses.reduce((a,b)=>a+b,0)/losses.length):0;
+  const profitFactor=avgLoss>0?((wins.reduce((a,b)=>a+b,0))/Math.abs(losses.reduce((a,b)=>a+b,0))):avgWin>0?5:0;
+  const rr=avgLoss>0?avgWin/avgLoss:0;
+
+  // Max drawdown simples
+  let peak=0,maxDD=0,running=0;
+  pnls.forEach(p=>{running+=p;if(running>peak)peak=running;const dd=peak-running;if(dd>maxDD)maxDD=dd;});
+  const ddPct=peak>0?maxDD/peak:0;
+
+  // Scores 0-100
+  const scores={
+    'Win Rate': Math.round(Math.min(winRate*100/60*100,100)),
+    'Profit Factor': Math.round(Math.min(profitFactor/2*100,100)),
+    'R:R Médio': Math.round(Math.min(rr/3*100,100)),
+    'Consistência': Math.round(Math.max(100-ddPct*200,0)),
+    'Volume': Math.round(Math.min(trades.length/50*100,100)),
+    'Edge': Math.round(Math.min(profitFactor>1.5&&winRate>0.4?80:profitFactor>1?50:20,100)),
+  };
+
+  const keys=Object.keys(scores);
+  const vals=Object.values(scores);
+  const overall=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+
+  // Radar SVG
+  const cx=100,cy=100,r=70,n=keys.length;
+  const pts=vals.map((v,i)=>{
+    const angle=(i/n*2*Math.PI)-Math.PI/2;
+    const rr2=v/100*r;
+    return [cx+rr2*Math.cos(angle),cy+rr2*Math.sin(angle)];
+  });
+  const bgPts=Array.from({length:n},(_,i)=>{
+    const a=(i/n*2*Math.PI)-Math.PI/2;
+    return [cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  });
+
+  let svgHtml=`<polygon points="${bgPts.map(p=>p.join(',')).join(' ')}" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`;
+  // Grid 50%
+  const half=bgPts.map(p=>[(p[0]+cx)/2,(p[1]+cy)/2]);
+  svgHtml+=`<polygon points="${half.map(p=>p.join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`;
+  // Lines from center
+  bgPts.forEach(p=>svgHtml+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`);
+  // Data polygon
+  svgHtml+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="rgba(0,200,150,.18)" stroke="var(--accent)" stroke-width="2"/>`;
+  pts.forEach(p=>svgHtml+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--accent)"/>`);
+  // Labels
+  bgPts.forEach((p,i)=>{
+    const lx=cx+(p[0]-cx)*1.3;
+    const ly=cy+(p[1]-cy)*1.3;
+    svgHtml+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="var(--muted)" font-size="9">${keys[i]}</text>`;
+  });
+  // Overall score
+  svgHtml+=`<text x="${cx}" y="${cy-8}" text-anchor="middle" fill="var(--accent)" font-size="22" font-weight="800">${overall}</text>`;
+  svgHtml+=`<text x="${cx}" y="${cy+12}" text-anchor="middle" fill="var(--muted)" font-size="9">TRAD SCORE</text>`;
+  svg.innerHTML=svgHtml;
+
+  // Métricas ao lado
+  const metaData=[
+    {label:'Win Rate', val:Math.round(winRate*100)+'%', good:winRate>=0.5},
+    {label:'Profit Factor', val:profitFactor.toFixed(2), good:profitFactor>=1.5},
+    {label:'R:R Médio', val:rr.toFixed(2), good:rr>=2},
+    {label:'Max Drawdown', val:(ddPct*100).toFixed(1)+'%', good:ddPct<0.1},
+    {label:'Total Trades', val:trades.length, good:trades.length>=10},
+    {label:'Net P&L', val:(totalPnl>=0?'+':'')+totalPnl.toFixed(2), good:totalPnl>0},
+  ];
+
+  metricsEl.innerHTML=metaData.map(m=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:.82rem;color:var(--muted)">${m.label}</span>
+      <span style="font-weight:700;font-size:.88rem;color:${m.good?'var(--accent)':'var(--red)'}">${m.val}</span>
+    </div>`).join('');
+}
+
+window.insightsInit=insightsInit;
+
+// ═══════════════════════════════════════════════════════════════════
+//  4. MODO MENTOR
+// ═══════════════════════════════════════════════════════════════════
+function mentorInit(){
+  const el=document.getElementById('mentor-report');
+  if(!el) return;
+  const trades=tmGet('trades')||[];
+  const clHistory=tmGet('cl_history')||{};
+
+  if(trades.length===0){
+    el.innerHTML='<div style="color:var(--muted);text-align:center;padding:32px 0;font-size:.9rem">Registre operações para gerar o relatório de mentor</div>';
+    return;
+  }
+
+  const pnls=trades.map(t=>parseFloat(t.pnl||0));
+  const wins=pnls.filter(p=>p>0);
+  const losses=pnls.filter(p=>p<0);
+  const totalPnl=pnls.reduce((a,b)=>a+b,0);
+  const winRate=wins.length/pnls.length;
+  const avgWin=wins.length?wins.reduce((a,b)=>a+b,0)/wins.length:0;
+  const avgLoss=losses.length?Math.abs(losses.reduce((a,b)=>a+b,0)/losses.length):0;
+  const pf=avgLoss>0?(wins.reduce((a,b)=>a+b,0)/Math.abs(losses.reduce((a,b)=>a+b,0))):0;
+  const expect=winRate*avgWin-(1-winRate)*avgLoss;
+
+  let peak=0,maxDD=0,running=0;
+  pnls.forEach(p=>{running+=p;if(running>peak)peak=running;const dd=peak-running;if(dd>maxDD)maxDD=dd;});
+
+  // Checklist score médio
+  const clVals=Object.values(clHistory).map(d=>d._score||0).filter(v=>v>0);
+  const clAvg=clVals.length?clVals.reduce((a,b)=>a+b,0)/clVals.length:0;
+
+  const today=new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  const period=trades.length>0?`${trades[0].date||'?'} → ${trades[trades.length-1].date||'?'}`:'—';
+
+  el.innerHTML=`
+    <div style="border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px">
+      <div style="font-size:1.1rem;font-weight:800;margin-bottom:4px">Relatório de Trader</div>
+      <div style="font-size:.8rem;color:var(--muted)">Gerado em ${today} · Período: ${period}</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px">
+      ${[
+        ['Trades',trades.length,''],
+        ['Win Rate',Math.round(winRate*100)+'%',winRate>=0.5?'var(--accent)':'var(--red)'],
+        ['Profit Factor',pf.toFixed(2),pf>=1.5?'var(--accent)':'var(--red)'],
+        ['Net P&L',(totalPnl>=0?'+':'')+totalPnl.toFixed(2),totalPnl>0?'var(--accent)':'var(--red)'],
+        ['Expectativa/trade',(expect>=0?'+':'')+expect.toFixed(2),expect>0?'var(--accent)':'var(--red)'],
+        ['Max Drawdown',(maxDD>0?'-':'')+maxDD.toFixed(2),'var(--yellow)'],
+      ].map(([l,v,c])=>`
+        <div style="background:var(--bg2);border-radius:8px;padding:14px 16px">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">${l}</div>
+          <div style="font-size:1.3rem;font-weight:800;color:${c||'var(--fg)'}">${v}</div>
+        </div>`).join('')}
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:16px">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:10px">Disciplina Pré-Trade</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="font-size:2rem;font-weight:800;color:${clAvg>=5?'var(--accent)':clAvg>=3?'var(--yellow)':'var(--red)'}">
+          ${clAvg.toFixed(1)}<span style="font-size:1rem;color:var(--muted)">/6</span>
+        </div>
+        <div>
+          <div style="font-size:.82rem">Score médio do checklist</div>
+          <div style="font-size:.75rem;color:var(--muted)">${clVals.length} dias registrados</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:16px">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:8px">Análise para o Mentor</div>
+      <div style="font-size:.82rem;color:var(--muted);line-height:1.6">
+        ${pf>=1.5&&winRate>=0.5
+          ? '✅ Trader operando com edge positivo. Profit Factor e Win Rate acima do mínimo recomendado. Foco em consistência e aumento gradual de volume.'
+          : pf>=1&&winRate>=0.4
+          ? '⚠️ Edge existente mas fraco. Rever qualidade das entradas e aderência ao checklist pré-trade. Reduzir frequência e aumentar seletividade.'
+          : '🔴 Edge negativo no período. Recomendar paper trading ou redução drástica de risco. Revisão completa do plano de trading necessária.'
+        }
+      </div>
+    </div>`;
+}
+
+window.mentorInit=mentorInit;
+
+// ═══════════════════════════════════════════════════════════════════
+//  TRADMETRICS — DASHBOARD WIDGET (Trad Score rápido no dashboard)
+// ═══════════════════════════════════════════════════════════════════
+function injectTradScoreWidget(){
+  const trades=tmGet('trades')||[];
+  const pnls=trades.map(t=>parseFloat(t.pnl||0));
+  const wins=pnls.filter(p=>p>0);
+  const losses=pnls.filter(p=>p<0);
+  const winRate=pnls.length?wins.length/pnls.length:0;
+  const pf=losses.length>0?(wins.reduce((a,b)=>a+b,0)/Math.abs(losses.reduce((a,b)=>a+b,0))):0;
+
+  let peak=0,maxDD=0,running=0;
+  pnls.forEach(p=>{running+=p;if(running>peak)peak=running;const dd=peak-running;if(dd>maxDD)maxDD=dd;});
+  const ddPct=peak>0?maxDD/peak:0;
+  const scores=[
+    Math.min(winRate*100/60*100,100),
+    Math.min(pf/2*100,100),
+    Math.max(100-ddPct*200,0),
+    Math.min(trades.length/50*100,100),
+  ];
+  const overall=trades.length<3?0:Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+  const color=overall>=70?'var(--accent)':overall>=45?'var(--yellow)':'var(--red)';
+
+  // Inject widget after dashboard loads
+  const existing=document.getElementById('trad-score-widget');
+  if(existing) return;
+  const dashGrid=document.querySelector('#view-dashboard .stats-grid')||document.querySelector('#view-dashboard');
+  if(!dashGrid) return;
+
+  const widget=document.createElement('div');
+  widget.id='trad-score-widget';
+  widget.onclick=()=>goTo('insights',null);
+  widget.style.cssText='cursor:pointer;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:16px;margin-bottom:16px;transition:border-color .2s';
+  widget.onmouseover=()=>widget.style.borderColor=color;
+  widget.onmouseout=()=>widget.style.borderColor='var(--border)';
+  widget.innerHTML=`
+    <div style="text-align:center;min-width:60px">
+      <div style="font-size:2rem;font-weight:800;color:${color};line-height:1">${overall}</div>
+      <div style="font-size:.65rem;color:var(--muted);letter-spacing:.05em">TRAD SCORE</div>
+    </div>
+    <div style="flex:1">
+      <div style="font-weight:700;font-size:.9rem;margin-bottom:3px">Performance Score</div>
+      <div style="font-size:.78rem;color:var(--muted)">Win Rate ${Math.round(winRate*100)}% · PF ${pf.toFixed(2)} · ${trades.length} trades</div>
+      <div style="margin-top:8px;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden">
+        <div style="height:100%;background:${color};border-radius:2px;width:${overall}%;transition:width .6s ease"></div>
+      </div>
+    </div>
+    <div style="font-size:.8rem;color:var(--muted)">→</div>`;
+
+  // Insert after first child of dashboard
+  const firstChild=dashGrid.firstElementChild;
+  if(firstChild&&firstChild.nextSibling) dashGrid.insertBefore(widget,firstChild.nextSibling);
+  else dashGrid.appendChild(widget);
+}
+
+// Hook no refreshDashboard existente
+const _origRefreshDashboard=typeof refreshDashboard==='function'?refreshDashboard:null;
+if(_origRefreshDashboard){
+  window.refreshDashboard=function(){
+    _origRefreshDashboard();
+    setTimeout(injectTradScoreWidget,200);
+  };
+}
+
+console.log('[TradMetrics Engine] Loaded ✓');
 
 </script>
 </body>
