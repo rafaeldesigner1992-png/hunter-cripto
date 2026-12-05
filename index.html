@@ -3235,13 +3235,10 @@ supa.auth.onAuthStateChange(async (event, session) => {
     goTo(viewId, found || allItems[0]);
   }
 
-  /* patch goTo to also sync mobile nav active */
-  const _origGoTo = window.goTo;
-
 function goTo(id, el){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+id).classList.add('active');
-  document.querySelectorAll('.nav-item, .top-nav a').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(el) el.classList.add('active');
   refresh(id);
   // sincroniza bottom nav mobile
@@ -5923,7 +5920,7 @@ async function renderTaxView(){
 }
 
 // Inicializar view ao navegar
-const _origGoTo = typeof goTo === 'function' ? goTo : null;
+// _origGoTo reference removed
 
 
   /* ═══ FORMAÇÃO TRADER ═══ */
