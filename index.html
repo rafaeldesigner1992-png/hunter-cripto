@@ -3269,6 +3269,7 @@ function goTo(id, el){
   document.getElementById('view-'+id).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   if(el) el.classList.add('active');
+  window.scrollTo(0,0);
   refresh(id);
   // sincroniza bottom nav mobile
   if(typeof syncMobNav==='function') syncMobNav(id);
@@ -7678,7 +7679,7 @@ const DESAFIOS_DEF=[
 function desafiosInit(){
   const container=document.getElementById('desafios-list');
   if(!container) return;
-  const trades=tmGet('trades')||[];
+  const trades=(typeof S!=='undefined'?S.trades:[])||[];
   const clHistory=tmGet('cl_history')||{};
 
   container.innerHTML='';
@@ -7717,7 +7718,7 @@ window.desafiosInit=desafiosInit;
 //  3. INSIGHTS DE PERFORMANCE
 // ═══════════════════════════════════════════════════════════════════
 function insightsInit(){
-  const trades=tmGet('trades')||[];
+  const trades=(typeof S!=='undefined'?S.trades:[])||[];
 
   renderInsSession(trades);
   renderInsWeekday(trades);
@@ -7891,7 +7892,7 @@ window.insightsInit=insightsInit;
 function mentorInit(){
   const el=document.getElementById('mentor-report');
   if(!el) return;
-  const trades=tmGet('trades')||[];
+  const trades=(typeof S!=='undefined'?S.trades:[])||[];
   const clHistory=tmGet('cl_history')||{};
 
   if(trades.length===0){
@@ -7972,7 +7973,7 @@ window.mentorInit=mentorInit;
 //  TRADMETRICS — DASHBOARD WIDGET (Trad Score rápido no dashboard)
 // ═══════════════════════════════════════════════════════════════════
 function injectTradScoreWidget(){
-  const trades=tmGet('trades')||[];
+  const trades=(typeof S!=='undefined'?S.trades:[])||[];
   const pnls=trades.map(t=>parseFloat(t.pnl||0));
   const wins=pnls.filter(p=>p>0);
   const losses=pnls.filter(p=>p<0);
