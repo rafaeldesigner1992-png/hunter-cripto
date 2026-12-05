@@ -58,21 +58,83 @@ a{color:inherit;text-decoration:none}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
 
 /* ── SIDEBAR + MAIN ── */
-.layout{display:flex;min-height:calc(100vh - 50px)}
+.layout{display:flex;min-height:100vh}
+/* ═══ SIDEBAR — colapsável ═══ */
 .sidebar{
-  width:var(--sidebar-w,240px);flex-shrink:0;
+  width:var(--sidebar-w);flex-shrink:0;
   background:linear-gradient(180deg,#0f0f24 0%,#13132e 100%);
-  border-right:1px solid rgba(124,92,255,.15);padding:14px 10px;
-  display:flex;flex-direction:column;gap:2px;
-  position:sticky;top:50px;height:calc(100vh - 50px);overflow-y:auto;
+  border-right:1px solid rgba(124,92,255,.15);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:200;overflow:hidden;
+  transition:width .28s cubic-bezier(.4,0,.2,1);
 }
+.sidebar.collapsed{width:60px}
 .sidebar::-webkit-scrollbar{width:3px}
 .sidebar::-webkit-scrollbar-thumb{background:rgba(124,92,255,.3);border-radius:3px}
-.nav-label{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;color:rgba(107,125,179,.5);padding:12px 12px 4px;margin-top:4px}
+
+/* brand header */
+.sb-brand{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 10px 12px;border-bottom:1px solid rgba(124,92,255,.15);flex-shrink:0}
+.sb-logo{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0;flex:1;
+  border-radius:10px;padding:4px 6px;transition:background .2s;overflow:hidden}
+.sb-logo:hover{background:rgba(124,92,255,.1)}
+.sb-logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#7c5cff,#5b9bff);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:1rem;box-shadow:0 3px 12px rgba(124,92,255,.4);flex-shrink:0}
+.sb-logo-text{overflow:hidden;white-space:nowrap;transition:opacity .2s,max-width .28s;max-width:160px}
+.sidebar.collapsed .sb-logo-text{opacity:0;max-width:0}
+.sb-logo-name{font-weight:900;font-size:.85rem;color:#fff;letter-spacing:-.3px}
+.sb-logo-sub{font-size:.6rem;color:var(--muted);display:flex;align-items:center;gap:4px}
+.live-dot{display:inline-block;width:5px;height:5px;background:var(--accent-green);
+  border-radius:50%;animation:pulse 2s infinite}
+
+/* collapse button */
+.sb-collapse-btn{
+  flex-shrink:0;width:28px;height:28px;border-radius:8px;border:1px solid rgba(124,92,255,.2);
+  background:rgba(124,92,255,.08);color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.sb-collapse-btn:hover{background:rgba(124,92,255,.2);color:var(--accent);border-color:rgba(124,92,255,.4)}
+.sb-collapse-btn svg{transition:transform .28s;flex-shrink:0}
+.sidebar.collapsed .sb-collapse-btn svg{transform:rotate(180deg)}
+.sidebar.collapsed .sb-collapse-btn{margin:0 auto}
+.sidebar.collapsed .sb-brand{justify-content:center;padding:14px 6px 12px}
+.sidebar.collapsed .sb-logo{display:none}
+
+/* add trade CTA */
+.sb-cta{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:10px 8px 6px;padding:9px 10px;border-radius:10px;
+  background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;
+  font-weight:700;font-size:.8rem;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 16px rgba(124,92,255,.35);white-space:nowrap;overflow:hidden;
+}
+.sb-cta:hover{box-shadow:0 6px 20px rgba(124,92,255,.5);transform:translateY(-1px)}
+.sb-cta-icon{font-size:1.1rem;flex-shrink:0}
+.sb-cta-text{transition:opacity .2s,max-width .28s;max-width:140px;overflow:hidden}
+.sidebar.collapsed .sb-cta-text{opacity:0;max-width:0}
+.sidebar.collapsed .sb-cta{padding:9px;margin:10px auto 6px;width:40px;border-radius:10px}
+
+/* scroll area */
+.sb-scroll{flex:1;overflow-y:auto;padding:4px 8px;overflow-x:hidden}
+.sb-scroll::-webkit-scrollbar{width:2px}
+.sb-scroll::-webkit-scrollbar-thumb{background:rgba(124,92,255,.3);border-radius:2px}
+
+/* footer */
+.sb-footer{padding:8px 8px 12px;border-top:1px solid rgba(124,92,255,.12);flex-shrink:0}
+
+/* nav labels */
+.nav-label{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;
+  color:rgba(107,125,179,.5);padding:12px 12px 4px;margin-top:4px;
+  white-space:nowrap;overflow:hidden;transition:opacity .2s,height .2s}
+.sidebar.collapsed .nav-label{opacity:0;height:0;padding:0;margin:0;pointer-events:none}
+/* nav-item: text only in expanded, icon only in collapsed */
 .nav-item{
-  display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;
   font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;
   transition:all .18s;border:1px solid transparent;
+  white-space:nowrap;overflow:hidden;position:relative;
 }
 .nav-item:hover{color:var(--text);background:rgba(124,92,255,.1);border-color:rgba(124,92,255,.2)}
 .nav-item.active{
@@ -81,10 +143,19 @@ a{color:inherit;text-decoration:none}
   border-color:rgba(124,92,255,.35);
   box-shadow:0 2px 12px rgba(124,92,255,.2);
 }
-.nav-item .nav-icon{font-size:1.05rem;width:22px;text-align:center;flex-shrink:0;opacity:.85}
-.nav-item.active .nav-icon{opacity:1}
+/* collapsed: show icon via ::before, hide text */
+.sidebar.collapsed .nav-item{
+  padding:9px;justify-content:center;overflow:visible;
+  font-size:0;/* hide text */
+}
+.sidebar.collapsed .nav-item::before{
+  content:attr(data-icon);font-size:1.1rem;line-height:1;
+}
+.sidebar.collapsed .sb-scroll{padding:4px 6px}
+.sidebar.collapsed .sb-footer{padding:8px 6px 12px}
 
-.main{flex:1;min-width:0;padding:22px 24px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(135deg,#0d0d1a 0%,#10102a 100%)}
+.main{flex:1;min-width:0;padding:22px 24px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(135deg,#0d0d1a 0%,#10102a 100%);margin-left:var(--sidebar-w);transition:margin-left .28s cubic-bezier(.4,0,.2,1)}
+.sidebar-collapsed-state .main{margin-left:60px}
 
 /* ── VIEWS ── */
 .view{display:none}.view.active{display:flex;flex-direction:column;gap:18px}
@@ -633,6 +704,60 @@ tr.pending-row td{font-style:italic}
 #sync-indicator.error{background:rgba(255,71,87,.12);border-color:rgba(255,71,87,.3);color:var(--red)}
 .sync-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ═══ MOBILE BOTTOM NAV ═══ */
+  .mobile-nav{display:none}
+  .mobile-drawer{display:none}
+
+  @media(max-width:768px){
+    .sidebar{display:none !important}
+    .main{margin-left:0 !important;padding:16px 14px 80px;width:100%}
+    .layout{flex-direction:column}
+
+    .mobile-nav{
+      display:flex;position:fixed;bottom:0;left:0;right:0;
+      background:rgba(13,13,26,.97);backdrop-filter:blur(20px);
+      border-top:1px solid rgba(124,92,255,.2);
+      z-index:300;padding:0;height:60px;
+    }
+    .mobile-nav-item{
+      flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:3px;font-size:.62rem;font-weight:600;color:var(--muted);cursor:pointer;
+      padding:4px 2px;transition:all .2s;border-top:2px solid transparent;
+    }
+    .mobile-nav-item:first-child{font-size:1.2rem}
+    .mobile-nav-item > span:first-child{font-size:1.3rem;line-height:1}
+    .mobile-nav-item.active{color:var(--accent);border-top-color:var(--accent)}
+    .mobile-nav-item:hover{color:var(--text)}
+
+    /* mobile drawer */
+    .mobile-drawer{
+      display:block;position:fixed;inset:0;background:rgba(0,0,0,.7);
+      z-index:400;opacity:0;pointer-events:none;transition:opacity .25s;
+    }
+    .mobile-drawer.open{opacity:1;pointer-events:all}
+    .mobile-drawer-panel{
+      position:absolute;bottom:0;left:0;right:0;
+      background:linear-gradient(180deg,#13132e,#0f0f24);
+      border-radius:20px 20px 0 0;border-top:1px solid rgba(124,92,255,.2);
+      padding:16px 16px 24px;max-height:80vh;overflow-y:auto;
+      transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+    }
+    .mobile-drawer.open .mobile-drawer-panel{transform:translateY(0)}
+    .mobile-drawer-hdr{display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(124,92,255,.12)}
+    .mobile-drawer-label{font-size:.6rem;font-weight:800;text-transform:uppercase;
+      letter-spacing:1.4px;color:rgba(107,125,179,.5);padding:10px 0 4px}
+    .mobile-drawer-item{padding:12px 8px;border-radius:10px;font-size:.85rem;
+      font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;
+      display:flex;align-items:center;gap:10px}
+    .mobile-drawer-item:hover{background:rgba(124,92,255,.1);color:var(--text)}
+    .mobile-drawer-cta{
+      margin-top:12px;padding:14px;border-radius:12px;text-align:center;
+      background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;
+      font-weight:700;cursor:pointer;font-size:.85rem;
+    }
+  }
 </style>
 </head>
 <body>
@@ -659,122 +784,100 @@ tr.pending-row td{font-style:italic}
 <!-- sync indicator -->
 <div id="sync-indicator"><span class="sync-dot"></span><span id="sync-text">Salvando...</span></div>
 
-<!-- ══════════════════ TOP BAR ══════════════════ -->
-<div class="top-bar">
-  <div class="top-logo">
-    <div class="top-logo-icon">📊</div>
-    <div>
-      <div style="font-size:.88rem;font-weight:900;letter-spacing:-.3px">Hunter Cripto</div>
-      <div class="top-logo-sub" style="display:flex;align-items:center;gap:5px">
-        <div class="live-dot"></div>Rafael · Exness FOREX
-      </div>
-    </div>
-  </div>
-  <nav class="top-nav">
-    <a class="active" onclick="goTo('dashboard',this)">Dashboard</a>
-    <a onclick="goTo('calendar',this)">Calendário</a>
-    <a onclick="goTo('trades',this)">Operações</a>
-    <a onclick="goTo('assets',this)">Ativos</a>
-    <a onclick="goTo('risk',this)">Risco</a>
-    <a onclick="goTo('withdrawals',this)">Retiradas</a>
-    <a onclick="goTo('models',this)">Modelos</a>
-    <div class="sep"></div>
-    <a onclick="goTo('pulse',this)">📡 Market Pulse</a>
-    <a onclick="goTo('smc',this)">📚 Curso SMC</a>
-          <a onclick="goTo('simulator',this)">🎮 Simulador</a>
-    <a onclick="goTo('checklist',this)">✅ Checklist</a>
-    <a onclick="goTo('desafios',this)">🏆 Desafios</a>
-    <a onclick="goTo('insights',this)">📊 Insights</a>
-    <a onclick="goTo('mentor',this)">🎓 Mentor</a>
-    <a onclick="goTo('indices',this)">📊 Índices</a>
-    <a onclick="goTo('guide',this)">🗺️ Guia</a>
-    <a href="hunter.html" target="_self" style="border-color:rgba(0,133,255,.3);color:var(--accent2)">⚡ Hunter Cripto</a>
-  </nav>
-  <div class="top-actions">
-    <button class="btn-sm" onclick="openSettings()">⚙️ Config</button>
-    <button class="btn-sm" id="logout-btn" onclick="authLogout()" style="border-color:rgba(255,71,87,.4);color:var(--red);display:none" title="Sair da conta">⏻</button>
-  </div>
-</div>
 
 <!-- ══════════════════ LAYOUT ══════════════════ -->
 <div class="layout">
 
   <!-- SIDEBAR -->
-  <nav class="sidebar">
-    <!-- Sidebar brand -->
-    <div style="padding:4px 8px 16px;border-bottom:1px solid rgba(124,92,255,.15);margin-bottom:12px">
-      <div onclick="goTo('dashboard',this.parentElement.nextElementSibling.firstElementChild)" style="cursor:pointer;display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:10px;transition:background .2s" onmouseover="this.style.background='rgba(124,92,255,.1)'" onmouseout="this.style.background='transparent'">
-        <div style="width:36px;height:36px;background:linear-gradient(135deg,#7c5cff,#5b9bff);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 3px 12px rgba(124,92,255,.4);flex-shrink:0">📊</div>
-        <div>
-          <div style="font-weight:900;font-size:.88rem;color:#fff;letter-spacing:-.3px">Hunter Cripto</div>
-          <div style="font-size:.6rem;color:var(--muted);display:flex;align-items:center;gap:4px">
-            <div style="width:5px;height:5px;background:var(--accent-green);border-radius:50%;animation:pulse 2s infinite"></div>
-            Exness · FOREX
-          </div>
+  <nav class="sidebar" id="sidebar">
+    <!-- Brand header -->
+    <div class="sb-brand">
+      <div class="sb-logo" onclick="goTo('dashboard',document.querySelector('.nav-item'))">
+        <div class="sb-logo-icon">📊</div>
+        <div class="sb-logo-text">
+          <div class="sb-logo-name">Hunter Cripto</div>
+          <div class="sb-logo-sub"><span class="live-dot"></span>Exness · FOREX</div>
         </div>
       </div>
+      <button class="sb-collapse-btn" id="sb-toggle" onclick="toggleSidebar()" title="Recolher menu">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
 
-    <!-- Add trade button -->
-    <div onclick="document.getElementById('modal-trade').classList.add('open')" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;margin:0 4px 14px;border-radius:10px;background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(124,92,255,.35)" onmouseover="this.style.boxShadow='0 6px 20px rgba(124,92,255,.5)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='0 4px 16px rgba(124,92,255,.35)';this.style.transform='translateY(0)'">
-      <span style="font-size:1rem">+</span> Adicionar Trade
+    <!-- Add trade CTA -->
+    <div class="sb-cta" onclick="document.getElementById('modal-trade').classList.add('open')" title="Adicionar Trade">
+      <span class="sb-cta-icon">+</span>
+      <span class="sb-cta-text">Adicionar Trade</span>
     </div>
 
-    <div class="nav-label">Principal</div>
-    <div class="nav-item active" onclick="goTo('dashboard',this)">
-      <span class="nav-icon">🏠</span>Dashboard
+    <!-- NAV GROUPS -->
+    <div class="sb-scroll">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" onclick="goTo('dashboard',this)" data-icon="🏠" title="Dashboard">Dashboard</div>
+      <div class="nav-item" onclick="goTo('calendar',this)" data-icon="📅" title="Calendário">Calendário</div>
+      <div class="nav-item" onclick="goTo('trades',this)" data-icon="📋" title="Operações">Operações</div>
+
+      <div class="nav-label">Análise</div>
+      <div class="nav-item" onclick="goTo('pulse',this)" data-icon="📡" title="Market Pulse">Market Pulse</div>
+      <div class="nav-item" onclick="goTo('assets',this)" data-icon="📈" title="Ativos">Ativos</div>
+      <div class="nav-item" onclick="goTo('risk',this)" data-icon="⚖️" title="Gestão de Risco">Gestão de Risco</div>
+      <div class="nav-item" onclick="goTo('withdrawals',this)" data-icon="💸" title="Retiradas">Retiradas</div>
+      <div class="nav-item" onclick="goTo('models',this)" data-icon="🧠" title="Modelos">Modelos</div>
+
+      <div class="nav-label">Performance</div>
+      <div class="nav-item" onclick="goTo('insights',this)" data-icon="🔍" title="Insights">Insights</div>
+      <div class="nav-item" onclick="goTo('checklist',this)" data-icon="✅" title="Checklist">Checklist Diário</div>
+      <div class="nav-item" onclick="goTo('desafios',this)" data-icon="🏆" title="Desafios">Desafios</div>
+      <div class="nav-item" onclick="goTo('mentor',this)" data-icon="🎭" title="Modo Mentor">Modo Mentor</div>
+
+      <div class="nav-label">Aprendizado</div>
+      <div class="nav-item" onclick="goTo('formacao',this)" data-icon="🎓" title="Formação Trader">Formação Trader</div>
+      <div class="nav-item" onclick="goTo('indices',this)" data-icon="🌍" title="Estratégia Índices">Estratégia Índices</div>
+      <div class="nav-item" onclick="window.open('hunter.html','_self')" data-icon="⚡" title="Hunter Cripto" style="color:var(--accent2)">Hunter Cripto</div>
     </div>
-    <div class="nav-item" onclick="goTo('calendar',this)">
-      <span class="nav-icon">📅</span>Calendário
-    </div>
-    <div class="nav-item" onclick="goTo('trades',this)">
-      <span class="nav-icon">📋</span>Operações
-    </div>
-    <div class="nav-label">Análise</div>
-    <div class="nav-item" onclick="goTo('pulse',this)">
-      <span class="nav-icon">📡</span>Market Pulse
-    </div>
-    <div class="nav-item" onclick="goTo('assets',this)">
-      <span class="nav-icon">📈</span>Ativos
-    </div>
-    <div class="nav-item" onclick="goTo('risk',this)">
-      <span class="nav-icon">⚖️</span>Gestão de Risco
-    </div>
-    <div class="nav-item" onclick="goTo('withdrawals',this)">
-      <span class="nav-icon">💸</span>Retiradas
-    </div>
-    <div class="nav-item" onclick="goTo('models',this)">
-      <span class="nav-icon">🧠</span>Modelos
-    </div>
-    <div class="nav-label">Performance</div>
-    <div class="nav-item" onclick="goTo('insights',this)">
-      <span class="nav-icon">🔍</span>Insights
-    </div>
-    <div class="nav-item" onclick="goTo('checklist',this)">
-      <span class="nav-icon">✅</span>Checklist Diário
-    </div>
-    <div class="nav-item" onclick="goTo('desafios',this)">
-      <span class="nav-icon">🏆</span>Desafios
-    </div>
-    <div class="nav-item" onclick="goTo('mentor',this)">
-      <span class="nav-icon">🎓</span>Modo Mentor
-    </div>
-    <div class="nav-label">Aprendizado</div>
-    <div class="nav-item" onclick="goTo('formacao',this)">
-      <span class="nav-icon">🎓</span>Formação Trader
-    </div>
-    <div class="nav-item" onclick="goTo('indices',this)">
-      <span class="nav-icon">🌍</span>Estratégia Índices
-    </div>
-    <div style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(124,92,255,.12)">
-      <div class="nav-item" onclick="goTo('guide',this)">
-        <span class="nav-icon">🗺️</span>Guia de Páginas
-      </div>
-      <div class="nav-item" onclick="openSettings()">
-        <span class="nav-icon">⚙️</span>Configurações
-      </div>
+
+    <!-- Footer -->
+    <div class="sb-footer">
+      <div class="nav-item" onclick="goTo('guide',this)" data-icon="🗺️" title="Guia">Guia de Páginas</div>
+      <div class="nav-item" onclick="openSettings()" data-icon="⚙️" title="Configurações">Configurações</div>
     </div>
   </nav>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-item active" onclick="goTo('dashboard',this)" data-view="dashboard">🏠<span>Dashboard</span></div>
+    <div class="mobile-nav-item" onclick="goTo('trades',this)" data-view="trades">📋<span>Operações</span></div>
+    <div class="mobile-nav-item" onclick="goTo('calendar',this)" data-view="calendar">📅<span>Calendário</span></div>
+    <div class="mobile-nav-item" onclick="showMobileMenu()" id="mobile-more-btn">☰<span>Menu</span></div>
+  </nav>
+
+  <!-- MOBILE FULL MENU DRAWER -->
+  <div class="mobile-drawer" id="mobile-drawer" onclick="if(event.target===this)closeMobileMenu()">
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-hdr">
+        <div style="font-weight:800;font-size:.9rem">Menu</div>
+        <button onclick="closeMobileMenu()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+      </div>
+      <div class="mobile-drawer-label">Principal</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('pulse')">📡 Market Pulse</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('assets')">📈 Ativos</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('risk')">⚖️ Gestão de Risco</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('withdrawals')">💸 Retiradas</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('models')">🧠 Modelos</div>
+      <div class="mobile-drawer-label">Performance</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('insights')">🔍 Insights</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('checklist')">✅ Checklist Diário</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('desafios')">🏆 Desafios</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('mentor')">🎭 Modo Mentor</div>
+      <div class="mobile-drawer-label">Aprendizado</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('formacao')">🎓 Formação Trader</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('indices')">🌍 Estratégia Índices</div>
+      <div class="mobile-drawer-label">Sistema</div>
+      <div class="mobile-drawer-item" onclick="mobileGoTo('guide')">🗺️ Guia de Páginas</div>
+      <div class="mobile-drawer-item" onclick="closeMobileMenu();openSettings()">⚙️ Configurações</div>
+      <div class="mobile-drawer-cta" onclick="closeMobileMenu();document.getElementById('modal-trade').classList.add('open')">+ Adicionar Trade</div>
+    </div>
+  </div>
 
   <!-- MAIN -->
   <main class="main">
@@ -3094,6 +3197,47 @@ supa.auth.onAuthStateChange(async (event, session) => {
 });
 
 /* ─── NAVIGATE ─── */
+/* ═══ SIDEBAR COLLAPSE ═══ */
+  function toggleSidebar(){
+    const sb = document.getElementById('sidebar');
+    const isCollapsed = sb.classList.toggle('collapsed');
+    // main margin
+    document.body.classList.toggle('sidebar-collapsed-state', isCollapsed);
+    tmSet('sidebar_collapsed', isCollapsed ? '1' : '0');
+  }
+  function initSidebar(){
+    if(tmGet('sidebar_collapsed') === '1'){
+      const sb = document.getElementById('sidebar');
+      if(sb){ sb.classList.add('collapsed'); document.body.classList.add('sidebar-collapsed-state'); }
+    }
+  }
+
+  /* ═══ MOBILE MENU ═══ */
+  function showMobileMenu(){
+    document.getElementById('mobile-drawer').classList.add('open');
+  }
+  function closeMobileMenu(){
+    document.getElementById('mobile-drawer').classList.remove('open');
+  }
+  function mobileGoTo(viewId){
+    closeMobileMenu();
+    // find the sidebar nav-item with that view, or just call goTo with null el
+    const allItems = document.querySelectorAll('.nav-item');
+    let found = null;
+    allItems.forEach(it => {
+      if(it.getAttribute('onclick') && it.getAttribute('onclick').includes("'"+viewId+"'")) found = it;
+    });
+    // For mobile nav items, update the mobile-nav active state
+    document.querySelectorAll('.mobile-nav-item').forEach(mn=>{
+      mn.classList.remove('active');
+      if(mn.dataset.view === viewId) mn.classList.add('active');
+    });
+    goTo(viewId, found || allItems[0]);
+  }
+
+  /* patch goTo to also sync mobile nav active */
+  const _origGoTo = window.goTo;
+
 function goTo(id, el){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById('view-'+id).classList.add('active');
@@ -7787,6 +7931,9 @@ if(_origRefreshDashboard){
 }
 
 console.log('[TradMetrics Engine] Loaded ✓');
+
+// Init sidebar collapse state from localStorage
+initSidebar();
 
 </script>
 </body>
