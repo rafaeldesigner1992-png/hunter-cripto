@@ -580,6 +580,7 @@ tr.pending-row td{font-style:italic}
     <div class="sep"></div>
     <a onclick="goTo('pulse',this)">📡 Market Pulse</a>
     <a onclick="goTo('smc',this)">📚 Curso SMC</a>
+          <a onclick="goTo('simulator',this)">🎮 Simulador</a>
     <a onclick="goTo('indices',this)">📊 Índices</a>
     <a onclick="goTo('guide',this)">🗺️ Guia</a>
     <a href="hunter.html" target="_self" style="border-color:rgba(0,133,255,.3);color:var(--accent2)">⚡ Hunter Cripto</a>
@@ -2212,6 +2213,128 @@ tr.pending-row td{font-style:italic}
       </div><!-- /market-pulse -->
     </section><!-- /view-pulse -->
 
+    
+    <!-- ══════════════════════════════════════════════
+         SIMULADOR SMC — GAME DE LEITURA DE GRÁFICO
+         ══════════════════════════════════════════════ -->
+    <section id="view-simulator" class="view">
+      <div style="max-width:960px;margin:0 auto;padding:20px 16px 60px">
+
+        <!-- HEADER -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+          <div>
+            <h2 style="font-size:1.3rem;font-weight:800;color:var(--accent);margin-bottom:4px">🎮 Simulador SMC</h2>
+            <div style="font-size:.75rem;color:var(--muted)">Treine leitura de gráfico — do básico ao avançado</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div id="sim-xp-bar-wrap" style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:.7rem;color:var(--muted);white-space:nowrap">XP</span>
+              <div style="width:120px;height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden">
+                <div id="sim-xp-fill" style="height:100%;background:var(--accent);border-radius:4px;width:0%;transition:width .5s"></div>
+              </div>
+              <span id="sim-xp-txt" style="font-size:.7rem;color:var(--accent);font-weight:700">0</span>
+            </div>
+            <div id="sim-score-badge" style="background:rgba(0,200,150,.12);border:1px solid rgba(0,200,150,.3);border-radius:8px;padding:5px 14px;font-size:.8rem;font-weight:800;color:var(--accent)">⭐ 0 pts</div>
+            <div id="sim-streak-badge" style="background:rgba(255,167,2,.1);border:1px solid rgba(255,167,2,.3);border-radius:8px;padding:5px 12px;font-size:.8rem;font-weight:800;color:var(--yellow);display:none">🔥 0</div>
+          </div>
+        </div>
+
+        <!-- MAPA DE FASES -->
+        <div id="sim-level-map" style="margin-bottom:24px">
+          <div style="font-size:.7rem;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Mapa de Fases</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="sim-level-nodes"></div>
+        </div>
+
+        <!-- ARENA DO JOGO -->
+        <div id="sim-arena" style="display:none">
+
+          <!-- INFO DO NÍVEL -->
+          <div id="sim-level-info" style="background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <div id="sim-level-title" style="font-size:.95rem;font-weight:800;color:var(--text)">Nível 1</div>
+              <div id="sim-level-sub" style="font-size:.72rem;color:var(--muted);margin-top:2px">Identificação de Topos e Fundos</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="text-align:center">
+                <div id="sim-q-num" style="font-size:1.1rem;font-weight:800;color:var(--accent)">1/5</div>
+                <div style="font-size:.6rem;color:var(--muted)">Questão</div>
+              </div>
+              <div style="text-align:center">
+                <div id="sim-lives" style="font-size:1.1rem">❤️❤️❤️</div>
+                <div style="font-size:.6rem;color:var(--muted)">Vidas</div>
+              </div>
+              <div style="text-align:center">
+                <div id="sim-combo" style="font-size:1.1rem;font-weight:800;color:var(--yellow)">x1</div>
+                <div style="font-size:.6rem;color:var(--muted)">Combo</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRÁFICO SVG -->
+          <div style="background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-bottom:16px;position:relative">
+            <div id="sim-chart-label" style="font-size:.7rem;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between">
+              <span id="sim-chart-tf">XAU/USD · H1</span>
+              <span id="sim-chart-hint" style="color:var(--accent);font-size:.65rem"></span>
+            </div>
+            <svg id="sim-chart" viewBox="0 0 760 300" style="width:100%;height:auto;overflow:visible" xmlns="http://www.w3.org/2000/svg">
+              <!-- candles rendered by JS -->
+            </svg>
+            <div id="sim-overlay-labels" style="position:absolute;inset:0;pointer-events:none"></div>
+          </div>
+
+          <!-- PERGUNTA -->
+          <div id="sim-question-box" style="background:rgba(0,133,255,.06);border:1px solid rgba(0,133,255,.2);border-radius:12px;padding:16px 18px;margin-bottom:16px">
+            <div style="font-size:.7rem;color:var(--accent2);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">📌 Questão</div>
+            <div id="sim-question-text" style="font-size:.92rem;color:var(--text);line-height:1.5"></div>
+          </div>
+
+          <!-- OPÇÕES -->
+          <div id="sim-options" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px"></div>
+
+          <!-- FEEDBACK -->
+          <div id="sim-feedback" style="display:none;border-radius:12px;padding:16px 18px;margin-bottom:16px;line-height:1.6">
+            <div id="sim-feedback-title" style="font-size:.85rem;font-weight:800;margin-bottom:6px"></div>
+            <div id="sim-feedback-text" style="font-size:.8rem"></div>
+          </div>
+
+          <!-- BOTÃO PRÓXIMO -->
+          <div style="display:flex;justify-content:flex-end">
+            <button id="sim-next-btn" onclick="simNext()" style="display:none;background:var(--accent);color:#000;border:none;border-radius:8px;padding:11px 24px;font-size:.82rem;font-weight:800;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+              Próxima →
+            </button>
+          </div>
+        </div><!-- /sim-arena -->
+
+        <!-- TELA DE CONCLUSÃO DE FASE -->
+        <div id="sim-level-complete" style="display:none;text-align:center;padding:40px 20px">
+          <div style="font-size:3rem;margin-bottom:12px" id="sim-complete-emoji">🏆</div>
+          <div id="sim-complete-title" style="font-size:1.3rem;font-weight:800;color:var(--accent);margin-bottom:8px"></div>
+          <div id="sim-complete-sub" style="font-size:.82rem;color:var(--muted);margin-bottom:24px"></div>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <button onclick="simRetryLevel()" style="background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:10px 20px;font-size:.8rem;font-weight:700;cursor:pointer">↩ Repetir Fase</button>
+            <button id="sim-next-level-btn" onclick="simNextLevel()" style="background:var(--accent);color:#000;border:none;border-radius:8px;padding:10px 24px;font-size:.8rem;font-weight:800;cursor:pointer;display:none">🚀 Próxima Fase →</button>
+          </div>
+        </div>
+
+        <!-- GLOSSÁRIO RÁPIDO -->
+        <div style="margin-top:32px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px">
+          <div style="font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">📖 Glossário Rápido SMC</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:3px">BOS (Break of Structure)</div><div style="font-size:.68rem;color:var(--body)">Rompimento validado de topo/fundo — confirma tendência. Precisa romper 50% da Caixa de Gann.</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:3px">CHoCH (Change of Character)</div><div style="font-size:.68rem;color:var(--body)">Mudança de característica — inversão de tendência após quebra da estrutura oposta.</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--accent2);margin-bottom:3px">Order Block (OB)</div><div style="font-size:.68rem;color:var(--body)">Último candle de venda antes do impulso de alta (OB compra). Zona de interesse para entrada.</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--accent2);margin-bottom:3px">FVG (Fair Value Gap)</div><div style="font-size:.68rem;color:var(--body)">Ineficiência do mercado — gap entre candles consecutivos. O preço tende a preencher.</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--yellow);margin-bottom:3px">Breaker Block (BB)</div><div style="font-size:.68fn;color:var(--body)">OB que foi quebrado. Inverte polaridade: OB de compra quebrado vira zona de venda.</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--yellow);margin-bottom:3px">IFVG</div><div style="font-size:.68rem;color:var(--body)">FVG quebrado — inverte sentido. FVG de alta quebrado vira zona de venda.</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--red);margin-bottom:3px">Caixa de Gann (50%)</div><div style="font-size:.68rem;color:var(--body)">Zona de equilíbrio. Rompimento de 50% da caixa valida BOS. Sem isso = Fake BOS.</div></div>
+            <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px"><div style="font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:3px">Stop Loss</div><div style="font-size:.68rem;color:var(--body)">Abaixo do OB de entrada. Se romper o OB, acabou — possível mudança de característica.</div></div>
+          </div>
+        </div>
+
+      </div>
+    </section><!-- /view-simulator -->
+
+
   </main><!-- /main -->
 </div><!-- /layout -->
 
@@ -2587,6 +2710,7 @@ function refresh(id){
   if(id==='guide') renderGuide();
   if(id==='tax') renderTaxView();
   if(id==='pulse') refreshSMCAnalysis();
+  if(id==='simulator') simInit();
 }
 
 /* ═══════════════════════════════════════════
@@ -5229,6 +5353,1110 @@ const _origGoTo = typeof goTo === 'function' ? goTo : null;
     if (panel) panel.classList.add('active');
     if (tab)   tab.classList.add('active');
   }
+
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   SIMULADOR SMC — ENGINE COMPLETA
+   Baseado nas Aulas 1 e 2 do método Hunter
+   ═══════════════════════════════════════════════════════ */
+(function(){
+
+/* ── ESTADO GLOBAL DO SIMULADOR ── */
+const SIM = {
+  currentLevel: 0,
+  currentQ: 0,
+  score: 0,
+  xp: 0,
+  lives: 3,
+  combo: 1,
+  streak: 0,
+  answered: false,
+  levelScores: {},      // {levelIdx: pontos}
+  levelPassed: {},      // {levelIdx: true/false}
+};
+
+/* ── PALETA DE CORES PARA SVG ── */
+const C = {
+  bull:'#00c896', bear:'#ff4757', wick:'#5a7898',
+  ob:'rgba(0,133,255,.25)', ob2:'rgba(0,133,255,.5)',
+  fvg:'rgba(0,200,150,.18)', fvg2:'rgba(0,200,150,.4)',
+  bb:'rgba(255,167,2,.22)', bb2:'rgba(255,167,2,.5)',
+  ifvg:'rgba(255,71,87,.18)', ifvg2:'rgba(255,71,87,.4)',
+  gann:'rgba(124,92,255,.2)', gann2:'rgba(124,92,255,.45)',
+  bos:'#00c896', choch:'#ff4757',
+  grid:'rgba(255,255,255,.04)', text:'#5a7898',
+  stop:'rgba(255,71,87,.15)',
+};
+
+/* ════════════════════════════════════════════════
+   BANCO DE QUESTÕES — 5 NÍVEIS PROGRESSIVOS
+   ════════════════════════════════════════════════ */
+const LEVELS = [
+
+/* ─── NÍVEL 1: Topos e Fundos — Estrutura Básica ─── */
+{
+  id:1, title:'Nível 1 · Estrutura Básica',
+  sub:'Identifique Topos e Fundos no gráfico',
+  emoji:'📈', xpReward:50, passScore:3,
+  questions:[
+    {
+      id:'n1q1',
+      chart: buildChart_HH_HL(),
+      question:'O gráfico mostra uma sequência de candles. Como você classifica a estrutura apresentada?',
+      options:['Alta — Topos e Fundos Ascendentes','Baixa — Topos e Fundos Descendentes','Lateralização — sem tendência','Inversão de tendência'],
+      correct:0,
+      feedback:'✅ Correto! Topos Ascendentes (Higher Highs) + Fundos Ascendentes (Higher Lows) = estrutura de ALTA. O mercado está fazendo máximas e mínimas cada vez mais altas.',
+      feedbackWrong:'❌ Observe que cada topo está ACIMA do anterior e cada fundo também está ACIMA do fundo anterior. Isso é estrutura de ALTA (HH + HL).',
+    },
+    {
+      id:'n1q2',
+      chart: buildChart_LH_LL(),
+      question:'Analise os topos e fundos. Qual é a tendência do mercado?',
+      options:['Alta — mercado em expansão','Baixa — Topos e Fundos Descendentes','Neutro — em acumulação','Fim de tendência — reversão'],
+      correct:1,
+      feedback:'✅ Exato! Topos Descendentes (Lower Highs) + Fundos Descendentes (Lower Lows) = estrutura de BAIXA. O mercado forma máximas e mínimas cada vez menores.',
+      feedbackWrong:'❌ Note que cada topo está ABAIXO do anterior e cada fundo também está ABAIXO do fundo anterior. Estrutura de BAIXA (LH + LL).',
+    },
+    {
+      id:'n1q3',
+      chart: buildChart_BOS_intro(),
+      question:'O preço rompeu o último topo. Para ser um BOS validado pelo método SMC, o que é necessário?',
+      options:['Fechar 1 candle acima do topo','Romper 50% da Caixa de Gann (zona de equilíbrio)','Fechar 3 candles acima','Qualquer toque acima do topo'],
+      correct:1,
+      feedback:'✅ Correto! No método SMC, um BOS só é válido quando o preço rompe 50% da zona de equilíbrio (Caixa de Gann). Sem isso, é um Fake BOS.',
+      feedbackWrong:'❌ No SMC, um simples fechamento acima do topo não basta. É necessário romper 50% da Caixa de Gann. Se não romper os 50%, é um Fake BOS.',
+    },
+    {
+      id:'n1q4',
+      chart: buildChart_FakeBOS(),
+      question:'O preço tocou o topo anterior mas recuou sem romper os 50% da Caixa de Gann (zona lilás). O que isso representa?',
+      options:['BOS validado — tendência de alta confirmada','Fake BOS — rompimento inválido','CHoCH — mudança de tendência','Order Block de compra'],
+      correct:1,
+      feedback:'✅ Isso é um FAKE BOS! O preço testou o topo mas não conseguiu romper 50% da Caixa de Gann. Sem essa validação, o rompimento é falso. O mercado pode reverter.',
+      feedbackWrong:'❌ Se o preço não romper 50% da zona de equilíbrio (Caixa de Gann), o rompimento é inválido — é um FAKE BOS. Fique atento a essa armadilha!',
+    },
+    {
+      id:'n1q5',
+      chart: buildChart_CHoCH(),
+      question:'O mercado estava em alta. Depois formou um topo mais baixo e rompeu o último fundo abaixo dos 50% da Caixa. O que ocorreu?',
+      options:['BOS de alta — continua subindo','Fake CHoCH — rompimento inválido','CHoCH — mudança de característica (reversão para baixa)','FVG de compra formado'],
+      correct:2,
+      feedback:'✅ Excelente! Isso é um CHoCH (Change of Character). O mercado em alta formou topo mais baixo + rompeu o último fundo — sinal de reversão para baixa. Hora de buscar operações de venda.',
+      feedbackWrong:'❌ Quando o mercado em alta forma um topo mais baixo e quebra o último fundo, isso é CHoCH — mudança de característica. A tendência de alta acabou.',
+    },
+  ]
+},
+
+/* ─── NÍVEL 2: Order Block e FVG ─── */
+{
+  id:2, title:'Nível 2 · Pontos de Interesse',
+  sub:'Identifique Order Block e FVG no gráfico',
+  emoji:'🎯', xpReward:80, passScore:3,
+  questions:[
+    {
+      id:'n2q1',
+      chart: buildChart_OB_compra(),
+      question:'O mercado estava caindo. Apareceu um candle de venda forte (vermelho) e depois houve um impulso de alta intenso. Como se chama essa região marcada?',
+      options:['FVG de compra','Order Block de compra','Breaker Block','Zona de resistência normal'],
+      correct:1,
+      feedback:'✅ Correto! O ÚLTIMO candle de VENDA antes do impulso de ALTA é o Order Block de compra. É onde os institucionais colocaram ordens de compra. O preço tende a voltar para retestar essa zona.',
+      feedbackWrong:'❌ O Order Block de compra é o ÚLTIMO candle de VENDA antes de um impulso de ALTA. É diferente de FVG (que é um gap entre candles) e de Breaker Block (OB que foi quebrado).',
+    },
+    {
+      id:'n2q2',
+      chart: buildChart_FVG(),
+      question:'Entre os candles destacados, existe um gap — a máxima do primeiro candle não toca a mínima do terceiro. Qual é esse padrão?',
+      options:['Order Block de venda','Breaker Block','FVG (Fair Value Gap) — ineficiência do mercado','CHoCH de alta'],
+      correct:2,
+      feedback:'✅ Isso é um FVG (Fair Value Gap)! A ineficiência ocorre quando a máxima do candle 1 não alcança a mínima do candle 3 — fica um gap no preço. O mercado tende a "preencher" esse gap.',
+      feedbackWrong:'❌ FVG é o gap entre o candle 1 e o candle 3 — onde a máxima do 1 não toca a mínima do 3. É uma ineficiência do mercado que tende a ser preenchida. Diferente do Order Block que é um candle específico.',
+    },
+    {
+      id:'n2q3',
+      chart: buildChart_OB_qual_entrar(),
+      question:'O mercado em alta fez uma pullback. Há um FVG (zona verde) e um Order Block (zona azul) abaixo. O preço está caindo. Qual é o ponto mais assertivo para compra segundo o método?',
+      options:['Comprar imediatamente ao toque do FVG','Comprar no Order Block — fica nas extremidades, stop menor','Aguardar o preço voltar ao topo anterior','Vender — mercado está caindo'],
+      correct:1,
+      feedback:'✅ O professor ensina: o Order Block fica nas extremidades — tem stop loss menor e é mais assertivo. Se bater o stop no FVG, o OB é o segundo ponto. Se bater os dois, o dia acabou.',
+      feedbackWrong:'❌ Segundo o método, o Order Block é mais assertivo que o FVG porque fica nas extremidades (mais embaixo). Stop loss fica abaixo do OB — é menor e mais seguro. Quanto mais barato comprar, melhor.',
+    },
+    {
+      id:'n2q4',
+      chart: buildChart_OB_validado(),
+      question:'Um Order Block de compra foi formado. Para ser VALIDADO e ter maior probabilidade de segurar o preço, o que ele precisa gerar?',
+      options:['Apenas um candle de alta após o OB','FVG (ineficiência) + candles de força após o OB','3 candles consecutivos fechando acima','Rompimento do topo anterior'],
+      correct:1,
+      feedback:'✅ Order Block VALIDADO precisa gerar FVG + candles de força (displacement). Se o OB não deixou ineficiência, é um OB fraco. Com FVG, as chances de o preço respeitar essa zona aumentam muito.',
+      feedbackWrong:'❌ Um OB sozinho não é suficiente. Para ser VALIDADO, ele precisa gerar candles de força E deixar uma ineficiência (FVG). Sem FVG, o OB é fraco e menos confiável.',
+    },
+    {
+      id:'n2q5',
+      chart: buildChart_SL_posicao(),
+      question:'Você vai comprar no Order Block (zona azul). Onde deve ficar o Stop Loss?',
+      options:['Acima do próximo topo','Abaixo do Order Block de compra','No meio do FVG','No preço atual de entrada'],
+      correct:1,
+      feedback:'✅ Stop Loss SEMPRE abaixo do Order Block de entrada. Se o preço romper o OB, significa possível mudança de característica. Fora do mercado, sem emoção — o método é claro nisso.',
+      feedbackWrong:'❌ No SMC, o Stop Loss fica ABAIXO do Order Block. Se o preço romper esse ponto, o OB foi invalidado e pode ser uma mudança de característica. Proteja o capital!',
+    },
+  ]
+},
+
+/* ─── NÍVEL 3: Breaker Block e IFVG ─── */
+{
+  id:3, title:'Nível 3 · Inversão de Zonas',
+  sub:'Breaker Block e IFVG — quando o mercado inverte',
+  emoji:'⚡', xpReward:110, passScore:3,
+  questions:[
+    {
+      id:'n3q1',
+      chart: buildChart_BreakerBlock(),
+      question:'Havia um Order Block de compra (zona azul). O preço caiu e ROMPEU esse OB para baixo. Como essa zona é agora classificada?',
+      options:['Continua sendo Order Block de compra','Breaker Block — virou zona de venda','FVG de compra reativado','Zona neutra sem relevância'],
+      correct:1,
+      feedback:'✅ Exato! Quando um OB de compra é rompido para baixo, ele se torna um BREAKER BLOCK — agora é zona de VENDA. O que era demanda virou oferta. Se o preço retornar à zona, procure venda!',
+      feedbackWrong:'❌ Quando o OB de compra é rompido, ele perde sua função original e se torna um BREAKER BLOCK — uma zona de venda. O que era demanda dos compradores virou oferta dos vendedores.',
+    },
+    {
+      id:'n3q2',
+      chart: buildChart_IFVG(),
+      question:'Existia um FVG de alta (zona verde). O preço caiu com força e ROMPEU totalmente o FVG. O que esse FVG se tornou?',
+      options:['FVG de compra ainda válido','IFVG — Fair Value Gap invertido (zona de venda agora)','Order Block de compra','Zona sem relevância após rompimento'],
+      correct:1,
+      feedback:'✅ IFVG! Quando um FVG de alta é rompido pelo preço, ele inverte — vira IFVG (Inverted FVG), que é uma zona de VENDA. O preço tende a retornar à zona para rejeitar.',
+      feedbackWrong:'❌ Após o rompimento do FVG, ele se transforma em IFVG (Inverted Fair Value Gap). A zona muda de polaridade: de suporte vira resistência — de compra vira venda.',
+    },
+    {
+      id:'n3q3',
+      chart: buildChart_BB_entrada(),
+      question:'O preço voltou ao Breaker Block (zona laranja) após o rompimento. Qual é a operação correta segundo o SMC?',
+      options:['Comprar — o mercado vai recuperar','Vender no Breaker Block — zona de oferta','Aguardar o preço sair da zona','Buscar FVG mais acima para comprar'],
+      correct:1,
+      feedback:'✅ Venda no Breaker Block! O OB que foi quebrado virou zona de oferta. O preço voltou para retestar — oportunidade de VENDA com Stop acima do BB. O que era demanda agora é oferta.',
+      feedbackWrong:'❌ No Breaker Block, a operação correta é VENDA. O OB original foi quebrado — a zona mudou de sentido. Compradores perderam o controle, vendedores dominam agora. Venda no reteste.',
+    },
+    {
+      id:'n3q4',
+      chart: buildChart_Confluence(),
+      question:'O preço em pullback encontrou uma zona com Order Block + FVG sobrepostos (mesmo nível de preço). Como isso afeta a probabilidade da operação?',
+      options:['Diminui — muitas zonas juntas confundem','Aumenta significativamente — confluência de pontos de interesse','Não muda — só um ponto importa','Indica reversão total — sair do trade'],
+      correct:1,
+      feedback:'✅ CONFLUÊNCIA! Quando OB + FVG estão no mesmo nível, a probabilidade aumenta muito. Dois pontos de interesse no mesmo preço = zona muito mais forte. É onde os institucionais concentram ordens.',
+      feedbackWrong:'❌ Confluência de zonas (OB + FVG no mesmo nível) AUMENTA a probabilidade. Quanto mais pontos de interesse coincidem, mais forte é a zona. Isso é o que os institucionais utilizam.',
+    },
+    {
+      id:'n3q5',
+      chart: buildChart_Mitigation(),
+      question:'Após um BOS validado de alta, o preço fez um pullback e está mitigando (retornando) ao Order Block abaixo. Qual é a lógica para entrada de compra?',
+      options:['Comprar no fechamento do próximo candle verde','Aguardar o preço chegar ao OB e buscar candle gatilho de confirmação','Vender — o pullback indica reversão','Ignorar — só comprar no rompimento do topo'],
+      correct:1,
+      feedback:'✅ Correto! No OB, aguarde um CANDLE GATILHO — rejeição, liquidity sweep, candle de força. Não entra "cegamente" ao toque. O candle gatilho confirma que o mercado respeitou a zona.',
+      feedbackWrong:'❌ Não entre no primeiro toque cego. Espere um candle GATILHO — rejeição do preço, varrimento de liquidez, fechamento de força. O gatilho confirma que o OB segurou. Paciência é essencial.',
+    },
+  ]
+},
+
+/* ─── NÍVEL 4: Fluxo Completo — Análise Top-Down ─── */
+{
+  id:4, title:'Nível 4 · Análise Completa',
+  sub:'BOS + Mitigação + Entrada com Confluência',
+  emoji:'🔥', xpReward:150, passScore:3,
+  questions:[
+    {
+      id:'n4q1',
+      chart: buildChart_TopDown(),
+      question:'Veja o cenário completo. O mercado fez BOS de alta validado, puxou e está mitigando. Há um OB com FVG na mesma zona. Qual é o plano de trade correto?',
+      options:['Vender — mercado caiu no pullback','Comprar no OB/FVG com SL abaixo do OB e alvo na estrutura seguinte','Esperar novo BOS para entrar na alta','Ignorar — sem pontos de interesse claros'],
+      correct:1,
+      feedback:'✅ Plano perfeito! BOS validado define direção (alta). OB+FVG na zona de desconto = entrada de compra. SL abaixo do OB, alvo na estrutura acima. Risco/Retorno mínimo 1:3.',
+      feedbackWrong:'❌ O plano correto: BOS validado → tendência de alta definida → aguardar pullback ao OB/FVG → comprar com SL abaixo do OB → alvo na estrutura seguinte. Essa é a lógica completa do SMC.',
+    },
+    {
+      id:'n4q2',
+      chart: buildChart_RR(),
+      question:'Entrada no OB a 1900. SL em 1890 (10 pontos de risco). O alvo é o topo da estrutura em 1940. Qual é o Risk/Reward (R:R)?',
+      options:['1:1 — retorno igual ao risco','1:2 — retorno duplo','1:4 — retorno 4x o risco','1:0,5 — risco maior que retorno'],
+      correct:2,
+      feedback:'✅ R:R = 1:4! Risco: 10 pontos (1900→1890). Retorno: 40 pontos (1900→1940). O método SMC busca no mínimo 1:3. Nesse caso 1:4 é excelente — operação dentro do critério.',
+      feedbackWrong:'❌ Cálculo: Risco = 10 pontos (entrada 1900 − SL 1890). Retorno = 40 pontos (alvo 1940 − entrada 1900). R:R = 10:40 = 1:4. O SMC exige no mínimo 1:3 para operar.',
+    },
+    {
+      id:'n4q3',
+      chart: buildChart_FakeBOS_avancado(),
+      question:'O preço tocou o topo anterior mas o candle fechou DENTRO da Caixa de Gann (não passou 50%). Pouco depois caiu forte. Como você lê isso?',
+      options:['BOS válido — pode comprar no pullback','Fake BOS — rompimento inválido, posível CHoCH chegando','Order Block de compra formado no topo','Acumulação — mercado vai subir depois'],
+      correct:1,
+      feedback:'✅ Fake BOS detectado! O preço não rompeu os 50% da Caixa de Gann. Sem essa validação, o rompimento é falso. A queda forte depois confirma: era uma armadilha dos institucionais (liquidity grab).',
+      feedbackWrong:'❌ Sem romper 50% da Caixa de Gann = FAKE BOS. O mercado faz isso para liquidar stops de compra posicionados acima do topo. Atenção: após Fake BOS geralmente vem forte movimento contrário.',
+    },
+    {
+      id:'n4q4',
+      chart: buildChart_Gerenciamento(),
+      question:'Você tem banca de $1.000. Risco máximo diário: 5% ($50). Cada operação com SL de $10. Quantas operações você pode fazer no dia?',
+      options:['2 operações','5 operações','10 operações','Sem limite — depende do mercado'],
+      correct:1,
+      feedback:'✅ $50 de risco diário ÷ $10 por operação = 5 operações máximo. O método ensina: defina seu risco ANTES. Se bater o limite, o dia acabou. Disciplina no gerenciamento é o que separa profissionais de amadores.',
+      feedbackWrong:'❌ Matemática: $50 de risco diário ÷ $10 de SL por operação = 5 operações. Nunca ultrapasse o limite diário. Após 5 operações (ou 2 stops seguidos em alguns casos), feche o computador.',
+    },
+    {
+      id:'n4q5',
+      chart: buildChart_BreakEven(),
+      question:'Sua operação de compra atingiu 2:1 (dobrou o risco em lucro). Qual é a ação mais inteligente segundo o método?',
+      options:['Fechar tudo — 2:1 é suficiente','Mover SL para o ponto de entrada (Break Even) e deixar o trade correr','Adicionar mais posição (escalar)','Ignorar e manter o SL original'],
+      correct:1,
+      feedback:'✅ Break Even! Ao atingir 2:1, mova o SL para o entry — operação "zerada" em risco. Daí você pode: fazer parcial e deixar correr, ou só proteger. Se o mercado virar, você sai no zero — sem perda.',
+      feedbackWrong:'❌ Com 2:1 de lucro, o certo é mover o SL para o Break Even (ponto de entrada). Assim você elimina o risco da operação. Se quiser, pode fazer parcial no 2:1 e deixar o restante correr até o alvo máximo.',
+    },
+  ]
+},
+
+/* ─── NÍVEL 5: Mestre — Leitura Avançada ─── */
+{
+  id:5, title:'Nível 5 · Mestre SMC',
+  sub:'Leitura completa em tempo real — entrada precisa',
+  emoji:'👑', xpReward:200, passScore:3,
+  questions:[
+    {
+      id:'n5q1',
+      chart: buildChart_MultiTimeframe(),
+      question:'No H1 há um BOS de alta e OB na zona de desconto. No M5 o preço formou um CHoCH de alta dentro do OB do H1. O que isso significa para a entrada?',
+      options:['Conflito de timeframes — não operar','Confluência perfeita — CHoCH no M5 dentro do OB H1 é o candle gatilho para compra','Aguardar o D1 confirmar a tendência','Vender — CHoCH sempre indica queda'],
+      correct:1,
+      feedback:'✅ Análise top-down perfeita! H1 define direção (alta, OB identificado). M5 entra na zona e forma CHoCH de alta = gatilho de entrada. Essa é a precisão que o método SMC ensina: timeframe maior para direção, menor para entrada.',
+      feedbackWrong:'❌ CHoCH de alta no M5 DENTRO do OB do H1 é o candle gatilho ideal. O H1 diz onde o mercado vai (alta). O M5 diz QUANDO entrar (CHoCH de alta no ponto de interesse). Top-down é a base.',
+    },
+    {
+      id:'n5q2',
+      chart: buildChart_LiquidityGrab(),
+      question:'O preço subiu acima do topo anterior (varrendo stops de venda — liquidity grab), depois caiu rapidamente sem fechar acima da Caixa de Gann. O que acabou de acontecer?',
+      options:['BOS válido — tendência confirmada de alta','Fake BOS / Liquidity Grab — os institucionais varreram stops para vender no topo','CHoCH de alta iniciando','Order Block de compra formado'],
+      correct:1,
+      feedback:'✅ Liquidity Grab clássico! Os institucionais empurraram o preço acima do topo para liquidar stops de vendedores e pegar a liquidez. Depois venderam forte. Esse padrão precede grandes movimentos de baixa.',
+      feedbackWrong:'❌ Isso é Liquidity Grab! Os institucionais precisam de liquidez para vender em quantidade. Empurram o preço acima do topo, liquidade os stops, depois vendem com força. O Fake BOS é a "isca".',
+    },
+    {
+      id:'n5q3',
+      chart: buildChart_POC(),
+      question:'No Order Block, o preço tinha muita concentração de volume em um nível específico (POC — Point of Control). Onde o preço tende a respeitar com mais força?',
+      options:['Na abertura do Order Block','Na máxima do Order Block','No POC — onde houve maior concentração de volume','Na mínima do FVG acima'],
+      correct:2,
+      feedback:'✅ O POC (Point of Control) é onde houve maior negociação de volume. Dentro do OB, o preço tende a respeitar mais esse nível específico. Combine OB + POC para entradas de ainda maior precisão.',
+      feedbackWrong:'❌ O POC (Point of Control) marca onde houve maior volume de negociação. Dentro do OB, o POC é o ponto de maior interesse institucional — onde o preço tende a respeitar mais. Adiciona precisão à entrada.',
+    },
+    {
+      id:'n5q4',
+      chart: buildChart_Cenario_Completo(),
+      question:'Cenário: H1 em alta (BOS validado). Pullback ao OB com FVG na zona de desconto (abaixo de 50% da Caixa de Gann). M5 forma um pequeno CHoCH de alta com rejeição de pavio longo. R:R projetado: 1:5. Você opera?',
+      options:['Não — muita informação, muito risco','Sim — todos os critérios do SMC estão alinhados: direção, zona, gatilho, R:R','Aguardar mais confirmação no D1','Vender — o pullback é muito forte'],
+      correct:1,
+      feedback:'✅ OPERAÇÃO! BOS H1 (direção) ✅ + OB/FVG na zona de desconto ✅ + CHoCH M5 como gatilho ✅ + R:R 1:5 ✅. Todos os critérios do método estão presentes. Essa é a configuração de alta probabilidade do SMC.',
+      feedbackWrong:'❌ Com todos os critérios alinhados — direção pelo BOS H1, zona pelo OB/FVG, gatilho pelo CHoCH M5, R:R mínimo —  a operação deve ser executada. Hesitar quando tudo está certo é tão ruim quanto operar sem critérios.',
+    },
+    {
+      id:'n5q5',
+      chart: buildChart_Dois_Stops(),
+      question:'Você tomou 2 stops seguidos hoje (perdeu $20). O alvo diário era $50. O que fazer?',
+      options:['Continuar operando — ainda tem margem no limite diário','Aumentar o tamanho da posição para recuperar mais rápido','Encerrar o dia — 2 stops seguidos é sinal de que o mercado não está favorável','Buscar operações de maior risco para compensar'],
+      correct:2,
+      feedback:'✅ Encerra o dia! O método é claro: 2 stops seguidos = mercado sem confluência para você hoje. Não tente recuperar — essa é a armadilha da emoção. Aceita os $20 de perda, fecha o computador, volta amanhã fresco.',
+      feedbackWrong:'❌ Dois stops seguidos é o sinal para parar. Aumentar posição ou buscar mais operações para "recuperar" é o erro mais comum e destrutivo. O método ensina: aceite o stop, preserve o capital, volte amanhã.',
+    },
+  ]
+},
+
+]; // fim LEVELS
+
+/* ═══════════════════════════════════════════════════
+   FUNÇÕES DE DESENHO DE GRÁFICO (SVG)
+   ═══════════════════════════════════════════════════ */
+
+/* Converte preço para coordenada Y dentro do SVG */
+function py(price, minP, maxP, h=260, topPad=10){
+  return topPad + (1-(price-minP)/(maxP-minP))*(h-topPad*2);
+}
+/* Coordenada X para índice de candle */
+function px(i, n, w=740, leftPad=10){ return leftPad + (i+.5)*(w-leftPad*2)/n; }
+/* Largura de candle */
+function cw(n, w=740, leftPad=10){ return Math.max(6,((w-leftPad*2)/n)*.62); }
+
+function makeCandle(i, o, h, l, c, minP, maxP, n){
+  const x=px(i,n), y_o=py(o,minP,maxP), y_h=py(h,minP,maxP),
+        y_l=py(l,minP,maxP), y_c=py(c,minP,maxP),
+        bull=c>=o, bw=cw(n), color=bull?C.bull:C.bear;
+  const bodyTop=Math.min(y_o,y_c), bodyH=Math.abs(y_o-y_c)||1.5;
+  return `<line x1="${x}" y1="${y_h}" x2="${x}" y2="${y_l}" stroke="${C.wick}" stroke-width="1.2"/>
+<rect x="${x-bw/2}" y="${bodyTop}" width="${bw}" height="${bodyH}" fill="${color}" rx="1"/>`;
+}
+
+function makeRect(x1,x2,yTop,yBot,fill,stroke,label='',labelColor='#fff',sw=1.2){
+  return `<rect x="${x1}" y="${yTop}" width="${x2-x1}" height="${yBot-yTop}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" rx="2"/>
+${label?`<text x="${x1+4}" y="${yTop+11}" font-size="8" fill="${labelColor}" font-family="monospace">${label}</text>`:''}`;
+}
+
+function makeLabel(x,y,text,color='#fff',size=8,anchor='middle'){
+  return `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-family="monospace" text-anchor="${anchor}">${text}</text>`;
+}
+
+function makeArrow(x1,y1,x2,y2,color='#fff'){
+  const angle=Math.atan2(y2-y1,x2-x1);
+  const ah=8, aw=5;
+  const p1=`${x2-ah*Math.cos(angle-aw/8)},${y2-ah*Math.sin(angle-aw/8)}`;
+  const p2=`${x2-ah*Math.cos(angle+aw/8)},${y2-ah*Math.sin(angle+aw/8)}`;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="1.5" stroke-dasharray="4,2"/>
+<polygon points="${x2},${y2} ${p1} ${p2}" fill="${color}"/>`;
+}
+
+/* ─── BUILDERS DE GRÁFICO ─── */
+function buildChart_HH_HL(){
+  // Alta: HH HH HL HL — 12 candles
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:106,l:100,c:105},
+    {o:105,h:108,l:102,c:103},{o:103,h:107,l:101,c:106},
+    {o:106,h:112,l:104,c:111},{o:111,h:113,l:107,c:108},
+    {o:108,h:111,l:106,c:110},{o:110,h:116,l:108,c:115},
+    {o:115,h:117,l:111,c:112},{o:112,h:115,l:110,c:114},
+    {o:114,h:120,l:112,c:119},{o:119,h:122,l:116,c:121},
+  ];
+  const minP=96,maxP=124; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // labels HH HL
+  [[1,106,'HH'],[4,112,'HH'],[7,116,'HH'],[10,120,'HH']].forEach(([i,p,t])=>{
+    svg+=makeLabel(px(i,n),py(p,minP,maxP)-6,t,C.bull,8);
+  });
+  [[3,101,'HL'],[6,106,'HL'],[9,110,'HL']].forEach(([i,p,t])=>{
+    svg+=makeLabel(px(i,n),py(p,minP,maxP)+14,t,C.bull,8);
+  });
+  return {svg,labels:['Estrutura de Alta — HH + HL']};
+}
+
+function buildChart_LH_LL(){
+  const data=[
+    {o:120,h:122,l:116,c:118},{o:118,h:120,l:114,c:115},
+    {o:115,h:117,l:111,c:116},{o:116,h:118,l:112,c:113},
+    {o:113,h:115,l:108,c:109},{o:109,h:111,l:106,c:110},
+    {o:110,h:112,l:106,c:107},{o:107,h:109,l:102,c:103},
+    {o:103,h:105,l:99,c:104},{o:104,h:106,l:100,c:101},
+    {o:101,h:103,l:96,c:97},{o:97,h:99,l:93,c:95},
+  ];
+  const minP=91,maxP=125; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  [[0,122,'LH'],[3,118,'LH'],[5,111,'LH'],[7,109,'LH']].forEach(([i,p,t])=>{
+    svg+=makeLabel(px(i,n),py(p,minP,maxP)-6,t,C.bear,8);
+  });
+  [[2,111,'LL'],[4,108,'LL'],[6,106,'LL'],[10,96,'LL']].forEach(([i,p,t])=>{
+    svg+=makeLabel(px(i,n),py(p,minP,maxP)+14,t,C.bear,8);
+  });
+  return {svg,labels:['Estrutura de Baixa — LH + LL']};
+}
+
+function buildChart_BOS_intro(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:107,l:100,c:106},
+    {o:106,h:108,l:103,c:104},{o:104,h:106,l:101,c:105},
+    {o:105,h:112,l:103,c:111},{o:111,h:114,l:108,c:109},
+    {o:109,h:111,l:106,c:110},{o:110,h:118,l:108,c:117},
+  ];
+  const minP=96,maxP=122; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // Caixa de Gann no topo anterior
+  const topoY=py(114,minP,maxP), meio=py(110,minP,maxP), fundoY=py(106,minP,maxP);
+  const x1=px(5,n)-cw(n)/2, x2=px(7,n)+cw(n)/2;
+  svg+=makeRect(x1,x2,topoY,fundoY,C.gann,C.gann2,'Caixa Gann','#7c5cff');
+  svg+=`<line x1="${x1}" y1="${meio}" x2="${x2}" y2="${meio}" stroke="${C.gann2}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel((x1+x2)/2,meio+4,'50%','#7c5cff',7);
+  svg+=`<line x1="${px(1,n)}" y1="${py(107,minP,maxP)}" x2="${px(7,n)+cw(n)}" y2="${py(107,minP,maxP)}" stroke="${C.bos}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(1,n),py(107,minP,maxP)-5,'Topo Anterior',C.bos,7,'start');
+  return {svg,labels:['BOS precisa romper os 50% da Caixa de Gann']};
+}
+
+function buildChart_FakeBOS(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:107,l:100,c:106},
+    {o:106,h:108,l:103,c:104},{o:104,h:106,l:101,c:105},
+    {o:105,h:107,l:103,c:106},{o:106,h:109,l:104,c:105},
+    {o:105,h:107.5,l:102,c:103},{o:103,h:105,l:99,c:100},
+  ];
+  const minP=96,maxP=114; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  const topoY=py(109,minP,maxP),fundoY=py(104,minP,maxP),meio=py(106.5,minP,maxP);
+  const x1=px(4,n)-cw(n), x2=px(6,n)+cw(n);
+  svg+=makeRect(x1,x2,topoY,fundoY,C.gann,C.gann2,'','#7c5cff');
+  svg+=`<line x1="${x1}" y1="${meio}" x2="${x2}" y2="${meio}" stroke="${C.gann2}" stroke-width="1.2" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(x2+3,meio+3,'50%','#7c5cff',7,'start');
+  svg+=`<line x1="${px(1,n)}" y1="${py(107,minP,maxP)}" x2="${px(7,n)+cw(n)}" y2="${py(107,minP,maxP)}" stroke="${C.bear}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(3,n),py(107,minP,maxP)-5,'Topo Anterior',C.bear,7,'middle');
+  svg+=makeLabel(px(5,n),py(109,minP,maxP)-7,'❌ Fake BOS',C.bear,8,'middle');
+  return {svg,labels:['Fake BOS — sem romper 50% da Caixa de Gann']};
+}
+
+function buildChart_CHoCH(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:108,l:100,c:107},
+    {o:107,h:110,l:104,c:105},{o:105,h:107,l:101,c:106},
+    {o:106,h:111,l:104,c:110},{o:110,h:112,l:106,c:108},
+    {o:108,h:109,l:103,c:104},{o:104,h:106,l:99,c:100},
+    {o:100,h:102,l:95,c:96},
+  ];
+  const minP=92,maxP=116; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  svg+=`<line x1="${px(2,n)}" y1="${py(104,minP,maxP)}" x2="${px(8,n)+cw(n)}" y2="${py(104,minP,maxP)}" stroke="${C.choch}" stroke-width="1.2" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(5,n),py(104,minP,maxP)-5,'Último Fundo',C.choch,7,'middle');
+  svg+=makeLabel(px(4,n),py(111,minP,maxP)-7,'Topo menor (LH)',C.bear,7,'middle');
+  svg+=makeLabel(px(8,n),py(95,minP,maxP)+14,'CHoCH',C.choch,9,'middle');
+  const fundoX1=px(7,n)-cw(n),fundoX2=px(8,n)+cw(n);
+  const yt=py(106,minP,maxP),yb=py(99,minP,maxP),ym=py(102.5,minP,maxP);
+  svg+=makeRect(fundoX1,fundoX2,yt,yb,C.gann,C.gann2,'','#7c5cff');
+  svg+=`<line x1="${fundoX1}" y1="${ym}" x2="${fundoX2}" y2="${ym}" stroke="${C.gann2}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  return {svg,labels:['CHoCH — topo menor + rompimento do fundo']};
+}
+
+function buildChart_OB_compra(){
+  const data=[
+    {o:110,h:112,l:106,c:108},{o:108,h:110,l:104,c:106},
+    {o:106,h:107,l:100,c:101},{o:101,h:103,l:99,c:102},
+    {o:102,h:109,l:100,c:108},{o:108,h:116,l:106,c:115},
+    {o:115,h:118,l:111,c:117},{o:117,h:120,l:114,c:119},
+  ];
+  const minP=96,maxP=124; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  const obX1=px(2,n)-cw(n)/2, obX2=px(2,n)+cw(n)*1.5;
+  svg+=makeRect(obX1,obX2,py(107,minP,maxP),py(100,minP,maxP),C.ob,C.ob2,'OB Compra',C.accent2);
+  svg+=makeArrow(px(2,n),py(103.5,minP,maxP),px(2,n),py(107,minP,maxP)+18,'#0085ff');
+  return {svg,labels:['Order Block de Compra — último candle vermelho antes do impulso']};
+}
+
+function buildChart_FVG(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:105,l:100,c:104},
+    {o:104,h:112,l:103,c:111},{o:111,h:116,l:109,c:115},
+    {o:115,h:118,l:111,c:113},{o:113,h:115,l:110,c:114},
+  ];
+  const minP=96,maxP=122; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // FVG: max do candle 1 até min do candle 3
+  const fvgTop=py(109,minP,maxP), fvgBot=py(103,minP,maxP);
+  const fx1=px(1,n)-cw(n)/2, fx2=px(3,n)+cw(n)/2;
+  svg+=makeRect(fx1,fx2,fvgTop,fvgBot,C.fvg,C.fvg2,'FVG',C.accent);
+  // setas indicando gap
+  svg+=`<line x1="${fx1-2}" y1="${fvgTop}" x2="${fx2+2}" y2="${fvgTop}" stroke="${C.fvg2}" stroke-width="1.5"/>`;
+  svg+=`<line x1="${fx1-2}" y1="${fvgBot}" x2="${fx2+2}" y2="${fvgBot}" stroke="${C.fvg2}" stroke-width="1.5"/>`;
+  svg+=makeLabel((fx1+fx2)/2+16,fvgTop-5,'Max Candle 1',C.accent,7,'middle');
+  svg+=makeLabel((fx1+fx2)/2+16,fvgBot+10,'Min Candle 3',C.accent,7,'middle');
+  return {svg,labels:['FVG — gap entre máxima do C1 e mínima do C3']};
+}
+
+function buildChart_OB_qual_entrar(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:109,l:100,c:108},
+    {o:108,h:114,l:106,c:113},{o:113,h:116,l:110,c:112},
+    {o:112,h:113,l:107,c:108},{o:108,h:110,l:104,c:106},
+    {o:106,h:108,l:102,c:104},{o:104,h:106,l:100,c:102},
+  ];
+  const minP=96,maxP=120; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // FVG (mais alto)
+  svg+=makeRect(px(1,n)-cw(n)/2,px(3,n)+cw(n)/2,py(110,minP,maxP),py(108,minP,maxP),C.fvg,C.fvg2,'FVG',C.accent);
+  // OB (mais baixo — extremidade)
+  svg+=makeRect(px(0,n)-cw(n)/2,px(1,n)+cw(n)/2,py(103,minP,maxP),py(98,minP,maxP),C.ob,C.ob2,'OB',C.accent2);
+  svg+=makeLabel(px(3,n),py(107,minP,maxP)+18,'← Mais assertivo',C.accent2,7,'middle');
+  return {svg,labels:['OB (zona azul) fica nas extremidades — mais assertivo']};
+}
+
+function buildChart_OB_validado(){
+  const data=[
+    {o:104,h:106,l:100,c:101},{o:101,h:103,l:99,c:102},
+    {o:102,h:112,l:101,c:111},{o:111,h:116,l:109,c:115},
+    {o:115,h:118,l:111,c:117},
+  ];
+  const minP=96,maxP=122; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // OB
+  svg+=makeRect(px(0,n)-cw(n)/2,px(1,n)+cw(n)/2,py(106,minP,maxP),py(99,minP,maxP),C.ob,C.ob2,'OB',C.accent2);
+  // FVG gerado
+  svg+=makeRect(px(1,n)+cw(n)/2,px(3,n)-cw(n)/2,py(109,minP,maxP),py(101,minP,maxP),C.fvg,C.fvg2,'FVG',C.accent);
+  svg+=makeLabel(px(2,n),py(118,minP,maxP)-5,'✅ OB Validado',C.accent,8,'middle');
+  svg+=makeLabel(px(2,n),py(118,minP,maxP)+6,'(gerou FVG)',C.muted||'#5a7898',7,'middle');
+  return {svg,labels:['OB Validado = OB que gerou FVG (ineficiência) + candles de força']};
+}
+
+function buildChart_SL_posicao(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:109,l:100,c:108},
+    {o:108,h:114,l:106,c:113},{o:113,h:116,l:110,c:112},
+    {o:112,h:113,l:107,c:108},{o:108,h:110,l:104,c:106},
+  ];
+  const minP=93,maxP=120; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // OB
+  const obX1=px(0,n)-cw(n)/2, obX2=px(1,n)+cw(n)/2;
+  svg+=makeRect(obX1,obX2,py(103,minP,maxP),py(98,minP,maxP),C.ob,C.ob2,'OB Entrada',C.accent2);
+  // SL line
+  svg+=`<line x1="${obX1}" y1="${py(97,minP,maxP)}" x2="${px(5,n)+cw(n)}" y2="${py(97,minP,maxP)}" stroke="${C.bear}" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+  svg+=makeLabel(px(3,n),py(97,minP,maxP)+10,'Stop Loss',C.bear,8,'middle');
+  // alvo
+  svg+=`<line x1="${obX1}" y1="${py(116,minP,maxP)}" x2="${px(5,n)+cw(n)}" y2="${py(116,minP,maxP)}" stroke="${C.bull}" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+  svg+=makeLabel(px(3,n),py(116,minP,maxP)-5,'Alvo (Estrutura)',C.bull,8,'middle');
+  return {svg,labels:['SL abaixo do OB · Alvo na estrutura seguinte']};
+}
+
+function buildChart_BreakerBlock(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:108,l:100,c:107},
+    {o:107,h:111,l:105,c:106},{o:106,h:108,l:102,c:107},
+    {o:107,h:114,l:105,c:113},{o:113,h:116,l:109,c:111},
+    {o:111,h:113,l:107,c:108},{o:108,h:109,l:102,c:103},
+    {o:103,h:105,l:98,c:99},
+  ];
+  const minP=94,maxP=120; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // Ex-OB de compra agora quebrado → Breaker
+  svg+=makeRect(px(1,n)-cw(n)/2,px(2,n)+cw(n)/2,py(108,minP,maxP),py(100,minP,maxP),C.bb,C.bb2,'BB (Venda)',C.yellow);
+  svg+=makeLabel(px(1,n),py(100,minP,maxP)+18,'Era OB Compra →',C.yellow,7,'middle');
+  svg+=makeLabel(px(1,n),py(100,minP,maxP)+27,'Virou Breaker Block',C.yellow,7,'middle');
+  svg+=`<line x1="${px(1,n)}" y1="${py(100,minP,maxP)}" x2="${px(8,n)+cw(n)}" y2="${py(100,minP,maxP)}" stroke="${C.bb2}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  return {svg,labels:['Breaker Block — OB de compra rompido vira zona de venda']};
+}
+
+function buildChart_IFVG(){
+  const data=[
+    {o:100,h:102,l:98,c:101},{o:101,h:108,l:99,c:107},
+    {o:107,h:113,l:105,c:112},{o:112,h:115,l:109,c:111},
+    {o:111,h:113,l:107,c:109},{o:109,h:110,l:104,c:105},
+    {o:105,h:107,l:100,c:101},{o:101,h:103,l:96,c:97},
+  ];
+  const minP=93,maxP=120; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // Ex-FVG de alta agora invertido
+  svg+=makeRect(px(1,n)-cw(n)/2,px(3,n)+cw(n)/2,py(107,minP,maxP),py(99,minP,maxP),C.ifvg,C.ifvg2,'IFVG (Venda)',C.bear);
+  svg+=makeLabel(px(2,n),py(99,minP,maxP)+14,'Ex-FVG Alta → IFVG',C.bear,7,'middle');
+  return {svg,labels:['IFVG — FVG de alta rompido vira zona de venda']};
+}
+
+function buildChart_BB_entrada(){
+  const data=[
+    {o:110,h:113,l:107,c:112},{o:112,h:118,l:110,c:117},
+    {o:117,h:120,l:112,c:113},{o:113,h:115,l:108,c:109},
+    {o:109,h:111,l:104,c:105},{o:105,h:112,l:103,c:111},
+    {o:111,h:113,l:107,c:108},{o:108,h:109,l:103,c:104},
+  ];
+  const minP=99,maxP=125; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // BB zone
+  svg+=makeRect(px(0,n)-cw(n)/2,px(1,n)+cw(n)/2,py(118,minP,maxP),py(110,minP,maxP),C.bb,C.bb2,'BB → Venda',C.yellow);
+  // retorno ao BB
+  svg+=makeArrow(px(5,n),py(111,minP,maxP),px(0,n)+cw(n),py(115,minP,maxP),C.yellow);
+  svg+=makeLabel(px(4,n),py(111,minP,maxP)+14,'Reteste ao BB',C.yellow,8,'middle');
+  svg+=makeLabel(px(4,n),py(111,minP,maxP)+23,'→ Entrada VENDA',C.bear,7,'middle');
+  return {svg,labels:['Reteste ao Breaker Block = oportunidade de VENDA']};
+}
+
+function buildChart_Confluence(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:109,l:100,c:108},
+    {o:108,h:115,l:106,c:114},{o:114,h:117,l:111,c:113},
+    {o:113,h:114,l:108,c:110},{o:110,h:112,l:105,c:107},
+    {o:107,h:109,l:103,c:105},
+  ];
+  const minP=95,maxP=122; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // OB e FVG sobrepostos
+  svg+=makeRect(px(0,n)-cw(n)/2,px(2,n)+cw(n)/2,py(109,minP,maxP),py(100,minP,maxP),C.ob,C.ob2,'OB',C.accent2);
+  svg+=makeRect(px(0,n)+cw(n)/2,px(2,n)-cw(n)/2,py(106,minP,maxP),py(102,minP,maxP),C.fvg,C.fvg2,'FVG',C.accent);
+  svg+=makeLabel(px(1,n),py(100,minP,maxP)+18,'⚡ Confluência',C.accent,8,'middle');
+  svg+=makeLabel(px(1,n),py(100,minP,maxP)+27,'OB + FVG = Alta Probabilidade',C.accent,7,'middle');
+  return {svg,labels:['Confluência OB + FVG = zona de altíssima probabilidade']};
+}
+
+function buildChart_Mitigation(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:108,l:100,c:107},
+    {o:107,h:113,l:105,c:112},{o:112,h:116,l:110,c:115},
+    {o:115,h:117,l:111,c:113},{o:113,h:115,l:109,c:110},
+    {o:110,h:112,l:106,c:108},{o:108,h:110,l:103,c:105},
+  ];
+  const minP=95,maxP=122; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // BOS
+  svg+=`<line x1="${px(2,n)}" y1="${py(113,minP,maxP)}" x2="${px(7,n)+cw(n)}" y2="${py(113,minP,maxP)}" stroke="${C.bos}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(3,n),py(113,minP,maxP)-5,'BOS validado',C.bos,7,'middle');
+  // OB para mitigação
+  svg+=makeRect(px(0,n)-cw(n)/2,px(2,n)+cw(n)/2,py(108,minP,maxP),py(100,minP,maxP),C.ob,C.ob2,'OB — aguardar gatilho',C.accent2);
+  svg+=makeArrow(px(7,n),py(105,minP,maxP),px(1,n)+cw(n),py(104,minP,maxP),C.accent2);
+  svg+=makeLabel(px(5,n),py(105,minP,maxP)+14,'Mitigação ao OB',C.accent2,7,'middle');
+  return {svg,labels:['Mitigação ao OB — aguardar candle GATILHO para entrar']};
+}
+
+function buildChart_TopDown(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:109,l:100,c:108},
+    {o:108,h:115,l:106,c:114},{o:114,h:118,l:112,c:116},
+    {o:116,h:118,l:112,c:114},{o:114,h:116,l:109,c:111},
+    {o:111,h:113,l:106,c:108},{o:108,h:110,l:103,c:105},
+  ];
+  const minP=95,maxP=123; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  svg+=`<line x1="${px(2,n)}" y1="${py(115,minP,maxP)}" x2="${px(7,n)+cw(n)}" y2="${py(115,minP,maxP)}" stroke="${C.bos}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(4,n),py(115,minP,maxP)-5,'BOS H1 ✅',C.bos,7,'middle');
+  svg+=makeRect(px(0,n)-cw(n)/2,px(2,n)+cw(n)/2,py(109,minP,maxP),py(100,minP,maxP),C.ob,'rgba(0,133,255,.6)','OB+FVG ← Entrada',C.accent2);
+  svg+=makeLabel(px(1,n),py(100,minP,maxP)+18,'SL abaixo | Alvo: BOS',C.muted||'#5a7898',7,'middle');
+  svg+=makeArrow(px(7,n),py(105,minP,maxP),px(1,n)+cw(n),py(104,minP,maxP),C.accent);
+  return {svg,labels:['Plano completo: BOS define direção + OB/FVG é a entrada']};
+}
+
+function buildChart_RR(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:107,l:100,c:106},
+    {o:106,h:110,l:104,c:109},{o:109,h:113,l:107,c:112},
+  ];
+  // Escala personalizada em pontos de XAU
+  const minP=1888, maxP=1944; const n=data.length;
+  const pxFn=(i)=>px(i,n), pyFn=(p)=>py(p,minP,maxP);
+  // Candles ajustados
+  const realData=[
+    {o:1900,h:1904,l:1897,c:1902},{o:1902,h:1907,l:1899,c:1906},
+    {o:1906,h:1912,l:1903,c:1911},{o:1911,h:1916,l:1908,c:1914},
+  ];
+  let svg=realData.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // Entrada
+  svg+=`<line x1="0" y1="${pyFn(1900)}" x2="760" y2="${pyFn(1900)}" stroke="${C.accent}" stroke-width="1.2" stroke-dasharray="4,2"/>`;
+  svg+=makeLabel(6,pyFn(1900)-4,'Entrada: 1900',C.accent,7,'start');
+  // SL
+  svg+=`<line x1="0" y1="${pyFn(1890)}" x2="760" y2="${pyFn(1890)}" stroke="${C.bear}" stroke-width="1.2" stroke-dasharray="4,2"/>`;
+  svg+=makeLabel(6,pyFn(1890)+10,'SL: 1890 (-10)',C.bear,7,'start');
+  // Alvo
+  svg+=`<line x1="0" y1="${pyFn(1940)}" x2="760" y2="${pyFn(1940)}" stroke="${C.bull}" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+  svg+=makeLabel(6,pyFn(1940)-4,'Alvo: 1940 (+40)',C.bull,7,'start');
+  // Zona de risco (vermelho)
+  svg+=makeRect(0,760,pyFn(1900),pyFn(1890),C.stop,C.ifvg2,'','');
+  // Zona de lucro (verde)
+  svg+=makeRect(0,760,pyFn(1940),pyFn(1900),'rgba(0,200,150,.08)',C.fvg2,'','');
+  svg+=makeLabel(680,pyFn(1915),'R:R',C.text,8,'middle');
+  svg+=makeLabel(680,pyFn(1915)+10,'= 1:4',C.accent,10,'middle');
+  return {svg,labels:['Cálculo R:R — Risco 10pts vs Retorno 40pts']};
+}
+
+function buildChart_FakeBOS_avancado(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:107,l:100,c:106},
+    {o:106,h:110,l:104,c:109},{o:109,h:113,l:107,c:111},
+    {o:111,h:116,l:109,c:112},{o:112,h:115.5,l:107,c:108},
+    {o:108,h:109,l:103,c:104},{o:104,h:106,l:99,c:100},
+  ];
+  const minP=95,maxP=120; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // Caixa Gann
+  const topoY=py(116,minP,maxP),fundoY=py(109,minP,maxP),meio=py(112.5,minP,maxP);
+  const gx1=px(3,n)-cw(n), gx2=px(5,n)+cw(n);
+  svg+=makeRect(gx1,gx2,topoY,fundoY,C.gann,C.gann2,'Caixa Gann','#7c5cff');
+  svg+=`<line x1="${gx1}" y1="${meio}" x2="${gx2}" y2="${meio}" stroke="${C.gann2}" stroke-width="1.2" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(gx2+3,meio+3,'50%','#7c5cff',7,'start');
+  svg+=makeLabel(px(4,n),py(116,minP,maxP)-7,'❌ Fake BOS',C.bear,8,'middle');
+  svg+=makeLabel(px(4,n),py(116,minP,maxP)-16,'(fechou dentro da Caixa)',C.muted||'#5a7898',6,'middle');
+  return {svg,labels:['Fake BOS Avançado — tocou o topo mas fechou dentro da Caixa Gann']};
+}
+
+function buildChart_Gerenciamento(){
+  // Gráfico simples estilo "banca" — visual de risco
+  let svg='';
+  // Barra de banca
+  svg+=`<rect x="40" y="20" width="600" height="30" fill="rgba(255,255,255,.05)" rx="4"/>`;
+  svg+=`<rect x="40" y="20" width="600" height="30" fill="rgba(0,200,150,.15)" rx="4"/>`;
+  svg+=makeLabel(340,40,'$1.000 — Banca Total',C.accent,10,'middle');
+  // 5 operações
+  for(let i=0;i<5;i++){
+    const x=40+i*120+10;
+    svg+=`<rect x="${x}" y="70" width="100" height="40" fill="rgba(255,71,87,.2)" stroke="rgba(255,71,87,.4)" stroke-width="1" rx="4"/>`;
+    svg+=makeLabel(x+50,88,`Op ${i+1}`,C.bear,8,'middle');
+    svg+=makeLabel(x+50,100,'SL $10',C.bear,7,'middle');
+  }
+  svg+=makeLabel(340,130,'5 × $10 = $50 de risco máximo diário (5%)',C.text,8,'middle');
+  // linha divisória
+  svg+=`<line x1="40" y1="145" x2="640" y2="145" stroke="${C.border||'rgba(255,255,255,.07)'}" stroke-width="1"/>`;
+  svg+=makeLabel(340,165,'Se bater 2 stops seguidos → FECHAR O DIA',C.yellow,9,'middle');
+  svg+=makeLabel(340,180,'Aceitar a perda · Preservar o capital',C.muted||'#5a7898',8,'middle');
+  return {svg,labels:['Gerenciamento: 5 operações × $10 SL = $50 risco máximo (5%)']};
+}
+
+function buildChart_BreakEven(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:107,l:100,c:106},
+    {o:106,h:112,l:104,c:111},{o:111,h:116,l:109,c:115},
+    {o:115,h:118,l:111,c:116},
+  ];
+  const minP=94,maxP=124; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // Entrada
+  svg+=`<line x1="0" y1="${py(100,minP,maxP)}" x2="760" y2="${py(100,minP,maxP)}" stroke="${C.accent}" stroke-width="1.2" stroke-dasharray="4,2"/>`;
+  svg+=makeLabel(6,py(100,minP,maxP)-4,'Entrada (Break Even)',C.accent,7,'start');
+  // 2:1 atingido
+  svg+=`<line x1="0" y1="${py(110,minP,maxP)}" x2="760" y2="${py(110,minP,maxP)}" stroke="${C.yellow}" stroke-width="1.2" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(6,py(110,minP,maxP)-4,'2:1 atingido → Mover SL',C.yellow,7,'start');
+  // alvo final
+  svg+=`<line x1="0" y1="${py(120,minP,maxP)}" x2="760" y2="${py(120,minP,maxP)}" stroke="${C.bull}" stroke-width="1.5" stroke-dasharray="4,2"/>`;
+  svg+=makeLabel(6,py(120,minP,maxP)-4,'Alvo máximo (4:1)',C.bull,7,'start');
+  // SL original abaixo
+  svg+=`<line x1="0" y1="${py(95,minP,maxP)}" x2="760" y2="${py(95,minP,maxP)}" stroke="${C.bear}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(6,py(95,minP,maxP)+10,'SL original',C.bear,7,'start');
+  return {svg,labels:['Break Even — ao atingir 2:1 mova o SL para a entrada']};
+}
+
+function buildChart_MultiTimeframe(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:109,l:100,c:108},
+    {o:108,h:115,l:106,c:114},{o:114,h:118,l:112,c:116},
+    {o:116,h:118,l:112,c:114},{o:114,h:116,l:109,c:111},
+    {o:111,h:113,l:106,c:108},{o:108,h:110,l:103,c:106},
+    {o:106,h:109,l:104,c:108},
+  ];
+  const minP=95,maxP=123; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // OB H1
+  svg+=makeRect(px(0,n)-cw(n)/2,px(2,n)+cw(n)/2,py(109,minP,maxP),py(100,minP,maxP),C.ob,C.ob2,'OB H1',C.accent2);
+  // CHoCH M5 dentro do OB
+  svg+=`<line x1="${px(7,n)}" y1="${py(103,minP,maxP)}" x2="${px(8,n)+cw(n)}" y2="${py(103,minP,maxP)}" stroke="${C.bos}" stroke-width="1.2" stroke-dasharray="2,2"/>`;
+  svg+=makeLabel(px(8,n),py(103,minP,maxP)-5,'CHoCH M5 → Gatilho',C.bos,7,'end');
+  // BOS H1
+  svg+=`<line x1="${px(2,n)}" y1="${py(115,minP,maxP)}" x2="${px(8,n)+cw(n)}" y2="${py(115,minP,maxP)}" stroke="${C.bos}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(4,n),py(115,minP,maxP)-5,'BOS H1',C.bos,7,'middle');
+  return {svg,labels:['Top-Down: H1 (direção) + M5 CHoCH no OB (gatilho)']};
+}
+
+function buildChart_LiquidityGrab(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:107,l:100,c:106},
+    {o:106,h:110,l:104,c:109},{o:109,h:112,l:107,c:111},
+    {o:111,h:117,l:109,c:110},{o:110,h:111,l:104,c:105},
+    {o:105,h:107,l:100,c:101},{o:101,h:103,l:96,c:97},
+  ];
+  const minP=92,maxP=122; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // Topo anterior
+  svg+=`<line x1="${px(3,n)}" y1="${py(112,minP,maxP)}" x2="${px(7,n)+cw(n)}" y2="${py(112,minP,maxP)}" stroke="${C.bear}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(3,n),py(112,minP,maxP)-5,'Topo Anterior',C.bear,7,'start');
+  // Candle de liquidity grab (wick acima)
+  svg+=makeLabel(px(4,n),py(117,minP,maxP)-7,'💧 Liquidity Grab',C.yellow,8,'middle');
+  svg+=makeLabel(px(4,n),py(117,minP,maxP)-16,'(varrendo stops)',C.muted||'#5a7898',6,'middle');
+  // Caixa Gann
+  const gx1=px(3,n)-cw(n),gx2=px(5,n)+cw(n);
+  svg+=makeRect(gx1,gx2,py(117,minP,maxP),py(109,minP,maxP),C.gann,C.gann2,'','#7c5cff');
+  svg+=makeLabel((gx1+gx2)/2,py(113,minP,maxP)+3,'50% não rompido',C.gann2||'#7c5cff',6,'middle');
+  return {svg,labels:['Liquidity Grab — varrimento de stops antes da queda forte']};
+}
+
+function buildChart_POC(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:109,l:100,c:108},
+    {o:108,h:114,l:106,c:113},{o:113,h:116,l:110,c:115},
+    {o:115,h:117,l:111,c:113},{o:113,h:115,l:109,c:110},
+    {o:110,h:112,l:106,c:108},
+  ];
+  const minP=95,maxP=122; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // OB
+  svg+=makeRect(px(0,n)-cw(n)/2,px(2,n)+cw(n)/2,py(109,minP,maxP),py(100,minP,maxP),C.ob,C.ob2,'OB',C.accent2);
+  // POC dentro do OB
+  svg+=`<line x1="${px(0,n)-cw(n)/2}" y1="${py(104,minP,maxP)}" x2="${px(2,n)+cw(n)/2}" y2="${py(104,minP,maxP)}" stroke="${C.yellow}" stroke-width="2"/>`;
+  svg+=makeLabel(px(1,n),py(104,minP,maxP)+10,'POC',C.yellow,8,'middle');
+  svg+=makeLabel(px(1,n),py(104,minP,maxP)+19,'(maior volume)',C.yellow,6,'middle');
+  return {svg,labels:['POC dentro do OB = nível de maior probabilidade de reação']};
+}
+
+function buildChart_Cenario_Completo(){
+  const data=[
+    {o:100,h:103,l:98,c:102},{o:102,h:109,l:100,c:108},
+    {o:108,h:115,l:106,c:114},{o:114,h:118,l:112,c:116},
+    {o:116,h:118,l:111,c:113},{o:113,h:115,l:108,c:110},
+    {o:110,h:112,l:105,c:107},{o:107,h:109,l:102,c:104},
+    {o:104,h:107,l:103,c:106},
+  ];
+  const minP=95,maxP=123; const n=data.length;
+  let svg=data.map((d,i)=>makeCandle(i,d.o,d.h,d.l,d.c,minP,maxP,n)).join('');
+  // BOS H1
+  svg+=`<line x1="${px(2,n)}" y1="${py(115,minP,maxP)}" x2="${px(8,n)+cw(n)}" y2="${py(115,minP,maxP)}" stroke="${C.bos}" stroke-width="1" stroke-dasharray="3,2"/>`;
+  svg+=makeLabel(px(4,n),py(115,minP,maxP)-5,'BOS H1 ✅',C.bos,7,'middle');
+  // OB+FVG zona de desconto
+  svg+=makeRect(px(0,n)-cw(n)/2,px(2,n)+cw(n)/2,py(109,minP,maxP),py(100,minP,maxP),'rgba(0,133,255,.2)','rgba(0,133,255,.5)','OB+FVG ✅',C.accent2);
+  // Caixa Gann
+  const gx1=px(2,n),gx2=px(5,n)+cw(n);
+  svg+=makeRect(gx1,gx2,py(118,minP,maxP),py(108,minP,maxP),C.gann,C.gann2,'','');
+  svg+=makeLabel((gx1+gx2)/2,py(113,minP,maxP)+3,'Zona Desconto',C.gann2||'#7c5cff',6,'middle');
+  // CHoCH M5
+  svg+=`<line x1="${px(7,n)}" y1="${py(104,minP,maxP)}" x2="${px(8,n)+cw(n)}" y2="${py(104,minP,maxP)}" stroke="${C.bos}" stroke-width="1" stroke-dasharray="2,2"/>`;
+  svg+=makeLabel(px(8,n),py(104,minP,maxP)-5,'CHoCH M5 ✅',C.bos,7,'end');
+  svg+=makeLabel(px(4,n),py(100,minP,maxP)+18,'R:R 1:5 ✅ → OPERAR!',C.accent,8,'middle');
+  return {svg,labels:['Cenário completo — todos os critérios alinhados']};
+}
+
+function buildChart_Dois_Stops(){
+  let svg='';
+  // Visual de gestão de risco
+  svg+=makeLabel(380,30,'Histórico do Dia',C.text,10,'middle');
+  // Op 1 — stop
+  svg+=`<rect x="60" y="50" width="260" height="50" fill="rgba(255,71,87,.15)" stroke="rgba(255,71,87,.4)" rx="6"/>`;
+  svg+=makeLabel(190,70,'Operação 1',C.text,9,'middle');
+  svg+=makeLabel(190,85,'❌ Stop Loss — $10',C.bear,8,'middle');
+  // Op 2 — stop
+  svg+=`<rect x="60" y="115" width="260" height="50" fill="rgba(255,71,87,.15)" stroke="rgba(255,71,87,.4)" rx="6"/>`;
+  svg+=makeLabel(190,135,'Operação 2',C.text,9,'middle');
+  svg+=makeLabel(190,150,'❌ Stop Loss — $10',C.bear,8,'middle');
+  // Status
+  svg+=`<rect x="440" y="50" width="260" height="115" fill="rgba(255,167,2,.08)" stroke="rgba(255,167,2,.3)" rx="6"/>`;
+  svg+=makeLabel(570,90,'⛔ ENCERRAR O DIA',C.yellow,9,'middle');
+  svg+=makeLabel(570,108,'Perda: $20',C.bear,8,'middle');
+  svg+=makeLabel(570,122,'Não tente recuperar',C.muted||'#5a7898',7,'middle');
+  svg+=makeLabel(570,135,'Volta amanhã 💪',C.muted||'#5a7898',7,'middle');
+  return {svg,labels:['2 stops seguidos = encerrar o dia — sem tentar recuperar']};
+}
+
+/* ═════════════════════════════════════════════════════
+   ENGINE DO JOGO
+   ═════════════════════════════════════════════════════ */
+function simInit(){
+  buildLevelMap();
+}
+
+function buildLevelMap(){
+  const wrap=document.getElementById('sim-level-nodes');
+  if(!wrap) return;
+  wrap.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const passed=SIM.levelPassed[i];
+    const isNext=!passed && (i===0||SIM.levelPassed[i-1]);
+    const locked=!passed && !isNext;
+    const node=document.createElement('div');
+    node.style.cssText=`
+      display:flex;flex-direction:column;align-items:center;gap:5px;cursor:${locked?'not-allowed':'pointer'};
+      opacity:${locked?.4:1};transition:transform .15s;
+    `;
+    node.innerHTML=`
+      <div style="
+        width:52px;height:52px;border-radius:50%;
+        background:${passed?'rgba(0,200,150,.2)':isNext?'rgba(0,133,255,.15)':'rgba(255,255,255,.04)'};
+        border:2px solid ${passed?'var(--accent)':isNext?'var(--accent2)':'rgba(255,255,255,.12)'};
+        display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+      ">${passed?'✅':lv.emoji}</div>
+      <div style="font-size:.62rem;color:${passed?'var(--accent)':isNext?'var(--text)':'var(--muted)'};text-align:center;max-width:64px;line-height:1.3">${'Nível '+lv.id}</div>
+      ${SIM.levelScores[i]?`<div style="font-size:.6rem;color:var(--accent)">${SIM.levelScores[i]} pts</div>`:''}
+    `;
+    if(!locked){
+      node.onclick=()=>simStartLevel(i);
+      node.onmouseover=()=>!locked&&(node.style.transform='scale(1.08)');
+      node.onmouseout=()=>node.style.transform='scale(1)';
+    }
+    wrap.appendChild(node);
+    if(i<LEVELS.length-1){
+      const sep=document.createElement('div');
+      sep.style.cssText='width:24px;height:2px;background:rgba(255,255,255,.08);margin-top:25px;border-radius:1px;';
+      wrap.appendChild(sep);
+    }
+  });
+}
+
+function simStartLevel(lvIdx){
+  SIM.currentLevel=lvIdx;
+  SIM.currentQ=0;
+  SIM.lives=3;
+  SIM.combo=1;
+  SIM.answered=false;
+  const lv=LEVELS[lvIdx];
+  document.getElementById('sim-arena').style.display='block';
+  document.getElementById('sim-level-complete').style.display='none';
+  document.getElementById('sim-level-title').textContent=lv.title;
+  document.getElementById('sim-level-sub').textContent=lv.sub;
+  simRenderQuestion();
+}
+
+function simRenderQuestion(){
+  const lv=LEVELS[SIM.currentLevel];
+  const q=lv.questions[SIM.currentQ];
+  if(!q){simShowComplete();return;}
+  SIM.answered=false;
+
+  // Atualiza info
+  document.getElementById('sim-q-num').textContent=`${SIM.currentQ+1}/${lv.questions.length}`;
+  document.getElementById('sim-lives').textContent='❤️'.repeat(SIM.lives)+'🖤'.repeat(Math.max(0,3-SIM.lives));
+  document.getElementById('sim-combo').textContent=`x${SIM.combo}`;
+  document.getElementById('sim-score-badge').textContent=`⭐ ${SIM.score} pts`;
+
+  // Gráfico
+  const chartEl=document.getElementById('sim-chart');
+  if(chartEl && q.chart) chartEl.innerHTML=q.chart.svg;
+  if(q.chart && q.chart.labels){
+    document.getElementById('sim-chart-hint').textContent=q.chart.labels[0]||'';
+  }
+
+  // Questão
+  document.getElementById('sim-question-text').textContent=q.question;
+
+  // Opções
+  const opWrap=document.getElementById('sim-options');
+  opWrap.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=opt;
+    btn.style.cssText=`
+      background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+      border-radius:10px;padding:12px 14px;font-size:.78rem;color:var(--text);
+      cursor:pointer;text-align:left;line-height:1.4;transition:all .15s;
+      font-family:var(--font);
+    `;
+    btn.onmouseover=()=>{if(!SIM.answered)btn.style.borderColor='rgba(0,133,255,.5)';};
+    btn.onmouseout=()=>{if(!SIM.answered)btn.style.borderColor='rgba(255,255,255,.1)';};
+    btn.onclick=()=>simAnswer(i,btn);
+    opWrap.appendChild(btn);
+  });
+
+  // Esconde feedback e próximo
+  document.getElementById('sim-feedback').style.display='none';
+  document.getElementById('sim-next-btn').style.display='none';
+}
+
+function simAnswer(chosen, btn){
+  if(SIM.answered) return;
+  SIM.answered=true;
+  const lv=LEVELS[SIM.currentLevel];
+  const q=lv.questions[SIM.currentQ];
+  const correct=chosen===q.correct;
+
+  // Visual das opções
+  document.getElementById('sim-options').querySelectorAll('button').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct){
+      b.style.background='rgba(0,200,150,.15)';
+      b.style.borderColor='var(--accent)';
+      b.style.color='var(--accent)';
+    } else if(i===chosen && !correct){
+      b.style.background='rgba(255,71,87,.15)';
+      b.style.borderColor='var(--red)';
+      b.style.color='var(--red)';
+    }
+  });
+
+  // Pontuação e combo
+  if(correct){
+    const pts=100*SIM.combo;
+    SIM.score+=pts;
+    SIM.combo=Math.min(SIM.combo+1,5);
+    SIM.streak++;
+    // XP
+    SIM.xp+=lv.xpReward/lv.questions.length;
+    updateXPBar();
+    updateStreak();
+  } else {
+    SIM.lives--;
+    SIM.combo=1;
+    SIM.streak=0;
+    updateStreak();
+  }
+
+  // Feedback
+  const fb=document.getElementById('sim-feedback');
+  const fbTitle=document.getElementById('sim-feedback-title');
+  const fbText=document.getElementById('sim-feedback-text');
+  fb.style.display='block';
+  fb.style.background=correct?'rgba(0,200,150,.08)':'rgba(255,71,87,.08)';
+  fb.style.border=`1px solid ${correct?'rgba(0,200,150,.3)':'rgba(255,71,87,.3)'}`;
+  fbTitle.style.color=correct?'var(--accent)':'var(--red)';
+  fbTitle.textContent=correct?`+${100*SIM.combo} pts 🎯`:'❌ Ops!';
+  fbText.style.color=correct?'var(--body)':'var(--body)';
+  fbText.textContent=correct?q.feedback:q.feedbackWrong;
+
+  // Badges
+  document.getElementById('sim-score-badge').textContent=`⭐ ${SIM.score} pts`;
+  document.getElementById('sim-combo').textContent=`x${SIM.combo}`;
+  document.getElementById('sim-lives').textContent='❤️'.repeat(Math.max(0,SIM.lives))+'🖤'.repeat(Math.max(0,3-SIM.lives));
+
+  // Próximo botão
+  document.getElementById('sim-next-btn').style.display='block';
+
+  // Se perdeu todas as vidas
+  if(SIM.lives<=0){
+    document.getElementById('sim-next-btn').textContent='Recomeçar Fase →';
+  }
+}
+
+function simNext(){
+  if(SIM.lives<=0){simRetryLevel();return;}
+  SIM.currentQ++;
+  const lv=LEVELS[SIM.currentLevel];
+  if(SIM.currentQ>=lv.questions.length){
+    simShowComplete();
+  } else {
+    simRenderQuestion();
+  }
+}
+
+function simShowComplete(){
+  document.getElementById('sim-arena').style.display='none';
+  const cl=document.getElementById('sim-level-complete');
+  cl.style.display='block';
+  const lv=LEVELS[SIM.currentLevel];
+  const correctCount=lv.questions.length-(3-SIM.lives); // approx
+  const passed=SIM.lives>0;
+  SIM.levelPassed[SIM.currentLevel]=passed;
+  SIM.levelScores[SIM.currentLevel]=(SIM.levelScores[SIM.currentLevel]||0)+SIM.score;
+  document.getElementById('sim-complete-emoji').textContent=passed?'🏆':'💪';
+  document.getElementById('sim-complete-title').textContent=passed?`Fase ${SIM.currentLevel+1} Concluída!`:'Boa tentativa!';
+  document.getElementById('sim-complete-sub').textContent=passed
+    ?`Você acertou e ganhou ${lv.xpReward} XP! Pontuação: ${SIM.score} pts`
+    :'Você perdeu todas as vidas. Estude o feedback e tente novamente!';
+  const nextBtn=document.getElementById('sim-next-level-btn');
+  if(passed && SIM.currentLevel<LEVELS.length-1){
+    nextBtn.style.display='block';
+    nextBtn.textContent=`🚀 Nível ${SIM.currentLevel+2} →`;
+  } else if(passed && SIM.currentLevel===LEVELS.length-1){
+    nextBtn.style.display='block';
+    nextBtn.textContent='🏆 Mestre SMC! Repetir tudo';
+    nextBtn.onclick=()=>{SIM.currentLevel=0;buildLevelMap();simStartLevel(0);};
+  } else {
+    nextBtn.style.display='none';
+  }
+  buildLevelMap();
+}
+
+function simNextLevel(){
+  simStartLevel(SIM.currentLevel+1);
+}
+
+function simRetryLevel(){
+  simStartLevel(SIM.currentLevel);
+}
+
+function updateXPBar(){
+  const maxXP=LEVELS.reduce((s,l)=>s+l.xpReward,0);
+  const pct=Math.min(100,(SIM.xp/maxXP)*100);
+  const fill=document.getElementById('sim-xp-fill');
+  const txt=document.getElementById('sim-xp-txt');
+  if(fill) fill.style.width=pct+'%';
+  if(txt) txt.textContent=Math.round(SIM.xp)+' XP';
+}
+
+function updateStreak(){
+  const badge=document.getElementById('sim-streak-badge');
+  if(!badge) return;
+  if(SIM.streak>=3){
+    badge.style.display='block';
+    badge.textContent=`🔥 ${SIM.streak}`;
+  } else {
+    badge.style.display='none';
+  }
+}
+
+/* Init quando entra na view */
+window.simInit=simInit;
+window.simNext=simNext;
+window.simRetryLevel=simRetryLevel;
+window.simNextLevel=simNextLevel;
+
+// Auto-init se já na view
+if(document.readyState==='complete'){
+  simInit();
+} else {
+  window.addEventListener('DOMContentLoaded',simInit);
+}
+
+})();
 
 </script>
 </body>
