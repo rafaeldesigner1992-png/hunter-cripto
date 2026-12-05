@@ -191,6 +191,20 @@ a{color:inherit;text-decoration:none}
 .cal-pct{font-size:.58rem;font-weight:800;line-height:1.2;margin-top:2px}
 .cal-val{font-size:.5rem;font-weight:600;opacity:.85;line-height:1.2;white-space:nowrap}
 
+.quiz-topic-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--muted);font-size:.72rem;font-weight:700;cursor:pointer;transition:all .18s}
+.quiz-topic-btn.active,.quiz-topic-btn:hover{background:rgba(124,92,255,.15);border-color:rgba(124,92,255,.35);color:#a89bff}
+.quiz-diff-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--muted);font-size:.72rem;font-weight:700;cursor:pointer;transition:all .18s}
+.quiz-diff-btn.active{background:rgba(124,92,255,.15);border-color:rgba(124,92,255,.35);color:#a89bff}
+.quiz-opt{width:100%;text-align:left;padding:12px 16px;border-radius:10px;border:1px solid var(--border2);background:rgba(255,255,255,.03);color:var(--text);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;line-height:1.4}
+.quiz-opt:hover:not(:disabled){background:rgba(124,92,255,.1);border-color:rgba(124,92,255,.35)}
+.quiz-opt.correct{background:rgba(0,200,150,.12);border-color:rgba(0,200,150,.4);color:var(--accent-green)}
+.quiz-opt.wrong{background:rgba(255,71,87,.1);border-color:rgba(255,71,87,.35);color:var(--red)}
+.quiz-opt:disabled{cursor:default;opacity:.8}
+.quiz-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .3s}
+.quiz-dot.correct{background:var(--accent-green)}
+.quiz-dot.wrong{background:var(--red)}
+.quiz-dot.current{background:#7c5cff;box-shadow:0 0 8px rgba(124,92,255,.5)}
+
 /* ── GLOBAL REFINEMENTS ── */
 input,select,textarea{
   background:rgba(255,255,255,.04);border:1px solid var(--border2);
@@ -746,11 +760,8 @@ tr.pending-row td{font-style:italic}
       <span class="nav-icon">🎓</span>Modo Mentor
     </div>
     <div class="nav-label">Aprendizado</div>
-    <div class="nav-item" onclick="goTo('smc',this)">
-      <span class="nav-icon">📚</span>Curso SMC
-    </div>
-    <div class="nav-item" onclick="goTo('simulator',this)">
-      <span class="nav-icon">🎮</span>Simulador SMC
+    <div class="nav-item" onclick="goTo('formacao',this)">
+      <span class="nav-icon">🎓</span>Formação Trader
     </div>
     <div class="nav-item" onclick="goTo('indices',this)">
       <span class="nav-icon">🌍</span>Estratégia Índices
@@ -1503,25 +1514,61 @@ tr.pending-row td{font-style:italic}
 
 
     <!-- ═══════════════ CURSO SMC ═══════════════ -->
-    <section id="view-smc" class="view">
-      <div class="card" style="margin-bottom:16px">
-        <div class="card-hdr">
-          <div class="card-title">📚 Curso SMC — Do Zero ao Institucional</div>
-          <span style="font-size:.7rem;color:var(--muted);background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.2);padding:3px 10px;border-radius:12px">gs invest fx · Aula 1 — Estruturação de Preço</span>
-        </div>
-        <div class="card-body" style="padding:0">
-          <!-- Tabs do curso -->
-          <div style="display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:nowrap">
-            <button class="smc-tab active" onclick="switchSMCCurso('c-filosofia')" id="ctab-c-filosofia">🧭 Filosofia</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-vocab')" id="ctab-c-vocab">📖 Vocabulário</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-estrutura')" id="ctab-c-estrutura">📈 Estrutura</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-gann')" id="ctab-c-gann">📐 Caixa Gann</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-bos')" id="ctab-c-bos">🔛 BOS</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-choch')" id="ctab-c-choch">🔄 CHoCH</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-entrada')" id="ctab-c-entrada">🎯 Entradas</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-wyckoff')" id="ctab-c-wyckoff">🏛️ Wyckoff</button>
-            <button class="smc-tab" onclick="switchSMCCurso('c-fluxo')" id="ctab-c-fluxo">⚡ Fluxo</button>
+    <!-- ══════════════════════ FORMAÇÃO TRADER ══════════════════════ -->
+    <section id="view-formacao" class="view">
+      <div style="max-width:1100px;margin:0 auto;padding:20px 20px 60px">
+
+        <!-- PAGE HEADER -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+          <div>
+            <h1 style="font-size:1.5rem;font-weight:900;color:#fff;margin:0 0 4px">🎓 Formação Trader</h1>
+            <p style="color:var(--muted);font-size:.82rem;margin:0">Curso SMC completo + Simulador de leitura de gráfico</p>
           </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:.72rem;color:var(--muted)">Progresso</span>
+            <div style="width:120px;height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden">
+              <div id="formacao-prog-fill" style="height:100%;background:linear-gradient(90deg,#7c5cff,#00c896);border-radius:4px;width:0%;transition:width .5s"></div>
+            </div>
+            <span id="formacao-prog-pct" style="font-size:.72rem;font-weight:700;color:var(--accent-green)">0%</span>
+          </div>
+        </div>
+
+        <!-- MAIN TABS -->
+        <div style="display:flex;gap:4px;margin-bottom:24px;background:rgba(255,255,255,.04);border-radius:12px;padding:4px;width:fit-content">
+          <button id="ftab-curso" onclick="switchFormacaoTab('curso')"
+            style="padding:9px 24px;border-radius:9px;border:none;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;box-shadow:0 2px 10px rgba(124,92,255,.3)">
+            📚 Curso SMC
+          </button>
+          <button id="ftab-sim" onclick="switchFormacaoTab('sim')"
+            style="padding:9px 24px;border-radius:9px;border:none;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;background:transparent;color:var(--muted)">
+            🎮 Simulador
+          </button>
+        </div>
+
+        <!-- ═══ CURSO SMC PANEL ═══ -->
+        <div id="fpanel-curso">
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-hdr">
+              <div class="card-title">📚 Curso SMC — Do Zero ao Institucional</div>
+              <span style="font-size:.7rem;color:var(--muted);background:rgba(0,200,150,.08);border:1px solid rgba(0,200,150,.2);padding:3px 10px;border-radius:12px">gs invest fx · Aula 1 — Estruturação de Preço</span>
+            </div>
+            <div class="card-body" style="padding:0">
+              <!-- Tabs do curso -->
+              <div style="display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:nowrap">
+                <button class="smc-tab active" onclick="switchSMCCurso('c-filosofia')" id="ctab-c-filosofia">🧭 Filosofia</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-vocab')" id="ctab-c-vocab">📖 Vocabulário</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-estrutura')" id="ctab-c-estrutura">📈 Estrutura</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-gann')" id="ctab-c-gann">📐 Caixa Gann</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-bos')" id="ctab-c-bos">🔛 BOS</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-choch')" id="ctab-c-choch">🔄 CHoCH</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-entrada')" id="ctab-c-entrada">🎯 Entradas</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-wyckoff')" id="ctab-c-wyckoff">📊 Wyckoff</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-liquidez')" id="ctab-c-liquidez">💧 Liquidez</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-gap')" id="ctab-c-gap">🕳️ Gap/FVG</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-ote')" id="ctab-c-ote">🎯 OTE</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-smart')" id="ctab-c-smart">🧠 Smart $$</button>
+                <button class="smc-tab" onclick="switchSMCCurso('c-quiz')" id="ctab-c-quiz" style="background:rgba(124,92,255,.15);color:#a89bff;border-color:rgba(124,92,255,.3)">⚡ Desafio IA</button>
+              </div>
 
           <!-- Painel: Filosofia -->
           <div class="smc-analysis active" id="smc-c-filosofia" style="padding:20px">
@@ -2331,15 +2378,129 @@ tr.pending-row td{font-style:italic}
             </div>
           </div>
 
-        </div><!-- /smc-panel -->
-      </div><!-- /market-pulse -->
-    </section><!-- /view-pulse -->
+        
+              <!-- ═══ DESAFIO IA PANEL ═══ -->
+              <div class="smc-analysis" id="smc-c-quiz" style="padding:24px">
+                <div style="text-align:center;margin-bottom:24px">
+                  <div style="font-size:2.5rem;margin-bottom:8px">⚡</div>
+                  <h2 style="font-size:1.2rem;font-weight:900;color:#fff;margin:0 0 6px">Desafio de Conhecimento IA</h2>
+                  <p style="color:var(--muted);font-size:.82rem;margin:0">Quiz gerado em tempo real pela IA — perguntas únicas a cada rodada</p>
+                </div>
 
-    
-    <!-- ══════════════════════════════════════════════
-         SIMULADOR SMC — GAME DE LEITURA DE GRÁFICO
-         ══════════════════════════════════════════════ -->
-    <section id="view-simulator" class="view">
+                <!-- Topic selector -->
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:20px" id="quiz-topic-btns">
+                  <button class="quiz-topic-btn active" data-topic="geral" onclick="selectQuizTopic(this)">🌐 Geral SMC</button>
+                  <button class="quiz-topic-btn" data-topic="estrutura" onclick="selectQuizTopic(this)">📈 Estrutura de Mercado</button>
+                  <button class="quiz-topic-btn" data-topic="liquidez" onclick="selectQuizTopic(this)">💧 Liquidez e POI</button>
+                  <button class="quiz-topic-btn" data-topic="entradas" onclick="selectQuizTopic(this)">🎯 Entradas e OTE</button>
+                  <button class="quiz-topic-btn" data-topic="wyckoff" onclick="selectQuizTopic(this)">📊 Wyckoff</button>
+                  <button class="quiz-topic-btn" data-topic="psicologia" onclick="selectQuizTopic(this)">🧠 Psicologia</button>
+                </div>
+
+                <!-- Difficulty selector -->
+                <div style="display:flex;gap:6px;justify-content:center;margin-bottom:24px">
+                  <button class="quiz-diff-btn active" data-diff="iniciante" onclick="selectQuizDiff(this)" style="background:rgba(0,200,150,.12);border-color:rgba(0,200,150,.3);color:var(--accent-green)">🌱 Iniciante</button>
+                  <button class="quiz-diff-btn" data-diff="intermediario" onclick="selectQuizDiff(this)">📘 Intermediário</button>
+                  <button class="quiz-diff-btn" data-diff="avancado" onclick="selectQuizDiff(this)" style="border-color:rgba(255,71,87,.3);color:var(--red)">🔥 Avançado</button>
+                </div>
+
+                <!-- API key notice (if not set) -->
+                <div id="quiz-api-notice" style="display:none;background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.2);border-radius:12px;padding:16px;margin-bottom:20px;text-align:center">
+                  <p style="color:#a89bff;font-size:.82rem;margin:0 0 10px">🔑 Configure sua API key da Anthropic para ativar o Desafio IA</p>
+                  <button onclick="openSettings()" style="background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:.8rem;font-weight:700;cursor:pointer">
+                    ⚙️ Ir para Configurações
+                  </button>
+                </div>
+
+                <!-- Quiz area -->
+                <div id="quiz-area" style="max-width:680px;margin:0 auto">
+
+                  <!-- Start screen -->
+                  <div id="quiz-start-screen" style="text-align:center;padding:20px 0">
+                    <div style="display:flex;gap:16px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
+                      <div style="background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.15);border-radius:12px;padding:14px 24px;min-width:100px">
+                        <div style="font-size:1.4rem;font-weight:900;color:#a89bff" id="quiz-score-display">0</div>
+                        <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Acertos Hoje</div>
+                      </div>
+                      <div style="background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.15);border-radius:12px;padding:14px 24px;min-width:100px">
+                        <div style="font-size:1.4rem;font-weight:900;color:var(--accent-green)" id="quiz-streak-display">0</div>
+                        <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Sequência 🔥</div>
+                      </div>
+                      <div style="background:rgba(255,71,87,.06);border:1px solid rgba(255,71,87,.15);border-radius:12px;padding:14px 24px;min-width:100px">
+                        <div style="font-size:1.4rem;font-weight:900;color:var(--red)" id="quiz-total-display">0</div>
+                        <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Total de XP</div>
+                      </div>
+                    </div>
+                    <button onclick="startQuiz()" id="quiz-start-btn"
+                      style="background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;border:none;border-radius:12px;padding:14px 40px;font-size:.95rem;font-weight:800;cursor:pointer;box-shadow:0 4px 20px rgba(124,92,255,.35);transition:all .2s"
+                      onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 24px rgba(124,92,255,.5)'"
+                      onmouseout="this.style.transform='none';this.style.boxShadow='0 4px 20px rgba(124,92,255,.35)'">
+                      ⚡ Iniciar Desafio (5 perguntas)
+                    </button>
+                    <p style="color:var(--muted);font-size:.72rem;margin-top:10px">Cada rodada tem perguntas únicas geradas pela IA</p>
+                  </div>
+
+                  <!-- Loading screen -->
+                  <div id="quiz-loading" style="display:none;text-align:center;padding:40px 0">
+                    <div style="width:48px;height:48px;border:3px solid rgba(124,92,255,.2);border-top-color:#7c5cff;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px"></div>
+                    <p style="color:var(--muted);font-size:.82rem">IA gerando suas perguntas...</p>
+                  </div>
+
+                  <!-- Question screen -->
+                  <div id="quiz-question-screen" style="display:none">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+                      <span id="quiz-q-counter" style="font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px"></span>
+                      <div style="display:flex;align-items:center;gap:6px">
+                        <div id="quiz-timer-bar-wrap" style="width:80px;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden">
+                          <div id="quiz-timer-bar" style="height:100%;background:#7c5cff;border-radius:3px;transition:width .1s linear"></div>
+                        </div>
+                        <span id="quiz-timer-num" style="font-size:.72rem;font-weight:700;color:var(--accent);min-width:24px"></span>
+                      </div>
+                    </div>
+                    <!-- Progress dots -->
+                    <div id="quiz-progress-dots" style="display:flex;gap:6px;margin-bottom:20px"></div>
+                    <!-- Question text -->
+                    <div id="quiz-q-text" style="background:rgba(124,92,255,.06);border:1px solid rgba(124,92,255,.15);border-radius:12px;padding:18px 20px;margin-bottom:16px;font-size:.92rem;font-weight:600;color:var(--text);line-height:1.5"></div>
+                    <!-- Options -->
+                    <div id="quiz-options" style="display:flex;flex-direction:column;gap:8px"></div>
+                    <!-- Explanation (shown after answer) -->
+                    <div id="quiz-explanation" style="display:none;margin-top:14px;background:rgba(0,0,0,.2);border-radius:12px;padding:14px 16px">
+                      <p id="quiz-explanation-text" style="color:var(--body);font-size:.82rem;margin:0 0 12px;line-height:1.5"></p>
+                      <button onclick="nextQuestion()" id="quiz-next-btn"
+                        style="background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;border:none;border-radius:9px;padding:10px 24px;font-size:.82rem;font-weight:700;cursor:pointer;width:100%">
+                        Próxima →
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Result screen -->
+                  <div id="quiz-result-screen" style="display:none;text-align:center;padding:20px 0">
+                    <div id="quiz-result-emoji" style="font-size:3rem;margin-bottom:12px"></div>
+                    <h3 id="quiz-result-title" style="font-size:1.3rem;font-weight:900;color:#fff;margin:0 0 6px"></h3>
+                    <p id="quiz-result-sub" style="color:var(--muted);font-size:.82rem;margin:0 0 20px"></p>
+                    <div id="quiz-result-badges" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px"></div>
+                    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                      <button onclick="startQuiz()"
+                        style="background:linear-gradient(90deg,#7c5cff,#5b9bff);color:#fff;border:none;border-radius:10px;padding:12px 28px;font-size:.85rem;font-weight:700;cursor:pointer">
+                        ⚡ Nova Rodada
+                      </button>
+                      <button onclick="switchFormacaoTab('sim')"
+                        style="background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:12px 28px;font-size:.85rem;font-weight:700;cursor:pointer">
+                        🎮 Ir ao Simulador
+                      </button>
+                    </div>
+                  </div>
+
+                </div><!-- /quiz-area -->
+              </div><!-- /cpanel-quiz -->
+
+            </div><!-- /card-body -->
+          </div><!-- /card -->
+        </div><!-- /fpanel-curso -->
+
+        <!-- ═══ SIMULADOR PANEL ═══ -->
+        <div id="fpanel-sim" style="display:none">
+
       <div style="max-width:960px;margin:0 auto;padding:20px 16px 60px">
 
         <!-- HEADER -->
@@ -2455,13 +2616,12 @@ tr.pending-row td{font-style:italic}
 
       </div>
     </section><!-- /view-simulator -->
+        </div><!-- /fpanel-sim -->
 
+      </div><!-- /max-width -->
+    </section><!-- /view-formacao -->
 
-
-    <!-- ══════════════════════════════════════════════
-         VIEW: CHECKLIST DIÁRIO
-    ═══════════════════════════════════════════════ -->
-    <section id="view-checklist" class="view">
+<section id="view-checklist" class="view">
       <div style="max-width:720px;margin:0 auto;padding:0 0 32px">
         <h2 style="font-size:1.3rem;margin-bottom:4px">✅ Checklist Diário</h2>
         <p style="color:var(--muted);font-size:.85rem;margin-bottom:24px">Pré-trade — complete antes de abrir qualquer operação</p>
@@ -2689,6 +2849,19 @@ tr.pending-row td{font-style:italic}
           </div>
         </div>
         <button class="btn-sm" onclick="saveTdApiKey()" style="margin-top:8px;background:rgba(0,200,150,.15);border-color:var(--accent);color:var(--accent)">💾 Salvar Chave</button>
+      </div>
+
+      <!-- ANTHROPIC AI KEY -->
+      <div class="settings-section" style="border-top:1px solid rgba(124,92,255,.15);padding-top:16px">
+        <div class="settings-title">🤖 IA — Desafio de Conhecimento</div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label class="form-label">Anthropic API Key</label>
+          <input class="form-input" id="cfg-anthropic-key" type="password" placeholder="sk-ant-...">
+        </div>
+        <div style="padding:10px;background:rgba(124,92,255,.07);border:1px solid rgba(124,92,255,.2);border-radius:7px;font-size:.72rem;color:var(--muted);margin-bottom:10px">
+          🔐 Chave salva apenas no seu navegador. Usada pelo Desafio IA para gerar perguntas únicas. Obtenha em <a href="https://console.anthropic.com/keys" target="_blank" style="color:#a89bff">console.anthropic.com</a>
+        </div>
+        <button class="btn-sm" onclick="saveAnthropicKey()" style="background:rgba(124,92,255,.15);border-color:rgba(124,92,255,.5);color:#a89bff">💾 Salvar Chave IA</button>
       </div>
 
       <!-- BACKUP & SYNC -->
@@ -3979,6 +4152,9 @@ function openSettings(){
   // Carregar chave Twelve Data
   const tdEl = document.getElementById('td-api-key-input');
   if(tdEl) tdEl.value=S.tdApiKey||'';
+  // Carregar chave Anthropic
+  const anthEl = document.getElementById('cfg-anthropic-key');
+  if(anthEl) anthEl.value = tmGet('anthropic_api_key') || '';
   document.getElementById('settings-overlay').classList.add('open');
 }
 function closeSettings(){ document.getElementById('settings-overlay').classList.remove('open'); }
@@ -5097,6 +5273,14 @@ async function generateAllCandles(){
 }
 
 /* ─── API KEY FIELD (dentro das configurações) ─── */
+function saveAnthropicKey(){
+  const val = (document.getElementById('cfg-anthropic-key').value||'').trim();
+  if(!val){ alert('Cole sua Anthropic API Key no campo acima.'); return; }
+  tmSet('anthropic_api_key', val);
+  alert('✅ Chave Anthropic salva no navegador!');
+  checkQuizApiKey();
+}
+
 function saveTdApiKey(){
   const val = document.getElementById('td-api-key-input')?.value?.trim();
   if(!val){ showToast('⚠️ Digite a chave API primeiro','#ffa502'); return; }
@@ -5597,6 +5781,285 @@ async function renderTaxView(){
 // Inicializar view ao navegar
 const _origGoTo = typeof goTo === 'function' ? goTo : null;
 
+
+  /* ═══ FORMAÇÃO TRADER ═══ */
+  function switchFormacaoTab(tab){
+    document.getElementById('fpanel-curso').style.display = tab==='curso' ? '' : 'none';
+    document.getElementById('fpanel-sim').style.display   = tab==='sim'   ? '' : 'none';
+    const bc='linear-gradient(90deg,#7c5cff,#5b9bff)', tc='transparent';
+    const ac='#fff', mc='var(--muted)';
+    const cb='0 2px 10px rgba(124,92,255,.3)', nb='none';
+    const cb2=document.getElementById('ftab-curso'), sb=document.getElementById('ftab-sim');
+    cb2.style.background = tab==='curso'? bc : tc;
+    cb2.style.color      = tab==='curso'? ac : mc;
+    cb2.style.boxShadow  = tab==='curso'? cb : nb;
+    sb.style.background  = tab==='sim'  ? bc : tc;
+    sb.style.color       = tab==='sim'  ? ac : mc;
+    sb.style.boxShadow   = tab==='sim'  ? cb : nb;
+  }
+
+  /* ═══ DESAFIO IA ═══ */
+  let quizState = {
+    topic: 'geral', difficulty: 'iniciante',
+    questions: [], current: 0,
+    score: 0, streak: 0, totalXP: 0,
+    todayScore: 0, timer: null, timeLeft: 30
+  };
+
+  function selectQuizTopic(btn){
+    document.querySelectorAll('.quiz-topic-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    quizState.topic = btn.dataset.topic;
+  }
+  function selectQuizDiff(btn){
+    document.querySelectorAll('.quiz-diff-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    quizState.difficulty = btn.dataset.diff;
+  }
+
+  function getAnthropicKey(){
+    return tmGet('anthropic_api_key') || '';
+  }
+
+  function checkQuizApiKey(){
+    const key = getAnthropicKey();
+    const notice = document.getElementById('quiz-api-notice');
+    if(notice) notice.style.display = key ? 'none' : 'block';
+    return !!key;
+  }
+
+  async function generateQuizQuestions(){
+    const key = getAnthropicKey();
+    if(!key) return null;
+
+    const topicLabels = {
+      geral:'SMC geral (Smart Money Concepts)',
+      estrutura:'Estrutura de Mercado (BOS, CHoCH, MSS)',
+      liquidez:'Liquidez, POI, Order Blocks, FVG',
+      entradas:'Entradas, OTE (Optimal Trade Entry), confirmações',
+      wyckoff:'Método Wyckoff e acumulação/distribuição',
+      psicologia:'Psicologia do trader, gestão emocional e disciplina'
+    };
+    const diffLabels = {
+      iniciante:'iniciante (conceitos básicos, definições)',
+      intermediario:'intermediário (aplicação prática, cenários)',
+      avancado:'avançado (análise profunda, edge cases, integração de conceitos)'
+    };
+
+    const seed = Math.random().toString(36).slice(2,8);
+    const prompt = `Você é um educador especialista em trading SMC (Smart Money Concepts) e Forex.
+
+Gere EXATAMENTE 5 perguntas de quiz sobre ${topicLabels[quizState.topic]} com nível ${diffLabels[quizState.difficulty]}.
+
+Seed de variação: ${seed} — use-a para garantir perguntas ÚNICAS e diferentes de rodadas anteriores.
+
+VARIE os formatos entre: múltipla escolha (4 opções), verdadeiro/falso, complete a frase, qual a ordem correta, identifique o erro.
+
+IMPORTANTE: retorne APENAS o JSON abaixo, sem markdown, sem explicações extras:
+
+[
+  {
+    "tipo": "multipla_escolha",
+    "pergunta": "...",
+    "opcoes": ["A. ...", "B. ...", "C. ...", "D. ..."],
+    "correta": 0,
+    "explicacao": "Explicação curta e didática (2-3 linhas)."
+  },
+  {
+    "tipo": "verdadeiro_falso",
+    "pergunta": "Afirmação: ...",
+    "opcoes": ["Verdadeiro", "Falso"],
+    "correta": 0,
+    "explicacao": "..."
+  }
+]
+
+Retorne exatamente 5 objetos no array. Use contexto de trading Forex/cripto com exemplos reais (pares como EURUSD, XAUUSD, BTC).`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type':'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5',
+        max_tokens: 2000,
+        messages: [{role:'user', content: prompt}]
+      })
+    });
+
+    if(!resp.ok) throw new Error('API error ' + resp.status);
+    const data = await resp.json();
+    const text = data.content[0].text.trim();
+    const clean = text.replace(/^```json\n?/,'').replace(/^```\n?/,'').replace(/```$/,'').trim();
+    return JSON.parse(clean);
+  }
+
+  async function startQuiz(){
+    if(!checkQuizApiKey()) return;
+    clearInterval(quizState.timer);
+    quizState.score = 0; quizState.totalXP = 0;
+
+    document.getElementById('quiz-start-screen').style.display   = 'none';
+    document.getElementById('quiz-result-screen').style.display  = 'none';
+    document.getElementById('quiz-question-screen').style.display = 'none';
+    document.getElementById('quiz-loading').style.display        = 'block';
+    const sb = document.getElementById('quiz-start-btn');
+    if(sb) sb.disabled = true;
+
+    try {
+      const qs = await generateQuizQuestions();
+      if(!qs || !qs.length) throw new Error('Sem perguntas');
+      quizState.questions = qs;
+      quizState.current   = 0;
+      document.getElementById('quiz-loading').style.display = 'none';
+      showQuestion();
+    } catch(e){
+      document.getElementById('quiz-loading').style.display = 'none';
+      document.getElementById('quiz-start-screen').style.display = 'block';
+      if(sb) sb.disabled = false;
+      alert('Erro ao gerar perguntas: ' + e.message + '\nVerifique sua API key nas Configurações.');
+    }
+  }
+
+  function showQuestion(){
+    const q = quizState.questions[quizState.current];
+    const total = quizState.questions.length;
+
+    document.getElementById('quiz-question-screen').style.display = 'block';
+    document.getElementById('quiz-explanation').style.display     = 'none';
+    const counter = document.getElementById('quiz-q-counter');
+    if(counter) counter.textContent = `Pergunta ${quizState.current+1} de ${total} · ${quizState.topic.toUpperCase()}`;
+    document.getElementById('quiz-q-text').textContent = q.pergunta;
+
+    const dots = document.getElementById('quiz-progress-dots');
+    if(dots) dots.innerHTML = quizState.questions.map((_,i)=>{
+      const answered = quizState.questions[i]._answered !== undefined;
+      const cls = i < quizState.current && answered
+        ? (quizState.questions[i]._answered===quizState.questions[i].correta ? 'correct' : 'wrong')
+        : i===quizState.current ? 'current' : '';
+      return `<div class="quiz-dot ${cls}"></div>`;
+    }).join('');
+
+    const optDiv = document.getElementById('quiz-options');
+    if(optDiv) optDiv.innerHTML = q.opcoes.map((o,i)=>
+      `<button class="quiz-opt" onclick="answerQuestion(${i})">${o}</button>`
+    ).join('');
+
+    quizState.timeLeft = 30;
+    clearInterval(quizState.timer);
+    updateTimerDisplay();
+    quizState.timer = setInterval(()=>{
+      quizState.timeLeft--;
+      updateTimerDisplay();
+      if(quizState.timeLeft<=0){
+        clearInterval(quizState.timer);
+        answerQuestion(-1);
+      }
+    }, 1000);
+
+    const nextBtn = document.getElementById('quiz-next-btn');
+    if(nextBtn) nextBtn.textContent = quizState.current >= quizState.questions.length-1 ? 'Ver Resultado 🏆' : 'Próxima →';
+  }
+
+  function updateTimerDisplay(){
+    const pct = (quizState.timeLeft/30)*100;
+    const bar = document.getElementById('quiz-timer-bar');
+    const num = document.getElementById('quiz-timer-num');
+    if(bar){ bar.style.width = pct+'%'; bar.style.background = pct>50 ? '#7c5cff' : pct>25 ? '#ffa502' : '#ff4757'; }
+    if(num) num.textContent = quizState.timeLeft+'s';
+  }
+
+  function answerQuestion(idx){
+    clearInterval(quizState.timer);
+    const q = quizState.questions[quizState.current];
+    q._answered = idx;
+    const opts = document.querySelectorAll('.quiz-opt');
+    opts.forEach(b=>b.disabled=true);
+
+    const isCorrect = idx === q.correta;
+    if(isCorrect){
+      quizState.score++;
+      quizState.streak++;
+      const xp = quizState.difficulty==='avancado'?30:quizState.difficulty==='intermediario'?20:10;
+      quizState.totalXP += xp * (quizState.streak>2 ? 2 : 1);
+      quizState.todayScore++;
+    } else {
+      quizState.streak = 0;
+    }
+
+    if(idx >= 0 && opts[idx]) opts[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+    if(!isCorrect && q.correta >= 0 && opts[q.correta]) opts[q.correta].classList.add('correct');
+
+    const dots = document.getElementById('quiz-progress-dots');
+    if(dots){
+      const dotEls = dots.querySelectorAll('.quiz-dot');
+      if(dotEls[quizState.current]) dotEls[quizState.current].className = 'quiz-dot ' + (isCorrect?'correct':'wrong');
+    }
+
+    const expText = document.getElementById('quiz-explanation-text');
+    const expDiv  = document.getElementById('quiz-explanation');
+    if(expText) expText.textContent = (isCorrect ? '✅ Correto! ' : (idx===-1 ? '⏱️ Tempo esgotado! ' : '❌ Errado! ')) + q.explicacao;
+    if(expDiv)  expDiv.style.display = 'block';
+
+    updateQuizStats();
+  }
+
+  function nextQuestion(){
+    quizState.current++;
+    if(quizState.current >= quizState.questions.length){
+      showQuizResult();
+    } else {
+      showQuestion();
+    }
+  }
+
+  function showQuizResult(){
+    document.getElementById('quiz-question-screen').style.display = 'none';
+    document.getElementById('quiz-result-screen').style.display   = 'block';
+    const score = quizState.score;
+    const total = quizState.questions.length;
+    const pct   = Math.round(score/total*100);
+
+    const levels = [
+      {min:100,emoji:'🏆',title:'Perfeito!',sub:'Você domina o conteúdo! Continue assim!'},
+      {min:80, emoji:'🎯',title:'Excelente!',sub:'Quase lá. Revise os erros e repita.'},
+      {min:60, emoji:'📈',title:'Bom progresso!',sub:'Mais estudo nos pontos falhos e você chegará lá.'},
+      {min:40, emoji:'📚',title:'Continue estudando!',sub:'Revise o material do curso e tente novamente.'},
+      {min:0,  emoji:'💪',title:'Não desista!',sub:'Todo expert já foi iniciante. Estude e repita!'}
+    ];
+    const lv = levels.find(l=>pct>=l.min);
+
+    const re = document.getElementById('quiz-result-emoji');
+    const rt = document.getElementById('quiz-result-title');
+    const rs = document.getElementById('quiz-result-sub');
+    if(re) re.textContent = lv.emoji;
+    if(rt) rt.textContent = lv.title + ' ' + score + '/' + total + ' (' + pct + '%)';
+    if(rs) rs.textContent = lv.sub;
+
+    const badges = [];
+    if(pct===100) badges.push({t:'⭐ Perfeito',c:'rgba(255,165,0,.15)',b:'rgba(255,165,0,.3)',col:'#ffa502'});
+    if(quizState.streak>=3) badges.push({t:'🔥 Sequência x'+quizState.streak,c:'rgba(255,71,87,.1)',b:'rgba(255,71,87,.25)',col:'var(--red)'});
+    if(pct>=80) badges.push({t:'+'+quizState.totalXP+' XP',c:'rgba(124,92,255,.12)',b:'rgba(124,92,255,.3)',col:'#a89bff'});
+    const rb = document.getElementById('quiz-result-badges');
+    if(rb) rb.innerHTML = badges.map(b=>
+      `<span style="background:${b.c};border:1px solid ${b.b};color:${b.col};padding:5px 14px;border-radius:20px;font-size:.72rem;font-weight:700">${b.t}</span>`
+    ).join('');
+
+    const savedXP = parseInt(tmGet('quiz_total_xp')||'0');
+    tmSet('quiz_total_xp', savedXP + quizState.totalXP);
+    updateQuizStats();
+  }
+
+  function updateQuizStats(){
+    const el = id=>document.getElementById(id);
+    if(el('quiz-score-display'))  el('quiz-score-display').textContent  = quizState.todayScore;
+    if(el('quiz-streak-display')) el('quiz-streak-display').textContent = quizState.streak;
+    if(el('quiz-xp-display'))     el('quiz-xp-display').textContent     = parseInt(tmGet('quiz_total_xp')||'0') + quizState.totalXP;
+  }
 
   /* ═══ SMC Curso tabs ═══ */
   function switchSMCCurso(id) {
