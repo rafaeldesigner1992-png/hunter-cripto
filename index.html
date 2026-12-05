@@ -578,6 +578,7 @@ tr.pending-row td{font-style:italic}
     <a onclick="goTo('withdrawals',this)">Retiradas</a>
     <a onclick="goTo('models',this)">Modelos</a>
     <div class="sep"></div>
+    <a onclick="goTo('pulse',this)">📡 Market Pulse</a>
     <a onclick="goTo('smc',this)">📚 Curso SMC</a>
     <a onclick="goTo('indices',this)">📊 Índices</a>
     <a onclick="goTo('guide',this)">🗺️ Guia</a>
@@ -605,6 +606,9 @@ tr.pending-row td{font-style:italic}
       <span class="nav-icon">📋</span>Operações
     </div>
     <div class="nav-label">Análise</div>
+    <div class="nav-item" onclick="goTo('pulse',this)">
+      <span class="nav-icon">📡</span>Market Pulse
+    </div>
     <div class="nav-item" onclick="goTo('assets',this)">
       <span class="nav-icon">🏆</span>Ativos
     </div>
@@ -644,406 +648,15 @@ tr.pending-row td{font-style:italic}
     <!-- ═══════════════ DASHBOARD ═══════════════ -->
     <section id="view-dashboard" class="view active">
 
-      <!-- ═══ MARKET PULSE — Índices + Análise SMC ═══ -->
-      <div class="market-pulse" id="market-pulse-widget">
-        <div class="market-pulse-hdr">
-          <div class="market-pulse-title">
-            <span class="live-dot"></span>
-            Market Pulse — Análise Institucional SMC
-          </div>
-          <div style="display:flex;align-items:center;gap:10px">
-            <span class="market-pulse-ts" id="smc-timestamp">Buscando cotações…</span>
-            <button class="btn-refresh-smc" onclick="refreshSMCAnalysis()">↺ Atualizar</button>
-          </div>
+      <!-- ─ atalho Market Pulse ─ -->
+      <div onclick="goTo('pulse',null)" style="cursor:pointer;background:rgba(0,200,150,.06);border:1px solid rgba(0,200,150,.18);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:18px;transition:background .18s" onmouseover="this.style.background='rgba(0,200,150,.12)'" onmouseout="this.style.background='rgba(0,200,150,.06)'">
+        <span style="font-size:1.5rem">📡</span>
+        <div>
+          <div style="font-size:.82rem;font-weight:700;color:var(--accent)">Market Pulse — Análise SMC</div>
+          <div style="font-size:.7rem;color:var(--muted)">Cotações em tempo real · Order Blocks · FVG · Correlações</div>
         </div>
-
-        <!-- COTAÇÕES RÁPIDAS -->
-        <div class="quotes-strip" id="quotes-strip">
-          <div class="quote-chip" onclick="switchSMC('XAUUSD')">
-            <div class="qc-sym">XAU/USD</div>
-            <div class="qc-price" id="q-XAUUSD">—</div>
-            <div class="qc-chg" id="qc-XAUUSD">—</div>
-          </div>
-          <div class="quote-chip" onclick="switchSMC('EURUSD')">
-            <div class="qc-sym">EUR/USD</div>
-            <div class="qc-price" id="q-EURUSD">—</div>
-            <div class="qc-chg" id="qc-EURUSD">—</div>
-          </div>
-          <div class="quote-chip" onclick="switchSMC('GBPUSD')">
-            <div class="qc-sym">GBP/USD</div>
-            <div class="qc-price" id="q-GBPUSD">—</div>
-            <div class="qc-chg" id="qc-GBPUSD">—</div>
-          </div>
-          <div class="quote-chip" onclick="switchSMC('US30')">
-            <div class="qc-sym">US30</div>
-            <div class="qc-price" id="q-US30">—</div>
-            <div class="qc-chg" id="qc-US30">—</div>
-          </div>
-          <div class="quote-chip" onclick="switchSMC('NAS100')">
-            <div class="qc-sym">NAS100</div>
-            <div class="qc-price" id="q-NAS100">—</div>
-            <div class="qc-chg" id="qc-NAS100">—</div>
-          </div>
-          <div class="quote-chip" onclick="switchSMC('DXY')">
-            <div class="qc-sym">DXY</div>
-            <div class="qc-price" id="q-DXY">—</div>
-            <div class="qc-chg" id="qc-DXY">—</div>
-          </div>
-        </div>
-
-        <!-- ABAS SMC -->
-        <div class="smc-panel">
-          <div class="smc-asset-tabs" id="smc-tabs">
-            <button class="smc-tab active" onclick="switchSMC('XAUUSD')" id="tab-XAUUSD">🥇 XAUUSD</button>
-            <button class="smc-tab" onclick="switchSMC('EURUSD')" id="tab-EURUSD">🇪🇺 EURUSD</button>
-            <button class="smc-tab" onclick="switchSMC('GBPUSD')" id="tab-GBPUSD">🇬🇧 GBPUSD</button>
-            <button class="smc-tab" onclick="switchSMC('US30')" id="tab-US30">🇺🇸 US30</button>
-            <button class="smc-tab" onclick="switchSMC('NAS100')" id="tab-NAS100">💻 NAS100</button>
-            <button class="smc-tab" onclick="switchSMC('DXY')" id="tab-DXY">💵 DXY</button>
-          </div>
-
-          <!-- XAUUSD -->
-          <div class="smc-analysis active" id="smc-XAUUSD">
-            <div class="smc-grid">
-              <div class="smc-block">
-                <div class="smc-block-title">🧭 Bias Institucional</div>
-                <div class="smc-bias bull">▲ BULLISH estrutural</div>
-                <div class="smc-row" style="margin-top:8px">
-                  Ouro em <strong>consolidação acumulativa</strong> em torno de $4.197. Fed dovish + NFP fraco de Nov suportam a tese altista. Pressão de curto prazo vem do DXY testand 105+ (21-mês máximo). Enquanto DXY não confirmar breakout acima de <strong>105.42</strong>, o ouro mantém suporte estrutural.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📦 Order Blocks (OB)</div>
-                <div class="smc-row">
-                  <strong>OB Bearish</strong> (resistência):<br>
-                  <span class="zone-pill ob-bear">$4.228–$4.260</span> — última origem institucional de venda antes da queda recente. Se preço reagir aqui, alta probabilidade de rejeição.<br><br>
-                  <strong>OB Bullish</strong> (suporte):<br>
-                  <span class="zone-pill ob-bull">$4.145–$4.165</span> — zona de demand institucional, confluência com 200 EMA H4. Área para buscar compras com risco controlado.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
-                <div class="smc-row">
-                  <strong>FVG Bearish</strong> (ineficiência acima):<br>
-                  <span class="zone-pill fvg-bear">$4.218–$4.235</span> — gap aberto na queda. Preço pode retornar para "preencher" esta zona antes de novo sell-off.<br><br>
-                  <strong>FVG Bullish</strong> (suporte abaixo):<br>
-                  <span class="zone-pill fvg-bull">$4.158–$4.172</span> — desequilíbrio de alta. Área de interesse para posicionamento comprador.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
-                <div class="smc-row">
-                  <span class="zone-pill acum">ACUMULAÇÃO</span> <strong>$4.145–$4.200</strong><br>
-                  Range atual de consolidação. Smart money absorvendo liquidez antes de movimento direcional. Esperar BOS (Break of Structure) acima de <strong>$4.260</strong> para confirmar distribuição concluída e próxima perna altista.<br><br>
-                  🎯 <strong>Alvo potencial:</strong> $4.350 (máxima recente) → $4.525 (ATH Out/26)
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔗 Triangulação — Ativos Correlatos</div>
-                <div class="smc-row">
-                  <strong>DXY 105.15 ↑</strong> — correlação inversa com ouro (−0.85). DXY acima de 105.42 = pressão adicional no XAU.<br>
-                  <strong>US10Y Yields ↑</strong> — custo de oportunidade sobe; impacto moderado dado Fed dovish.<br>
-                  <strong>US30 ↓</strong> — risk-off favorece ouro como hedge.<br>
-                  <strong>Geopolítica</strong> — negociações Rússia-Ucrânia em curso; redução de tensão = headwind para o metal.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📰 Contexto Fundamental</div>
-                <div class="smc-row">
-                  NFP Nov fraco surpreendeu mercado → aposta de corte de juros no FOMC de Dez (9/Dez). Fed entregou 3º corte de 25bps. Expectativa: 88bps de cortes em 2026 (fed funds terminal ~2.99%). DXY forte é o único headwind real. Sinal de compra se DXY ceder abaixo de 104.10 (1º suporte).
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- EURUSD -->
-          <div class="smc-analysis" id="smc-EURUSD">
-            <div class="smc-grid">
-              <div class="smc-block">
-                <div class="smc-block-title">🧭 Bias Institucional</div>
-                <div class="smc-bias bear">▼ BEARISH — pressão DXY</div>
-                <div class="smc-row" style="margin-top:8px">
-                  EUR/USD em tendência de baixa estrutural. DXY em 21-meses máximo em 105.15 impõe pressão. Eurozona fragilizada: desemprego subiu para 6.6%, Fed ainda hawkish vs ECB dovish. Sem catalisador para reversão no curto prazo.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📦 Order Blocks (OB)</div>
-                <div class="smc-row">
-                  <strong>OB Bearish</strong> (resistência — SHORT):<br>
-                  <span class="zone-pill ob-bear">1.0590–1.0620</span> — zona de oferta institucional. Rejeições consistentes aqui.<br>
-                  <span class="zone-pill ob-bear">1.0680–1.0710</span> — OB premium, alvo para shorts após reteste.<br><br>
-                  <strong>OB Bullish</strong> (suporte — vigilância):<br>
-                  <span class="zone-pill ob-bull">1.0480–1.0510</span> — demand abaixo, importante para CRT (Consequent Retracement).
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
-                <div class="smc-row">
-                  <strong>FVG Bearish acima:</strong><br>
-                  <span class="zone-pill fvg-bear">1.0560–1.0588</span> — gap de queda a ser preenchido; após retest → sell.<br><br>
-                  <strong>FVG Bullish abaixo:</strong><br>
-                  <span class="zone-pill fvg-bull">1.0498–1.0515</span> — desequilíbrio de baixa timeframe; possível bounce técnico antes de novo leg down.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
-                <div class="smc-row">
-                  <span class="zone-pill ob-bear">DISTRIBUIÇÃO</span> <strong>1.0540–1.0620</strong><br>
-                  Range lateral atual = distribuição. Smart money construindo posições vendidas. BOS confirmado abaixo de <strong>1.0480</strong> aponta para:<br>
-                  🎯 Target 1: <strong>1.0400</strong> (suporte psicológico)<br>
-                  🎯 Target 2: <strong>1.0320</strong> (mínima Out/26)<br>
-                  Alvo JP Morgan 2026: <strong>1.1300</strong> (médio prazo, Fed pivot pleno)
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔗 Triangulação — Ativos Correlatos</div>
-                <div class="smc-row">
-                  <strong>DXY 105.15 ↑</strong> — correlação inversa direta (−0.95). Principal driver.<br>
-                  <strong>EUR/GBP ↓</strong> — euro mais fraco que libra = viés vendedor confirmado.<br>
-                  <strong>Yields EUA 10Y ↑</strong> — spread favorece USD.<br>
-                  <strong>Inflação EZ</strong> — CPI Eurozona cedendo → ECB pode cortar antes do Fed.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📰 Contexto Fundamental</div>
-                <div class="smc-row">
-                  EUR/USD caiu 3.19% em Nov, 7.16% no ano. Fed com 6ª semana seguida de ganhos do DXY. FOMC em 9/Dez é o próximo grande catalisador. Eurozona sem surpresa positiva capaz de reverter fluxo. Risco: dado de CPI EUA abaixo do esperado poderia provocar short-squeeze temporário.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- GBPUSD -->
-          <div class="smc-analysis" id="smc-GBPUSD">
-            <div class="smc-grid">
-              <div class="smc-block">
-                <div class="smc-block-title">🧭 Bias Institucional</div>
-                <div class="smc-bias bear">▼ BEARISH — BoE dovish + DXY</div>
-                <div class="smc-row" style="margin-top:8px">
-                  GBP/USD em pressão combinada: BoE com viés de afrouxamento + DXY forte. Libra mais resiliente que euro (EUR/GBP em queda), mas USD ainda domina o par. Forecast Dez: range <strong>1.2680–1.3166</strong>; atual ~1.2718.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📦 Order Blocks (OB)</div>
-                <div class="smc-row">
-                  <strong>OB Bearish</strong>:<br>
-                  <span class="zone-pill ob-bear">1.2780–1.2830</span> — zona de oferta, origem da última queda.<br>
-                  <span class="zone-pill ob-bear">1.2900–1.2940</span> — OB de higher TF; reteste = sell premium.<br><br>
-                  <strong>OB Bullish</strong>:<br>
-                  <span class="zone-pill ob-bull">1.2640–1.2670</span> — demand de H4; suporte institucional.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
-                <div class="smc-row">
-                  <strong>FVG Bearish</strong> (fill acima):<br>
-                  <span class="zone-pill fvg-bear">1.2745–1.2768</span> — gap imediato; possível reteste antes de nova queda.<br><br>
-                  <strong>FVG Bullish</strong> (suporte):<br>
-                  <span class="zone-pill fvg-bull">1.2660–1.2680</span> — desequilíbrio de alta; zona de interesse comprador.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
-                <div class="smc-row">
-                  <span class="zone-pill ob-bear">DISTRIBUIÇÃO</span> <strong>1.2700–1.2830</strong><br>
-                  Range atual de oscilação = distribuição ativa. BOS abaixo de <strong>1.2640</strong> confirma leg baixista:<br>
-                  🎯 Target 1: <strong>1.2580</strong><br>
-                  🎯 Target 2: <strong>1.2500</strong> (nível psicológico chave)<br>
-                  Alvo JP Morgan médio prazo: <strong>1.2700</strong>
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔗 Triangulação</div>
-                <div class="smc-row">
-                  <strong>DXY 105.15 ↑</strong> — pressão direta.<br>
-                  <strong>EUR/GBP ↓</strong> — libra relativamente mais forte que euro; GBP/USD mais resiliente que EUR/USD.<br>
-                  <strong>UK100 (FTSE)</strong> — mercado britânico em suporte; correlação parcial.<br>
-                  <strong>BoE</strong> — próxima decisão em foco; sinalização dovish = headwind para GBP.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📰 Contexto Fundamental</div>
-                <div class="smc-row">
-                  Libra mais resistente que euro por dados relativos do UK melhores. Mas DXY dominando todo o board. NFP fraco (Dez) deu alívio temporário ao USD — DXY recuou de 105.16 para 104.78 no intraday após dados. FOMC 9/Dez é o pivot point para GBP/USD.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- US30 -->
-          <div class="smc-analysis" id="smc-US30">
-            <div class="smc-grid">
-              <div class="smc-block">
-                <div class="smc-block-title">🧭 Bias Institucional</div>
-                <div class="smc-bias neutral">↔ NEUTRO — cautela pré-FOMC</div>
-                <div class="smc-row" style="margin-top:8px">
-                  US30 fechou em <strong>51.156</strong> (−0.2% em 3/Dez). Mercado misto: earnings industriais e saúde suportam, mas AI fears (OpenAI report) + NFP fraco criam incerteza. Goldman Sachs posicionado em "calendar e skew barbell" para cluster macro: NFP 4/Dez + FOMC 9/Dez + CPI 10/Dez.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📦 Order Blocks (OB)</div>
-                <div class="smc-row">
-                  <strong>OB Bearish</strong> (resistência — SHORT):<br>
-                  <span class="zone-pill ob-bear">52.500–52.620</span> — Buy-side Liquidity (BSL) concentrado. Equal highs = alvo de sweep antes de reversão.<br>
-                  <span class="zone-pill ob-bear">52.800–53.200</span> — rejeição recente; invalidação de bearish acima de 53.447.<br><br>
-                  <strong>OB Bullish</strong> (suporte — LONG):<br>
-                  <span class="zone-pill ob-bull">51.236–51.350</span> — Fib 127.2% ext + pullback support. Alta probabilidade de bounce.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
-                <div class="smc-row">
-                  <strong>FVG Bearish acima:</strong><br>
-                  <span class="zone-pill fvg-bear">51.750–52.000</span> — gap de queda; pullback para esta zona antes de novo sell.<br><br>
-                  <strong>FVG Bullish abaixo:</strong><br>
-                  <span class="zone-pill fvg-bull">50.900–51.100</span> — Sell-side liquidity abaixo de 51.000. Se varrida → strong bounce. Demand institucional confirmado.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
-                <div class="smc-row">
-                  <span class="zone-pill acum">ACUMULAÇÃO?</span> <strong>51.000–51.500</strong><br>
-                  Região atual pode ser acumulação se instituições defenderem 51.000. Fluxo de pensões: +$15.5B alocado em Dez (sistemático).<br><br>
-                  <span class="zone-pill ob-bear">DISTRIBUIÇÃO</span> <strong>52.500–53.200</strong><br>
-                  BOS acima de 53.447 = bull. Sem isso, qualquer rally a 52.500+ = oportunidade de venda com RR favorável.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔗 Triangulação</div>
-                <div class="smc-row">
-                  <strong>SPX500 7.336 (−0.95%)</strong> — fraqueza em índices amplos confirma cautela.<br>
-                  <strong>NAS100 ↑</strong> — rotação: saindo de industriais → tech. Divergência interna.<br>
-                  <strong>US10Y Yields ↑</strong> — custo de capital sobe; Dow (value) mais sensível que Nasdaq.<br>
-                  <strong>Earnings 3M + AI</strong> — 3M (DJI componente) com guidance positivo; AI negativamente impactado por OpenAI/Nvidia news.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📰 Contexto Fundamental</div>
-                <div class="smc-row">
-                  NFP Nov (publicado 4/Dez) surpreendeu negativamente. DJI levemente positivo na manhã (Dow +0.3%) enquanto S&amp;P caiu −0.5% e Nasdaq liderado por AI fears. FOMC 9/Dez é o pivot: mercado precificou alta de pelo menos 25bps. SP500 ATH: 7.844 (Out/26) — afastado 7% do topo; nível chave para rali de fim de ano.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- NAS100 -->
-          <div class="smc-analysis" id="smc-NAS100">
-            <div class="smc-grid">
-              <div class="smc-block">
-                <div class="smc-block-title">🧭 Bias Institucional</div>
-                <div class="smc-bias bull">▲ BULLISH — tech dominância</div>
-                <div class="smc-row" style="margin-top:8px">
-                  NAS100 outperformando o Dow: rotação institucional para tech. NVDA + AI upside caution emergindo, mas NAS100 beneficiado por cortes do Fed (high-growth valuations). Cautela: NAS100 abaixo da 200-DMA; confirmar BOS acima para leitura bullish plena.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📦 Order Blocks (OB)</div>
-                <div class="smc-row">
-                  <strong>OB Bearish</strong>:<br>
-                  <span class="zone-pill ob-bear">21.800–22.100</span> — zona de supply; recente swing high.<br>
-                  <span class="zone-pill ob-bear">22.400–22.600</span> — OB premium H4; invalidação bullish acima de 22.800.<br><br>
-                  <strong>OB Bullish</strong>:<br>
-                  <span class="zone-pill ob-bull">21.000–21.150</span> — demand de W1; suporte estrutural.<br>
-                  <span class="zone-pill ob-bull">20.600–20.800</span> — último OB de tendência de alta.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
-                <div class="smc-row">
-                  <strong>FVG Bearish acima:</strong><br>
-                  <span class="zone-pill fvg-bear">21.500–21.650</span> — desequilíbrio imediato; reteste provável.<br><br>
-                  <strong>FVG Bullish abaixo:</strong><br>
-                  <span class="zone-pill fvg-bull">21.050–21.180</span> — gap de alta; zona de demanda institucional.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
-                <div class="smc-row">
-                  <span class="zone-pill acum">ACUMULAÇÃO</span> <strong>21.000–21.400</strong><br>
-                  Range lateral = possível re-acumulação institucional antes de novo leg altista (Fed pivot).<br><br>
-                  🎯 Alvo potencial se BOS acima de 21.800:<br>
-                  <strong>22.400</strong> (resistência) → <strong>23.000</strong> (mês de rali de Natal)
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔗 Triangulação</div>
-                <div class="smc-row">
-                  <strong>NVDA ↑</strong> — componente principal; AI demand driving factor.<br>
-                  <strong>ANT IPO +47%</strong> — efeito riqueza + tech appetite renovado.<br>
-                  <strong>US10Y Yields</strong> — impacto inverso em growth stocks (NAS mais sensível).<br>
-                  <strong>DXY força</strong> — impacto mais modesto no NAS100 vs pares forex; EUA-centric.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📰 Contexto Fundamental</div>
-                <div class="smc-row">
-                  NAS100 performou melhor que Dow em 3-4/Dez. AI fears (Bill Gates + OpenAI report) criaram volatilidade intraday mas não mudaram tendência. FOMC 9/Dez + CPI 10/Dez são catalisadores-chave. Fed já entregou 3 cortes; mercado precificando mais 88bps em 2026 = bull case para NAS100.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- DXY -->
-          <div class="smc-analysis" id="smc-DXY">
-            <div class="smc-grid">
-              <div class="smc-block">
-                <div class="smc-block-title">🧭 Bias Institucional</div>
-                <div class="smc-bias bull">▲ BULLISH — 21-meses máximo</div>
-                <div class="smc-row" style="margin-top:8px">
-                  DXY atingiu <strong>105.16</strong> em 4/Dez (21-meses máximo desde Mar/25). 6ª semana consecutiva de alta. Momentum forte: mercado precificando hike do Fed em 9/Dez (25bps). Após NFP fraco, DXY recuou levemente para 104.78 — mas estrutura bullish intacta enquanto acima de 104.10.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📦 Order Blocks (OB) — Resistências</div>
-                <div class="smc-row">
-                  <strong>Resistências chave:</strong><br>
-                  <span class="zone-pill ob-bear">105.00</span> — redondo psicológico e consolidação recente.<br>
-                  <span class="zone-pill ob-bear">105.42–105.45</span> — OB premium, antigo suporte virado resistência. BOS aqui = rally maior.<br>
-                  <span class="zone-pill ob-bear">106.00</span> — próximo alvo institucional se 105.42 for quebrado.<br><br>
-                  <strong>Suporte / OB Bullish:</strong><br>
-                  <span class="zone-pill ob-bull">104.10</span> — pivot de suporte 1 (IC Markets 4/Dez).<br>
-                  <span class="zone-pill ob-bull">103.52</span> — média do mês (referência de médio prazo).
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🕳️ Desequilíbrios</div>
-                <div class="smc-row">
-                  <strong>Imbalance acima:</strong><br>
-                  <span class="zone-pill fvg-bear">105.20–105.42</span> — zona de ineficiência; gap a preencher no próximo impulso.<br><br>
-                  <strong>Imbalance abaixo:</strong><br>
-                  <span class="zone-pill fvg-bull">104.53–104.70</span> — gap de alta não preenchido; suporte técnico em pullback.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔺 Acumulação / Distribuição</div>
-                <div class="smc-row">
-                  <span class="zone-pill acum">DISTRIBUIÇÃO PROVÁVEL</span> <strong>104.78–105.42</strong><br>
-                  Range atual de volatilidade = zona de distribuição parcial. Smart money tomando lucros em parte do USD long. Sem quebra de 105.42, chance de consolidação lateral antes de próximo catalisador (FOMC 9/Dez).<br><br>
-                  🎯 Alvo se 105.42 romper: <strong>106.00</strong><br>
-                  🛡️ Suporte crítico: <strong>104.10</strong> (break = correção para 103.52)
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">🔗 Impacto no seu Portfolio</div>
-                <div class="smc-row">
-                  <strong>DXY ↑ → EURUSD ↓ GBPUSD ↓</strong> (correlação forte −0.95)<br>
-                  <strong>DXY ↑ → XAUUSD ↓</strong> (correlação −0.85 no curto prazo)<br>
-                  <strong>DXY ↑ → US30 neutro/↓</strong> (impacto via exportadoras)<br>
-                  <strong>DXY ↑ → cripto ↓</strong> (risk-off em ativos especulativos)<br><br>
-                  💡 DXY é o principal "mapa" para posicionar os demais ativos. Monitore 104.10 (suporte) e 105.42 (resistência) como pivots de decisão.
-                </div>
-              </div>
-              <div class="smc-block">
-                <div class="smc-block-title">📰 Contexto Fundamental</div>
-                <div class="smc-row">
-                  DXY +9.6% desde mínima de Jan/26 (95.77). Drivers: Fed hawkish relativo + risk aversion global + haven demand. NFP fraco de Nov provocou recuo intraday de 105.16 → 104.78 (mercado cortando apostas de hike). FOMC 9/Dez: se Fed pausar = crash no DXY. Se hike confirmado = novo leg para 106.
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div><!-- /smc-panel -->
-      </div><!-- /market-pulse -->
+        <span style="margin-left:auto;color:var(--muted);font-size:.8rem">→</span>
+      </div>
 
       <!-- KPIs -->
       <div class="kpi-row">
@@ -2192,6 +1805,413 @@ tr.pending-row td{font-style:italic}
       </div><!-- /card -->
     </section><!-- /view-indices -->
 
+  
+    <!-- ══════════════════════════════════════════════
+         MARKET PULSE — aba própria
+    ═══════════════════════════════════════════════ -->
+    <section id="view-pulse" class="view">
+<!-- ═══ MARKET PULSE — Índices + Análise SMC ═══ -->
+      <div class="market-pulse" id="market-pulse-widget">
+        <div class="market-pulse-hdr">
+          <div class="market-pulse-title">
+            <span class="live-dot"></span>
+            Market Pulse — Análise Institucional SMC
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="market-pulse-ts" id="smc-timestamp">Buscando cotações…</span>
+            <button class="btn-refresh-smc" onclick="refreshSMCAnalysis()">↺ Atualizar</button>
+          </div>
+        </div>
+
+        <!-- COTAÇÕES RÁPIDAS -->
+        <div class="quotes-strip" id="quotes-strip">
+          <div class="quote-chip" onclick="switchSMC('XAUUSD')">
+            <div class="qc-sym">XAU/USD</div>
+            <div class="qc-price" id="q-XAUUSD">—</div>
+            <div class="qc-chg" id="qc-XAUUSD">—</div>
+          </div>
+          <div class="quote-chip" onclick="switchSMC('EURUSD')">
+            <div class="qc-sym">EUR/USD</div>
+            <div class="qc-price" id="q-EURUSD">—</div>
+            <div class="qc-chg" id="qc-EURUSD">—</div>
+          </div>
+          <div class="quote-chip" onclick="switchSMC('GBPUSD')">
+            <div class="qc-sym">GBP/USD</div>
+            <div class="qc-price" id="q-GBPUSD">—</div>
+            <div class="qc-chg" id="qc-GBPUSD">—</div>
+          </div>
+          <div class="quote-chip" onclick="switchSMC('US30')">
+            <div class="qc-sym">US30</div>
+            <div class="qc-price" id="q-US30">—</div>
+            <div class="qc-chg" id="qc-US30">—</div>
+          </div>
+          <div class="quote-chip" onclick="switchSMC('NAS100')">
+            <div class="qc-sym">NAS100</div>
+            <div class="qc-price" id="q-NAS100">—</div>
+            <div class="qc-chg" id="qc-NAS100">—</div>
+          </div>
+          <div class="quote-chip" onclick="switchSMC('DXY')">
+            <div class="qc-sym">DXY</div>
+            <div class="qc-price" id="q-DXY">—</div>
+            <div class="qc-chg" id="qc-DXY">—</div>
+          </div>
+        </div>
+
+        <!-- ABAS SMC -->
+        <div class="smc-panel">
+          <div class="smc-asset-tabs" id="smc-tabs">
+            <button class="smc-tab active" onclick="switchSMC('XAUUSD')" id="tab-XAUUSD">🥇 XAUUSD</button>
+            <button class="smc-tab" onclick="switchSMC('EURUSD')" id="tab-EURUSD">🇪🇺 EURUSD</button>
+            <button class="smc-tab" onclick="switchSMC('GBPUSD')" id="tab-GBPUSD">🇬🇧 GBPUSD</button>
+            <button class="smc-tab" onclick="switchSMC('US30')" id="tab-US30">🇺🇸 US30</button>
+            <button class="smc-tab" onclick="switchSMC('NAS100')" id="tab-NAS100">💻 NAS100</button>
+            <button class="smc-tab" onclick="switchSMC('DXY')" id="tab-DXY">💵 DXY</button>
+          </div>
+
+          <!-- XAUUSD -->
+          <div class="smc-analysis active" id="smc-XAUUSD">
+            <div class="smc-grid">
+              <div class="smc-block">
+                <div class="smc-block-title">🧭 Bias Institucional</div>
+                <div class="smc-bias bull">▲ BULLISH estrutural</div>
+                <div class="smc-row" style="margin-top:8px">
+                  Ouro em <strong>consolidação acumulativa</strong> em torno de $4.197. Fed dovish + NFP fraco de Nov suportam a tese altista. Pressão de curto prazo vem do DXY testand 105+ (21-mês máximo). Enquanto DXY não confirmar breakout acima de <strong>105.42</strong>, o ouro mantém suporte estrutural.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📦 Order Blocks (OB)</div>
+                <div class="smc-row">
+                  <strong>OB Bearish</strong> (resistência):<br>
+                  <span class="zone-pill ob-bear">$4.228–$4.260</span> — última origem institucional de venda antes da queda recente. Se preço reagir aqui, alta probabilidade de rejeição.<br><br>
+                  <strong>OB Bullish</strong> (suporte):<br>
+                  <span class="zone-pill ob-bull">$4.145–$4.165</span> — zona de demand institucional, confluência com 200 EMA H4. Área para buscar compras com risco controlado.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
+                <div class="smc-row">
+                  <strong>FVG Bearish</strong> (ineficiência acima):<br>
+                  <span class="zone-pill fvg-bear">$4.218–$4.235</span> — gap aberto na queda. Preço pode retornar para "preencher" esta zona antes de novo sell-off.<br><br>
+                  <strong>FVG Bullish</strong> (suporte abaixo):<br>
+                  <span class="zone-pill fvg-bull">$4.158–$4.172</span> — desequilíbrio de alta. Área de interesse para posicionamento comprador.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
+                <div class="smc-row">
+                  <span class="zone-pill acum">ACUMULAÇÃO</span> <strong>$4.145–$4.200</strong><br>
+                  Range atual de consolidação. Smart money absorvendo liquidez antes de movimento direcional. Esperar BOS (Break of Structure) acima de <strong>$4.260</strong> para confirmar distribuição concluída e próxima perna altista.<br><br>
+                  🎯 <strong>Alvo potencial:</strong> $4.350 (máxima recente) → $4.525 (ATH Out/26)
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔗 Triangulação — Ativos Correlatos</div>
+                <div class="smc-row">
+                  <strong>DXY 105.15 ↑</strong> — correlação inversa com ouro (−0.85). DXY acima de 105.42 = pressão adicional no XAU.<br>
+                  <strong>US10Y Yields ↑</strong> — custo de oportunidade sobe; impacto moderado dado Fed dovish.<br>
+                  <strong>US30 ↓</strong> — risk-off favorece ouro como hedge.<br>
+                  <strong>Geopolítica</strong> — negociações Rússia-Ucrânia em curso; redução de tensão = headwind para o metal.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📰 Contexto Fundamental</div>
+                <div class="smc-row">
+                  NFP Nov fraco surpreendeu mercado → aposta de corte de juros no FOMC de Dez (9/Dez). Fed entregou 3º corte de 25bps. Expectativa: 88bps de cortes em 2026 (fed funds terminal ~2.99%). DXY forte é o único headwind real. Sinal de compra se DXY ceder abaixo de 104.10 (1º suporte).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EURUSD -->
+          <div class="smc-analysis" id="smc-EURUSD">
+            <div class="smc-grid">
+              <div class="smc-block">
+                <div class="smc-block-title">🧭 Bias Institucional</div>
+                <div class="smc-bias bear">▼ BEARISH — pressão DXY</div>
+                <div class="smc-row" style="margin-top:8px">
+                  EUR/USD em tendência de baixa estrutural. DXY em 21-meses máximo em 105.15 impõe pressão. Eurozona fragilizada: desemprego subiu para 6.6%, Fed ainda hawkish vs ECB dovish. Sem catalisador para reversão no curto prazo.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📦 Order Blocks (OB)</div>
+                <div class="smc-row">
+                  <strong>OB Bearish</strong> (resistência — SHORT):<br>
+                  <span class="zone-pill ob-bear">1.0590–1.0620</span> — zona de oferta institucional. Rejeições consistentes aqui.<br>
+                  <span class="zone-pill ob-bear">1.0680–1.0710</span> — OB premium, alvo para shorts após reteste.<br><br>
+                  <strong>OB Bullish</strong> (suporte — vigilância):<br>
+                  <span class="zone-pill ob-bull">1.0480–1.0510</span> — demand abaixo, importante para CRT (Consequent Retracement).
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
+                <div class="smc-row">
+                  <strong>FVG Bearish acima:</strong><br>
+                  <span class="zone-pill fvg-bear">1.0560–1.0588</span> — gap de queda a ser preenchido; após retest → sell.<br><br>
+                  <strong>FVG Bullish abaixo:</strong><br>
+                  <span class="zone-pill fvg-bull">1.0498–1.0515</span> — desequilíbrio de baixa timeframe; possível bounce técnico antes de novo leg down.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
+                <div class="smc-row">
+                  <span class="zone-pill ob-bear">DISTRIBUIÇÃO</span> <strong>1.0540–1.0620</strong><br>
+                  Range lateral atual = distribuição. Smart money construindo posições vendidas. BOS confirmado abaixo de <strong>1.0480</strong> aponta para:<br>
+                  🎯 Target 1: <strong>1.0400</strong> (suporte psicológico)<br>
+                  🎯 Target 2: <strong>1.0320</strong> (mínima Out/26)<br>
+                  Alvo JP Morgan 2026: <strong>1.1300</strong> (médio prazo, Fed pivot pleno)
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔗 Triangulação — Ativos Correlatos</div>
+                <div class="smc-row">
+                  <strong>DXY 105.15 ↑</strong> — correlação inversa direta (−0.95). Principal driver.<br>
+                  <strong>EUR/GBP ↓</strong> — euro mais fraco que libra = viés vendedor confirmado.<br>
+                  <strong>Yields EUA 10Y ↑</strong> — spread favorece USD.<br>
+                  <strong>Inflação EZ</strong> — CPI Eurozona cedendo → ECB pode cortar antes do Fed.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📰 Contexto Fundamental</div>
+                <div class="smc-row">
+                  EUR/USD caiu 3.19% em Nov, 7.16% no ano. Fed com 6ª semana seguida de ganhos do DXY. FOMC em 9/Dez é o próximo grande catalisador. Eurozona sem surpresa positiva capaz de reverter fluxo. Risco: dado de CPI EUA abaixo do esperado poderia provocar short-squeeze temporário.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GBPUSD -->
+          <div class="smc-analysis" id="smc-GBPUSD">
+            <div class="smc-grid">
+              <div class="smc-block">
+                <div class="smc-block-title">🧭 Bias Institucional</div>
+                <div class="smc-bias bear">▼ BEARISH — BoE dovish + DXY</div>
+                <div class="smc-row" style="margin-top:8px">
+                  GBP/USD em pressão combinada: BoE com viés de afrouxamento + DXY forte. Libra mais resiliente que euro (EUR/GBP em queda), mas USD ainda domina o par. Forecast Dez: range <strong>1.2680–1.3166</strong>; atual ~1.2718.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📦 Order Blocks (OB)</div>
+                <div class="smc-row">
+                  <strong>OB Bearish</strong>:<br>
+                  <span class="zone-pill ob-bear">1.2780–1.2830</span> — zona de oferta, origem da última queda.<br>
+                  <span class="zone-pill ob-bear">1.2900–1.2940</span> — OB de higher TF; reteste = sell premium.<br><br>
+                  <strong>OB Bullish</strong>:<br>
+                  <span class="zone-pill ob-bull">1.2640–1.2670</span> — demand de H4; suporte institucional.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
+                <div class="smc-row">
+                  <strong>FVG Bearish</strong> (fill acima):<br>
+                  <span class="zone-pill fvg-bear">1.2745–1.2768</span> — gap imediato; possível reteste antes de nova queda.<br><br>
+                  <strong>FVG Bullish</strong> (suporte):<br>
+                  <span class="zone-pill fvg-bull">1.2660–1.2680</span> — desequilíbrio de alta; zona de interesse comprador.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
+                <div class="smc-row">
+                  <span class="zone-pill ob-bear">DISTRIBUIÇÃO</span> <strong>1.2700–1.2830</strong><br>
+                  Range atual de oscilação = distribuição ativa. BOS abaixo de <strong>1.2640</strong> confirma leg baixista:<br>
+                  🎯 Target 1: <strong>1.2580</strong><br>
+                  🎯 Target 2: <strong>1.2500</strong> (nível psicológico chave)<br>
+                  Alvo JP Morgan médio prazo: <strong>1.2700</strong>
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔗 Triangulação</div>
+                <div class="smc-row">
+                  <strong>DXY 105.15 ↑</strong> — pressão direta.<br>
+                  <strong>EUR/GBP ↓</strong> — libra relativamente mais forte que euro; GBP/USD mais resiliente que EUR/USD.<br>
+                  <strong>UK100 (FTSE)</strong> — mercado britânico em suporte; correlação parcial.<br>
+                  <strong>BoE</strong> — próxima decisão em foco; sinalização dovish = headwind para GBP.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📰 Contexto Fundamental</div>
+                <div class="smc-row">
+                  Libra mais resistente que euro por dados relativos do UK melhores. Mas DXY dominando todo o board. NFP fraco (Dez) deu alívio temporário ao USD — DXY recuou de 105.16 para 104.78 no intraday após dados. FOMC 9/Dez é o pivot point para GBP/USD.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- US30 -->
+          <div class="smc-analysis" id="smc-US30">
+            <div class="smc-grid">
+              <div class="smc-block">
+                <div class="smc-block-title">🧭 Bias Institucional</div>
+                <div class="smc-bias neutral">↔ NEUTRO — cautela pré-FOMC</div>
+                <div class="smc-row" style="margin-top:8px">
+                  US30 fechou em <strong>51.156</strong> (−0.2% em 3/Dez). Mercado misto: earnings industriais e saúde suportam, mas AI fears (OpenAI report) + NFP fraco criam incerteza. Goldman Sachs posicionado em "calendar e skew barbell" para cluster macro: NFP 4/Dez + FOMC 9/Dez + CPI 10/Dez.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📦 Order Blocks (OB)</div>
+                <div class="smc-row">
+                  <strong>OB Bearish</strong> (resistência — SHORT):<br>
+                  <span class="zone-pill ob-bear">52.500–52.620</span> — Buy-side Liquidity (BSL) concentrado. Equal highs = alvo de sweep antes de reversão.<br>
+                  <span class="zone-pill ob-bear">52.800–53.200</span> — rejeição recente; invalidação de bearish acima de 53.447.<br><br>
+                  <strong>OB Bullish</strong> (suporte — LONG):<br>
+                  <span class="zone-pill ob-bull">51.236–51.350</span> — Fib 127.2% ext + pullback support. Alta probabilidade de bounce.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
+                <div class="smc-row">
+                  <strong>FVG Bearish acima:</strong><br>
+                  <span class="zone-pill fvg-bear">51.750–52.000</span> — gap de queda; pullback para esta zona antes de novo sell.<br><br>
+                  <strong>FVG Bullish abaixo:</strong><br>
+                  <span class="zone-pill fvg-bull">50.900–51.100</span> — Sell-side liquidity abaixo de 51.000. Se varrida → strong bounce. Demand institucional confirmado.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
+                <div class="smc-row">
+                  <span class="zone-pill acum">ACUMULAÇÃO?</span> <strong>51.000–51.500</strong><br>
+                  Região atual pode ser acumulação se instituições defenderem 51.000. Fluxo de pensões: +$15.5B alocado em Dez (sistemático).<br><br>
+                  <span class="zone-pill ob-bear">DISTRIBUIÇÃO</span> <strong>52.500–53.200</strong><br>
+                  BOS acima de 53.447 = bull. Sem isso, qualquer rally a 52.500+ = oportunidade de venda com RR favorável.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔗 Triangulação</div>
+                <div class="smc-row">
+                  <strong>SPX500 7.336 (−0.95%)</strong> — fraqueza em índices amplos confirma cautela.<br>
+                  <strong>NAS100 ↑</strong> — rotação: saindo de industriais → tech. Divergência interna.<br>
+                  <strong>US10Y Yields ↑</strong> — custo de capital sobe; Dow (value) mais sensível que Nasdaq.<br>
+                  <strong>Earnings 3M + AI</strong> — 3M (DJI componente) com guidance positivo; AI negativamente impactado por OpenAI/Nvidia news.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📰 Contexto Fundamental</div>
+                <div class="smc-row">
+                  NFP Nov (publicado 4/Dez) surpreendeu negativamente. DJI levemente positivo na manhã (Dow +0.3%) enquanto S&amp;P caiu −0.5% e Nasdaq liderado por AI fears. FOMC 9/Dez é o pivot: mercado precificou alta de pelo menos 25bps. SP500 ATH: 7.844 (Out/26) — afastado 7% do topo; nível chave para rali de fim de ano.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NAS100 -->
+          <div class="smc-analysis" id="smc-NAS100">
+            <div class="smc-grid">
+              <div class="smc-block">
+                <div class="smc-block-title">🧭 Bias Institucional</div>
+                <div class="smc-bias bull">▲ BULLISH — tech dominância</div>
+                <div class="smc-row" style="margin-top:8px">
+                  NAS100 outperformando o Dow: rotação institucional para tech. NVDA + AI upside caution emergindo, mas NAS100 beneficiado por cortes do Fed (high-growth valuations). Cautela: NAS100 abaixo da 200-DMA; confirmar BOS acima para leitura bullish plena.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📦 Order Blocks (OB)</div>
+                <div class="smc-row">
+                  <strong>OB Bearish</strong>:<br>
+                  <span class="zone-pill ob-bear">21.800–22.100</span> — zona de supply; recente swing high.<br>
+                  <span class="zone-pill ob-bear">22.400–22.600</span> — OB premium H4; invalidação bullish acima de 22.800.<br><br>
+                  <strong>OB Bullish</strong>:<br>
+                  <span class="zone-pill ob-bull">21.000–21.150</span> — demand de W1; suporte estrutural.<br>
+                  <span class="zone-pill ob-bull">20.600–20.800</span> — último OB de tendência de alta.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🕳️ Fair Value Gaps (FVG)</div>
+                <div class="smc-row">
+                  <strong>FVG Bearish acima:</strong><br>
+                  <span class="zone-pill fvg-bear">21.500–21.650</span> — desequilíbrio imediato; reteste provável.<br><br>
+                  <strong>FVG Bullish abaixo:</strong><br>
+                  <span class="zone-pill fvg-bull">21.050–21.180</span> — gap de alta; zona de demanda institucional.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔺 Zonas de Acumulação / Distribuição</div>
+                <div class="smc-row">
+                  <span class="zone-pill acum">ACUMULAÇÃO</span> <strong>21.000–21.400</strong><br>
+                  Range lateral = possível re-acumulação institucional antes de novo leg altista (Fed pivot).<br><br>
+                  🎯 Alvo potencial se BOS acima de 21.800:<br>
+                  <strong>22.400</strong> (resistência) → <strong>23.000</strong> (mês de rali de Natal)
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔗 Triangulação</div>
+                <div class="smc-row">
+                  <strong>NVDA ↑</strong> — componente principal; AI demand driving factor.<br>
+                  <strong>ANT IPO +47%</strong> — efeito riqueza + tech appetite renovado.<br>
+                  <strong>US10Y Yields</strong> — impacto inverso em growth stocks (NAS mais sensível).<br>
+                  <strong>DXY força</strong> — impacto mais modesto no NAS100 vs pares forex; EUA-centric.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📰 Contexto Fundamental</div>
+                <div class="smc-row">
+                  NAS100 performou melhor que Dow em 3-4/Dez. AI fears (Bill Gates + OpenAI report) criaram volatilidade intraday mas não mudaram tendência. FOMC 9/Dez + CPI 10/Dez são catalisadores-chave. Fed já entregou 3 cortes; mercado precificando mais 88bps em 2026 = bull case para NAS100.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DXY -->
+          <div class="smc-analysis" id="smc-DXY">
+            <div class="smc-grid">
+              <div class="smc-block">
+                <div class="smc-block-title">🧭 Bias Institucional</div>
+                <div class="smc-bias bull">▲ BULLISH — 21-meses máximo</div>
+                <div class="smc-row" style="margin-top:8px">
+                  DXY atingiu <strong>105.16</strong> em 4/Dez (21-meses máximo desde Mar/25). 6ª semana consecutiva de alta. Momentum forte: mercado precificando hike do Fed em 9/Dez (25bps). Após NFP fraco, DXY recuou levemente para 104.78 — mas estrutura bullish intacta enquanto acima de 104.10.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📦 Order Blocks (OB) — Resistências</div>
+                <div class="smc-row">
+                  <strong>Resistências chave:</strong><br>
+                  <span class="zone-pill ob-bear">105.00</span> — redondo psicológico e consolidação recente.<br>
+                  <span class="zone-pill ob-bear">105.42–105.45</span> — OB premium, antigo suporte virado resistência. BOS aqui = rally maior.<br>
+                  <span class="zone-pill ob-bear">106.00</span> — próximo alvo institucional se 105.42 for quebrado.<br><br>
+                  <strong>Suporte / OB Bullish:</strong><br>
+                  <span class="zone-pill ob-bull">104.10</span> — pivot de suporte 1 (IC Markets 4/Dez).<br>
+                  <span class="zone-pill ob-bull">103.52</span> — média do mês (referência de médio prazo).
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🕳️ Desequilíbrios</div>
+                <div class="smc-row">
+                  <strong>Imbalance acima:</strong><br>
+                  <span class="zone-pill fvg-bear">105.20–105.42</span> — zona de ineficiência; gap a preencher no próximo impulso.<br><br>
+                  <strong>Imbalance abaixo:</strong><br>
+                  <span class="zone-pill fvg-bull">104.53–104.70</span> — gap de alta não preenchido; suporte técnico em pullback.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔺 Acumulação / Distribuição</div>
+                <div class="smc-row">
+                  <span class="zone-pill acum">DISTRIBUIÇÃO PROVÁVEL</span> <strong>104.78–105.42</strong><br>
+                  Range atual de volatilidade = zona de distribuição parcial. Smart money tomando lucros em parte do USD long. Sem quebra de 105.42, chance de consolidação lateral antes de próximo catalisador (FOMC 9/Dez).<br><br>
+                  🎯 Alvo se 105.42 romper: <strong>106.00</strong><br>
+                  🛡️ Suporte crítico: <strong>104.10</strong> (break = correção para 103.52)
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">🔗 Impacto no seu Portfolio</div>
+                <div class="smc-row">
+                  <strong>DXY ↑ → EURUSD ↓ GBPUSD ↓</strong> (correlação forte −0.95)<br>
+                  <strong>DXY ↑ → XAUUSD ↓</strong> (correlação −0.85 no curto prazo)<br>
+                  <strong>DXY ↑ → US30 neutro/↓</strong> (impacto via exportadoras)<br>
+                  <strong>DXY ↑ → cripto ↓</strong> (risk-off em ativos especulativos)<br><br>
+                  💡 DXY é o principal "mapa" para posicionar os demais ativos. Monitore 104.10 (suporte) e 105.42 (resistência) como pivots de decisão.
+                </div>
+              </div>
+              <div class="smc-block">
+                <div class="smc-block-title">📰 Contexto Fundamental</div>
+                <div class="smc-row">
+                  DXY +9.6% desde mínima de Jan/26 (95.77). Drivers: Fed hawkish relativo + risk aversion global + haven demand. NFP fraco de Nov provocou recuo intraday de 105.16 → 104.78 (mercado cortando apostas de hike). FOMC 9/Dez: se Fed pausar = crash no DXY. Se hike confirmado = novo leg para 106.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /smc-panel -->
+      </div><!-- /market-pulse -->
+    </section><!-- /view-pulse -->
+
   </main><!-- /main -->
 </div><!-- /layout -->
 
@@ -2566,6 +2586,7 @@ function refresh(id){
   if(id==='models') renderModels();
   if(id==='guide') renderGuide();
   if(id==='tax') renderTaxView();
+  if(id==='pulse') refreshSMCAnalysis();
 }
 
 /* ═══════════════════════════════════════════
@@ -3932,12 +3953,13 @@ async function refreshSMCAnalysis(){
   if(mp){ mp.style.boxShadow='0 0 0 1px rgba(0,200,150,.4)'; setTimeout(()=>{ mp.style.boxShadow=''; },800); }
 }
 
-// Auto-refresh a cada 60s quando o widget estiver visível
+// Auto-refresh a cada 60s quando a aba pulse estiver ativa
 (function startPulseAutoRefresh(){
-  refreshSMCAnalysis(); // disparo inicial
+  // Disparo inicial após DOM carregar
+  window.addEventListener('DOMContentLoaded', () => refreshSMCAnalysis());
   setInterval(() => {
-    const mp = document.getElementById('market-pulse-widget');
-    if(mp && mp.closest('[style*="display: none"]') === null) refreshSMCAnalysis();
+    const pulseView = document.getElementById('view-pulse');
+    if(pulseView && pulseView.classList.contains('active')) refreshSMCAnalysis();
   }, 60000);
 })();
 
