@@ -1,0 +1,86 @@
+//@version=5
+indicator("SMC Volume Panel [Hunter]", overlay=false, max_bars_back=500)
+
+// ─── Painel de Volume — complemento do Smart Money Confluence ───
+// Plota no painel inferior: Delta, CVD, Institucional vs Varejo, MACD do Delta
+
+grp = "Volume Panel"
+vol_len   = input.int(20, "Período média volume", group=grp, minval=5)
+inst_mult = input.float(2.0, "Multiplicador institucional (x média)", group=grp, step=0.1)
+
+// Cálculos de volume
+buy_vol  = close > open ? volume : (close == open ? volume * 0.5 : 0.0)
+sell_vol = close < open ? volume : (close == open ? volume * 0.5 : 0.0)
+delta    = buy_vol - sell_vol
+
+// CVD
+var float cvd = 0.0
+cvd += delta
+
+// Institucional vs Varejo
+avg_vol = ta.sma(volume, vol_len)
+is_inst = volume > avg_vol * inst_mult
+
+inst_buy  = is_inst and buy_vol  > sell_vol ? volume : 0.0
+inst_sell = is_inst and sell_vol > buy_vol  ? volume : 0.0
+ret_buy   = not is_inst and buy_vol  > sell_vol ? volume : 0.0
+ret_sell  = not is_inst and sell_vol > buy_vol  ? volume : 0.0
+
+// MACD do Delta
+macd_fast = ta.ema(delta, 12)
+macd_slow = ta.ema(delta, 26)
+macd_line = macd_fast - macd_slow
+macd_sig  = ta.ema(macd_line, 9)
+macd_hist = macd_line - macd_sig
+
+// ─── PLOTS ───────────────────────────────────────────────────
+// Histograma: positivo = compra, negativo = venda
+// Cores: institucional mais vibrante, varejo mais suave
+col_inst_buy  = color.new(#00e676, 20)
+col_inst_sell = color.new(#ff1744, 20)
+col_ret_buy   = color.new(#00e676, 65)
+col_ret_sell  = color.new(#ff1744, 65)
+
+// Delta bars (histograma principal)
+plot(delta, "Delta Volume", style=plot.style_histogram,
+     color=delta >= 0 ? (is_inst ? col_inst_buy : col_ret_buy) : (is_inst ? col_inst_sell : col_ret_sell),
+     linewidth=2)
+
+// Linha zero
+hline(0, "Zero", color=color.new(color.gray, 60), linestyle=hline.style_solid)
+
+// MACD do delta (linhas)
+plot(macd_line, "MACD Delta",   color=color.new(#5b9bff, 20), linewidth=1)
+plot(macd_sig,  "Signal Delta", color=color.new(#ffd700, 30), linewidth=1)
+plot(macd_hist, "Hist MACD",    style=plot.style_histogram,
+     color=macd_hist >= 0 ? color.new(#00bcd4, 50) : color.new(#e91e63, 50), linewidth=1)
+
+// CVD (linha suave, normalizada)
+cvd_norm = cvd / math.max(math.abs(cvd), 1)
+plot(cvd_norm * ta.stdev(delta, vol_len), "CVD norm",
+     color=color.new(#ffffff, 40), linewidth=2)
+
+// Marcadores institucionais
+plotshape(is_inst and buy_vol > sell_vol,  "Inst Compra", shape.triangleup,
+     location.bottom, color.new(#ffd700, 0), size=size.tiny)
+plotshape(is_inst and sell_vol > buy_vol, "Inst Venda",  shape.triangledown,
+     location.top,    color.new(#ffd700, 0), size=size.tiny)
+
+// Painel info
+if barstate.islast
+    var table vt = table.new(position.top_left, 2, 5,
+         bgcolor=color.new(#1a1a2e, 10), border_color=color.new(#5b9bff,60), border_width=1)
+    table.cell(vt, 0, 0, "VOLUME PANEL",    text_color=color.new(#5b9bff,0), text_size=size.small)
+    table.cell(vt, 1, 0, "Hunter Cripto",   text_color=color.gray, text_size=size.tiny)
+    table.cell(vt, 0, 1, "DELTA",           text_color=color.gray, text_size=size.tiny)
+    table.cell(vt, 1, 1, str.tostring(math.round(delta)),
+         text_color=delta >= 0 ? color.new(#00e676,0) : color.new(#ff1744,0), text_size=size.tiny)
+    table.cell(vt, 0, 2, "CVD",             text_color=color.gray, text_size=size.tiny)
+    table.cell(vt, 1, 2, str.tostring(math.round(cvd)),
+         text_color=cvd >= 0 ? color.new(#00e676,0) : color.new(#ff1744,0), text_size=size.tiny)
+    table.cell(vt, 0, 3, "INSTITUCIONAL",   text_color=color.gray, text_size=size.tiny)
+    table.cell(vt, 1, 3, is_inst ? "⚡ SIM" : "NÃO",
+         text_color=is_inst ? color.new(#ffd700,0) : color.gray, text_size=size.tiny)
+    table.cell(vt, 0, 4, "MACD HIST",       text_color=color.gray, text_size=size.tiny)
+    table.cell(vt, 1, 4, macd_hist >= 0 ? "▲ BULL" : "▼ BEAR",
+         text_color=macd_hist >= 0 ? color.new(#00bcd4,0) : color.new(#e91e63,0), text_size=size.tiny)

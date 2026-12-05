@@ -1,0 +1,479 @@
+//@version=5
+indicator("Smart Money Confluence [Hunter]", overlay=true, max_bars_back=500, max_lines_count=200, max_boxes_count=200, max_labels_count=200)
+
+// ═══════════════════════════════════════════════════════════════
+// SMART MONEY CONFLUENCE INDICATOR — Hunter Cripto
+// Detecta: OB, FVG, IFVG, BB, POC, Liquidez, Volume Institucional
+// Fibonacci 0 / 0.5 / 1 em topos e fundos
+// Mapa de Probabilidade com score de confluência
+// ═══════════════════════════════════════════════════════════════
+
+// ─── GRUPOS DE CONFIGURAÇÃO ───────────────────────────────────
+grp_ob    = "Order Blocks (OB)"
+grp_fvg   = "Fair Value Gaps (FVG / IFVG)"
+grp_bb    = "Breaker Blocks (BB)"
+grp_liq   = "Liquidez (Swing Highs/Lows)"
+grp_vol   = "Volume Profile / POC"
+grp_fib   = "Fibonacci Topos & Fundos"
+grp_score = "Score de Confluência"
+grp_tf    = "Multi-Timeframe"
+
+// ─── INPUTS ───────────────────────────────────────────────────
+// Order Blocks
+ob_show       = input.bool(true,  "Mostrar Order Blocks",        group=grp_ob)
+ob_len        = input.int(10,     "Lookback OB (barras)",        group=grp_ob, minval=3)
+ob_bull_col   = input.color(color.new(#00e676, 80), "Cor OB Bullish", group=grp_ob)
+ob_bear_col   = input.color(color.new(#ff1744, 80), "Cor OB Bearish", group=grp_ob)
+
+// FVG / IFVG
+fvg_show      = input.bool(true,  "Mostrar FVG",                 group=grp_fvg)
+fvg_min_pct   = input.float(0.05, "FVG mín % do preço",         group=grp_fvg, step=0.01)
+ifvg_show     = input.bool(true,  "Mostrar IFVG (invertido)",    group=grp_fvg)
+fvg_bull_col  = input.color(color.new(#00bcd4, 85), "Cor FVG Bullish", group=grp_fvg)
+fvg_bear_col  = input.color(color.new(#ff9800, 85), "Cor FVG Bearish", group=grp_fvg)
+
+// Breaker Blocks
+bb_show       = input.bool(true,  "Mostrar Breaker Blocks",      group=grp_bb)
+bb_col        = input.color(color.new(#9c27b0, 75), "Cor Breaker Block", group=grp_bb)
+
+// Liquidez
+liq_show      = input.bool(true,  "Mostrar Zonas de Liquidez",   group=grp_liq)
+liq_len       = input.int(20,     "Swing Length Liquidez",       group=grp_liq, minval=5)
+liq_col_high  = input.color(color.new(#ff5252, 60), "Cor Liquidez High", group=grp_liq)
+liq_col_low   = input.color(color.new(#69f0ae, 60), "Cor Liquidez Low",  group=grp_liq)
+
+// Volume / POC
+vol_show      = input.bool(true,  "Mostrar POC (Volume)",        group=grp_vol)
+vol_len       = input.int(50,     "Período Volume Profile",      group=grp_vol, minval=20)
+vol_buckets   = input.int(30,     "Buckets do Volume Profile",   group=grp_vol, minval=10, maxval=50)
+
+// Fibonacci
+fib_show      = input.bool(true,  "Mostrar Fibonacci Topos/Fundos", group=grp_fib)
+fib_len       = input.int(30,     "Swing Length Fibonacci",      group=grp_fib, minval=10)
+
+// Score
+score_show    = input.bool(true,  "Mostrar Score de Confluência", group=grp_score)
+score_min     = input.int(4,      "Score mínimo para sinal",     group=grp_score, minval=1, maxval=10)
+
+// Multi-TF
+htf1          = input.timeframe("60",  "HTF 1 (default H1)",     group=grp_tf)
+htf2          = input.timeframe("240", "HTF 2 (default H4)",     group=grp_tf)
+htf3          = input.timeframe("D",   "HTF 3 (default D1)",     group=grp_tf)
+
+// ─── FUNÇÕES UTILITÁRIAS ──────────────────────────────────────
+f_swing_high(src, len) =>
+    ta.pivothigh(src, len, len)
+
+f_swing_low(src, len) =>
+    ta.pivotlow(src, len, len)
+
+// ─── 1. DETECÇÃO DE ORDER BLOCKS ─────────────────────────────
+// OB Bearish: último candle bullish antes de um impulso de baixa forte
+// OB Bullish: último candle bearish antes de um impulso de alta forte
+
+var box[] ob_boxes = array.new_box()
+
+f_is_impulse_down(i) =>
+    // 3 barras consecutivas bearish com body > 60%
+    body1 = math.abs(close[i]   - open[i])
+    body2 = math.abs(close[i+1] - open[i+1])
+    range1 = high[i]   - low[i]
+    range2 = high[i+1] - low[i+1]
+    close[i] < open[i] and close[i+1] < open[i+1] and
+     (range1 == 0 ? false : body1/range1 > 0.6) and
+     (range2 == 0 ? false : body2/range2 > 0.6)
+
+f_is_impulse_up(i) =>
+    body1 = math.abs(close[i]   - open[i])
+    body2 = math.abs(close[i+1] - open[i+1])
+    range1 = high[i]   - low[i]
+    range2 = high[i+1] - low[i+1]
+    close[i] > open[i] and close[i+1] > open[i+1] and
+     (range1 == 0 ? false : body1/range1 > 0.6) and
+     (range2 == 0 ? false : body2/range2 > 0.6)
+
+// Variáveis de rastreamento OB
+var float ob_bull_top = na
+var float ob_bull_bot = na
+var int   ob_bull_bar = na
+var float ob_bear_top = na
+var float ob_bear_bot = na
+var int   ob_bear_bar = na
+
+if ob_show and bar_index > ob_len + 2
+    // OB Bearish: candle bullish [ob_len] seguido de queda
+    if close[ob_len] > open[ob_len] and f_is_impulse_down(1)
+        ob_bear_top := high[ob_len]
+        ob_bear_bot := low[ob_len]
+        ob_bear_bar := bar_index - ob_len
+
+    // OB Bullish: candle bearish [ob_len] seguido de alta
+    if close[ob_len] < open[ob_len] and f_is_impulse_up(1)
+        ob_bull_top := high[ob_len]
+        ob_bull_bot := low[ob_len]
+        ob_bull_bar := bar_index - ob_len
+
+// Plotar OBs como linhas horizontais (mais leve que boxes)
+var line ob_bull_line_top = na
+var line ob_bull_line_bot = na
+var line ob_bear_line_top = na
+var line ob_bear_line_bot = na
+
+if ob_show
+    if not na(ob_bull_top)
+        ob_bull_line_top := line.new(ob_bull_bar, ob_bull_top, bar_index + 20, ob_bull_top,
+             color=ob_bull_col, width=1, style=line.style_dashed)
+        ob_bull_line_bot := line.new(ob_bull_bar, ob_bull_bot, bar_index + 20, ob_bull_bot,
+             color=ob_bull_col, width=1, style=line.style_dashed)
+        label.new(bar_index + 1, (ob_bull_top + ob_bull_bot)/2, "OB+",
+             color=color.new(ob_bull_col, 60), textcolor=color.white, size=size.tiny, style=label.style_label_left)
+
+    if not na(ob_bear_top)
+        ob_bear_line_top := line.new(ob_bear_bar, ob_bear_top, bar_index + 20, ob_bear_top,
+             color=ob_bear_col, width=1, style=line.style_dashed)
+        ob_bear_line_bot := line.new(ob_bear_bar, ob_bear_bot, bar_index + 20, ob_bear_bot,
+             color=ob_bear_col, width=1, style=line.style_dashed)
+        label.new(bar_index + 1, (ob_bear_top + ob_bear_bot)/2, "OB-",
+             color=color.new(ob_bear_col, 60), textcolor=color.white, size=size.tiny, style=label.style_label_left)
+
+// ─── 2. FAIR VALUE GAPS (FVG) e IFVG ─────────────────────────
+var float fvg_bull_top = na
+var float fvg_bull_bot = na
+var float fvg_bear_top = na
+var float fvg_bear_bot = na
+var bool  fvg_bull_filled = false
+var bool  fvg_bear_filled = false
+
+fvg_min = close * fvg_min_pct / 100
+
+// FVG Bullish: low[0] > high[2] (gap entre candle atual e 2 atrás)
+bull_fvg = low > high[2] and (low - high[2]) > fvg_min
+// FVG Bearish: high[0] < low[2]
+bear_fvg = high < low[2] and (low[2] - high) > fvg_min
+
+if fvg_show
+    if bull_fvg
+        fvg_bull_top := low
+        fvg_bull_bot := high[2]
+        fvg_bull_filled := false
+    if bear_fvg
+        fvg_bear_top := low[2]
+        fvg_bear_bot := high
+        fvg_bear_filled := false
+
+    // Verificar se FVG foi preenchido
+    if not na(fvg_bull_bot) and low <= fvg_bull_bot
+        fvg_bull_filled := true
+    if not na(fvg_bear_top) and high >= fvg_bear_top
+        fvg_bear_filled := true
+
+    // Plotar FVG ativo
+    if bull_fvg
+        box.new(bar_index - 2, fvg_bull_top, bar_index + 30, fvg_bull_bot,
+             border_color=fvg_bull_col, bgcolor=fvg_bull_col)
+        label.new(bar_index, fvg_bull_top, "FVG+", color=color.new(fvg_bull_col,50),
+             textcolor=color.white, size=size.tiny, style=label.style_label_down)
+    if bear_fvg
+        box.new(bar_index - 2, fvg_bear_top, bar_index + 30, fvg_bear_bot,
+             border_color=fvg_bear_col, bgcolor=fvg_bear_col)
+        label.new(bar_index, fvg_bear_bot, "FVG-", color=color.new(fvg_bear_col,50),
+             textcolor=color.white, size=size.tiny, style=label.style_label_up)
+
+// IFVG: FVG que foi parcialmente preenchido e rejeitado (invertido)
+ifvg_signal = ifvg_show and fvg_bull_filled and close > fvg_bull_top
+if ifvg_signal
+    label.new(bar_index, low, "IFVG", color=color.new(#e91e63, 50),
+         textcolor=color.white, size=size.tiny, style=label.style_label_up)
+
+// ─── 3. BREAKER BLOCKS ───────────────────────────────────────
+// BB: OB que foi violado — agora atua como suporte/resistência invertido
+var float bb_level = na
+var bool  bb_bear  = false  // true = resistência, false = suporte
+
+// Um OB bearish violado (preço fechou acima) vira suporte (BB bullish)
+if not na(ob_bear_top) and close > ob_bear_top
+    bb_level := ob_bear_top
+    bb_bear  := false
+
+// Um OB bullish violado (preço fechou abaixo) vira resistência (BB bearish)
+if not na(ob_bull_bot) and close < ob_bull_bot
+    bb_level := ob_bull_bot
+    bb_bear  := true
+
+if bb_show and not na(bb_level)
+    line.new(bar_index - 1, bb_level, bar_index + 25, bb_level,
+         color=bb_col, width=2, style=line.style_dotted)
+    label.new(bar_index + 1, bb_level, "BB", color=color.new(bb_col, 50),
+         textcolor=color.white, size=size.tiny, style=label.style_label_left)
+
+// ─── 4. ZONAS DE LIQUIDEZ (Equal Highs / Equal Lows) ─────────
+sh = f_swing_high(high, liq_len)
+sl = f_swing_low(low,   liq_len)
+
+var float liq_high_level = na
+var float liq_low_level  = na
+var int   liq_high_bar   = na
+var int   liq_low_bar    = na
+
+if liq_show
+    if not na(sh)
+        liq_high_level := sh
+        liq_high_bar   := bar_index - liq_len
+        line.new(liq_high_bar, sh, bar_index + 30, sh,
+             color=liq_col_high, width=1, style=line.style_dashed)
+        label.new(bar_index - liq_len + 1, sh, "SSL", color=color.new(liq_col_high, 50),
+             textcolor=color.white, size=size.tiny, style=label.style_label_right)
+
+    if not na(sl)
+        liq_low_level := sl
+        liq_low_bar   := bar_index - liq_len
+        line.new(liq_low_bar, sl, bar_index + 30, sl,
+             color=liq_col_low, width=1, style=line.style_dashed)
+        label.new(bar_index - liq_len + 1, sl, "BSL", color=color.new(liq_col_low, 50),
+             textcolor=color.white, size=size.tiny, style=label.style_label_right)
+
+// ─── 5. POC — POINT OF CONTROL (Volume Profile simplificado) ──
+// Aproximação via Volume Profile com buckets
+var float poc_price = na
+var float poc_vol   = 0.0
+
+// Calcula POC no período vol_len
+high_range = ta.highest(high, vol_len)
+low_range  = ta.lowest(low,   vol_len)
+bucket_size = (high_range - low_range) / vol_buckets
+
+// Encontrar bucket com maior volume (aproximação)
+max_vol_bucket = 0.0
+max_vol_price  = (high_range + low_range) / 2.0
+
+for i = 0 to vol_buckets - 1
+    b_low  = low_range + i * bucket_size
+    b_high = b_low + bucket_size
+    b_vol  = 0.0
+    for j = 0 to vol_len - 1
+        // Verifica se o candle j se sobrepõe ao bucket
+        if high[j] >= b_low and low[j] <= b_high
+            overlap = math.min(high[j], b_high) - math.max(low[j], b_low)
+            candle_range = high[j] - low[j]
+            proportion = candle_range > 0 ? overlap / candle_range : 0
+            b_vol += volume[j] * proportion
+    if b_vol > max_vol_bucket
+        max_vol_bucket := b_vol
+        max_vol_price  := (b_low + b_high) / 2.0
+
+poc_price := max_vol_price
+poc_vol   := max_vol_bucket
+
+if vol_show
+    line.new(bar_index - vol_len, poc_price, bar_index + 20, poc_price,
+         color=color.new(#ffeb3b, 20), width=2, style=line.style_solid)
+    label.new(bar_index + 1, poc_price, "POC", color=color.new(#ffeb3b, 40),
+         textcolor=color.black, size=size.tiny, style=label.style_label_left)
+
+// ─── 6. FIBONACCI 0 / 0.5 / 1 em Topos e Fundos ─────────────
+swing_h = f_swing_high(high, fib_len)
+swing_l = f_swing_low(low,   fib_len)
+
+var float fib_top = na
+var float fib_bot = na
+var int   fib_top_bar = na
+var int   fib_bot_bar = na
+
+if not na(swing_h)
+    fib_top     := swing_h
+    fib_top_bar := bar_index - fib_len
+if not na(swing_l)
+    fib_bot     := swing_l
+    fib_bot_bar := bar_index - fib_len
+
+fib_range  = not na(fib_top) and not na(fib_bot) ? fib_top - fib_bot : na
+fib_0      = fib_bot                             // 0%   = fundo
+fib_50     = not na(fib_range) ? fib_bot + fib_range * 0.5 : na  // 50%  = meio
+fib_1      = fib_top                             // 100% = topo
+fib_236    = not na(fib_range) ? fib_bot + fib_range * 0.236 : na
+fib_618    = not na(fib_range) ? fib_bot + fib_range * 0.618 : na
+fib_786    = not na(fib_range) ? fib_bot + fib_range * 0.786 : na
+
+fib_col = color.new(#ffd700, 60)
+if fib_show and not na(fib_range)
+    // Fib 0 (fundo)
+    line.new(bar_index - 1, fib_0, bar_index + 25, fib_0, color=fib_col, width=1)
+    label.new(bar_index + 1, fib_0, "Fib 0", color=color.new(fib_col,50), textcolor=color.white, size=size.tiny, style=label.style_label_left)
+    // Fib 0.5 (equilíbrio — mais importante)
+    line.new(bar_index - 1, fib_50, bar_index + 25, fib_50, color=color.new(#ffd700, 30), width=2)
+    label.new(bar_index + 1, fib_50, "Fib 0.5", color=color.new(#ffd700,30), textcolor=color.white, size=size.small, style=label.style_label_left)
+    // Fib 1 (topo)
+    line.new(bar_index - 1, fib_1, bar_index + 25, fib_1, color=fib_col, width=1)
+    label.new(bar_index + 1, fib_1, "Fib 1", color=color.new(fib_col,50), textcolor=color.white, size=size.tiny, style=label.style_label_left)
+
+// ─── 7. VOLUME: FORÇA COMPRADORA vs VENDEDORA ─────────────────
+buy_vol  = close > open ? volume : 0.0
+sell_vol = close < open ? volume : 0.0
+delta    = buy_vol - sell_vol
+
+// Volume institucional vs varejo (aproximação por tamanho do candle)
+avg_vol = ta.sma(volume, 20)
+inst_threshold = avg_vol * 2.0
+is_institutional = volume > inst_threshold
+retail_vol = is_institutional ? 0.0 : volume
+inst_vol   = is_institutional ? volume : 0.0
+
+// CVD — Cumulative Volume Delta
+var float cvd = 0.0
+cvd += delta
+
+// MACD do Volume Delta para ver momentum
+macd_fast  = ta.ema(delta, 12)
+macd_slow  = ta.ema(delta, 26)
+macd_line  = macd_fast - macd_slow
+macd_sig   = ta.ema(macd_line, 9)
+macd_hist  = macd_line - macd_sig
+
+// ─── 8. BIAS DOS TIMEFRAMES SUPERIORES ───────────────────────
+// Tendência via EMA 50 nos HTFs
+htf1_close  = request.security(syminfo.tickerid, htf1, close)
+htf1_ema50  = request.security(syminfo.tickerid, htf1, ta.ema(close, 50))
+htf2_close  = request.security(syminfo.tickerid, htf2, close)
+htf2_ema50  = request.security(syminfo.tickerid, htf2, ta.ema(close, 50))
+htf3_close  = request.security(syminfo.tickerid, htf3, close)
+htf3_ema50  = request.security(syminfo.tickerid, htf3, ta.ema(close, 50))
+
+bias_htf1_bull = htf1_close > htf1_ema50
+bias_htf2_bull = htf2_close > htf2_ema50
+bias_htf3_bull = htf3_close > htf3_ema50
+
+// Contagem de HTFs bullish
+htf_bull_count = (bias_htf1_bull ? 1 : 0) + (bias_htf2_bull ? 1 : 0) + (bias_htf3_bull ? 1 : 0)
+macro_bull = htf_bull_count >= 2  // maioria dos HTFs em alta
+macro_bear = htf_bull_count <= 1  // maioria dos HTFs em baixa
+
+// ─── 9. SCORE DE CONFLUÊNCIA ──────────────────────────────────
+// Cada fator válido = +1 ponto
+// Score máximo = 10
+
+score_bull = 0
+score_bear = 0
+
+// 1. Bias macro (HTF)
+score_bull += macro_bull ? 2 : 0
+score_bear += macro_bear ? 2 : 0
+
+// 2. Preço em OB
+in_ob_bull = not na(ob_bull_top) and close >= ob_bull_bot and close <= ob_bull_top
+in_ob_bear = not na(ob_bear_top) and close >= ob_bear_bot and close <= ob_bear_top
+score_bull += in_ob_bull ? 1 : 0
+score_bear += in_ob_bear ? 1 : 0
+
+// 3. Preço em FVG
+in_fvg_bull = not na(fvg_bull_top) and not fvg_bull_filled and close >= fvg_bull_bot and close <= fvg_bull_top
+in_fvg_bear = not na(fvg_bear_top) and not fvg_bear_filled and close >= fvg_bear_bot and close <= fvg_bear_top
+score_bull += in_fvg_bull ? 1 : 0
+score_bear += in_fvg_bear ? 1 : 0
+
+// 4. Preço próximo ao POC (dentro de 0.1%)
+near_poc = not na(poc_price) and math.abs(close - poc_price) / close < 0.001
+score_bull += near_poc and macro_bull ? 1 : 0
+score_bear += near_poc and macro_bear ? 1 : 0
+
+// 5. Fibonacci 0.5 (equilíbrio)
+near_fib50 = not na(fib_50) and math.abs(close - fib_50) / close < 0.002
+score_bull += near_fib50 and macro_bull ? 1 : 0
+score_bear += near_fib50 and macro_bear ? 1 : 0
+
+// 6. Volume Delta (momentum confirma direção)
+score_bull += macd_hist > 0 and delta > 0 ? 1 : 0
+score_bear += macd_hist < 0 and delta < 0 ? 1 : 0
+
+// 7. Volume institucional na direção
+score_bull += is_institutional and buy_vol > sell_vol ? 1 : 0
+score_bear += is_institutional and sell_vol > buy_vol ? 1 : 0
+
+// 8. Zona de liquidez (preço próximo = alvo de caça a stop)
+near_liq_high = not na(liq_high_level) and math.abs(close - liq_high_level) / close < 0.003
+near_liq_low  = not na(liq_low_level)  and math.abs(close - liq_low_level)  / close < 0.003
+score_bear += near_liq_high ? 1 : 0  // perto de liquidez alta → reversal de baixa provável
+score_bull += near_liq_low  ? 1 : 0  // perto de liquidez baixa → reversal de alta provável
+
+// ─── 10. SINAIS DE ENTRADA ───────────────────────────────────
+signal_long  = score_bull >= score_min and score_bull > score_bear
+signal_short = score_bear >= score_min and score_bear > score_bull
+
+// Plotar sinais
+plotshape(signal_long,  "COMPRA", shape.labelup,   location.belowbar, color.new(#00e676, 20), text="▲ BUY\n" + str.tostring(score_bull) + "/10", textcolor=color.white, size=size.normal)
+plotshape(signal_short, "VENDA",  shape.labeldown,  location.abovebar, color.new(#ff1744, 20), text="▼ SELL\n" + str.tostring(score_bear) + "/10", textcolor=color.white, size=size.normal)
+
+// ─── 11. PAINEL DE INFORMAÇÕES ────────────────────────────────
+if barstate.islast
+    // Tabela de scores
+    var table info = table.new(position.top_right, 2, 12,
+         bgcolor=color.new(#1a1a2e, 10),
+         border_color=color.new(#7c5cff, 60),
+         border_width=1, frame_color=color.new(#7c5cff,40), frame_width=2)
+
+    table.cell(info, 0, 0,  "SMART MONEY CONFLUENCE", text_color=color.new(#7c5cff,0), text_size=size.small, bgcolor=color.new(#1a1a2e,0))
+    table.cell(info, 1, 0,  "Hunter Cripto",           text_color=color.gray, text_size=size.tiny)
+
+    table.cell(info, 0, 1, "SCORE COMPRA",  text_color=color.white, text_size=size.small)
+    table.cell(info, 1, 1, str.tostring(score_bull) + " / 10",
+         text_color=score_bull >= score_min ? color.new(#00e676,0) : color.gray,
+         text_size=size.normal, bgcolor=color.new(#00e676, score_bull >= score_min ? 85 : 100))
+
+    table.cell(info, 0, 2, "SCORE VENDA",   text_color=color.white, text_size=size.small)
+    table.cell(info, 1, 2, str.tostring(score_bear) + " / 10",
+         text_color=score_bear >= score_min ? color.new(#ff1744,0) : color.gray,
+         text_size=size.normal, bgcolor=color.new(#ff1744, score_bear >= score_min ? 85 : 100))
+
+    table.cell(info, 0, 3, "BIAS MACRO",   text_color=color.white, text_size=size.tiny)
+    table.cell(info, 1, 3, macro_bull ? "ALTA ▲" : "BAIXA ▼",
+         text_color=macro_bull ? color.new(#00e676,0) : color.new(#ff1744,0), text_size=size.small)
+
+    table.cell(info, 0, 4, "HTF " + htf1, text_color=color.gray, text_size=size.tiny)
+    table.cell(info, 1, 4, bias_htf1_bull ? "BULL" : "BEAR",
+         text_color=bias_htf1_bull ? color.new(#00e676,0) : color.new(#ff1744,0), text_size=size.tiny)
+
+    table.cell(info, 0, 5, "HTF " + htf2, text_color=color.gray, text_size=size.tiny)
+    table.cell(info, 1, 5, bias_htf2_bull ? "BULL" : "BEAR",
+         text_color=bias_htf2_bull ? color.new(#00e676,0) : color.new(#ff1744,0), text_size=size.tiny)
+
+    table.cell(info, 0, 6, "HTF " + htf3, text_color=color.gray, text_size=size.tiny)
+    table.cell(info, 1, 6, bias_htf3_bull ? "BULL" : "BEAR",
+         text_color=bias_htf3_bull ? color.new(#00e676,0) : color.new(#ff1744,0), text_size=size.tiny)
+
+    table.cell(info, 0, 7, "VOL DELTA",   text_color=color.gray, text_size=size.tiny)
+    table.cell(info, 1, 7, delta > 0 ? "COMPRA +" : "VENDA −",
+         text_color=delta > 0 ? color.new(#00e676,0) : color.new(#ff1744,0), text_size=size.tiny)
+
+    table.cell(info, 0, 8, "INSTITUCIONAL", text_color=color.gray, text_size=size.tiny)
+    table.cell(info, 1, 8, is_institutional ? "SIM ⚡" : "NÃO",
+         text_color=is_institutional ? color.new(#ffd700,0) : color.gray, text_size=size.tiny)
+
+    table.cell(info, 0, 9, "POC",          text_color=color.gray, text_size=size.tiny)
+    table.cell(info, 1, 9, str.tostring(poc_price, format.mintick),
+         text_color=color.new(#ffeb3b,0), text_size=size.tiny)
+
+    table.cell(info, 0, 10, "FIB 0.5",    text_color=color.gray, text_size=size.tiny)
+    table.cell(info, 1, 10, not na(fib_50) ? str.tostring(fib_50, format.mintick) : "—",
+         text_color=color.new(#ffd700,0), text_size=size.tiny)
+
+    table.cell(info, 0, 11, "SINAL",       text_color=color.white, text_size=size.small)
+    table.cell(info, 1, 11,
+         signal_long  ? "▲ COMPRA" :
+         signal_short ? "▼ VENDA"  : "⏳ AGUARDA",
+         text_color=
+         signal_long  ? color.new(#00e676,0) :
+         signal_short ? color.new(#ff1744,0) : color.gray,
+         text_size=size.small)
+
+// ─── 12. PAINEL VOLUME (subplot indicator separado — plotar no pane inferior)
+// Necessita de um indicator separado para o subplot.
+// Aqui plotamos como linhas no overlay para referência visual.
+
+// EMA rápida/lenta para tendência visual
+ema_fast = ta.ema(close, 21)
+ema_slow = ta.ema(close, 55)
+plot(ema_fast, "EMA 21", color=color.new(#ffeb3b, 40), linewidth=1)
+plot(ema_slow, "EMA 55", color=color.new(#ffffff, 60), linewidth=2)
+
+// Alertas
+alertcondition(signal_long,  "COMPRA — Smart Money Confluence", "Confluência de COMPRA detectada. Score: {{plot_0}}")
+alertcondition(signal_short, "VENDA — Smart Money Confluence",  "Confluência de VENDA detectada. Score: {{plot_1}}")
