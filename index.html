@@ -7682,7 +7682,7 @@ function renderInsDirection(trades){
     if(t.length===0) return;
     const wins=t.filter(tr=>parseFloat(tr.pnl||0)>0).length;
     const pnl=t.reduce((a,tr)=>a+parseFloat(tr.pnl||0),0);
-    el.innerHTML+=(el.innerHTML?'')+(insBarRow(dir.toUpperCase(),wins,t.length,pnl));
+    el.innerHTML+=(el.innerHTML?'<br>':'')+(insBarRow(dir.toUpperCase(),wins,t.length,pnl));
   });
   if(!el.innerHTML) el.innerHTML='<div style="color:var(--muted);font-size:.82rem">Dados insuficientes</div>';
 }
